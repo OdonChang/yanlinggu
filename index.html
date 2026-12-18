@@ -346,6 +346,39 @@
     color:#ffe9c9;background:rgba(242,201,92,.10);border:1px solid rgba(242,201,92,.45);text-align:left}
   .micReason span{font-size:13px;color:#cbb98f}
   @media (prefers-reduced-motion:reduce){.micIcon.listening{animation:none}}
+
+  /* paper-doll wardrobe / social / autosave */
+  #resumeBanner{margin:10px 0 2px;padding:11px 13px;border-radius:12px;line-height:1.6;
+    font-size:14px;color:#eafff5;background:rgba(62,198,167,.16);
+    border:1.5px solid rgba(126,224,195,.6)}
+  #resumeBanner b{color:#7ee0c3}
+  .wardrobeTop{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+  #avatarPreview{flex:none;width:150px;height:190px;border-radius:14px;
+    background:linear-gradient(180deg,#33566b,#1d3442);border:1px solid rgba(240,214,150,.4)}
+  .wardrobeInfo{flex:1;min-width:180px;font-size:13px;line-height:1.65;color:#d8e6dd}
+  .wardrobeInfo b{color:#ffd97a}
+  .outfitGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px;margin:7px 0 4px}
+  .outfitItem{min-height:52px;text-align:left;padding:7px 9px;border-radius:11px;line-height:1.3;
+    border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#f4efe4;font-size:13px}
+  .outfitItem small{display:block;font-size:11px;color:#b9cdd4;margin-top:2px}
+  .outfitItem.equipped{border-color:#ffd97a;background:rgba(242,201,92,.24);color:#ffd97a;font-weight:800}
+  .outfitItem:active{background:rgba(242,201,92,.25)}
+  .setRow{margin:7px 0;padding:9px 11px;border:1px solid rgba(240,214,150,.3);border-radius:11px;
+    background:rgba(255,255,255,.05);font-size:13px;line-height:1.55}
+  .setRow.done{border-color:#3ec6a7;background:rgba(62,198,167,.12)}
+  .setRow .qt{font-weight:800;color:#ffd97a}
+  #shareCardImg{width:100%;border-radius:14px;border:1px solid rgba(240,214,150,.45);display:block}
+  .codeBox{width:100%;margin-top:7px;border-radius:10px;border:1px solid rgba(255,255,255,.3);
+    background:rgba(0,0,0,.35);color:#fff;padding:9px;font-size:12.5px;word-break:break-all;
+    user-select:text;-webkit-user-select:text}
+  .nameInput{width:100%;min-height:46px;border-radius:10px;border:1.5px solid rgba(255,255,255,.3);
+    background:rgba(0,0,0,.35);color:#fff;padding:0 12px;font-size:16px;
+    user-select:text;-webkit-user-select:text}
+  .vsTable{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0}
+  .vsTable th,.vsTable td{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.14);text-align:center}
+  .vsTable th{color:#ffd97a}
+  .vsTable td:first-child{text-align:left;color:#b9cdd4}
+  .saveNote{font-size:12.5px;color:#9db4bd;line-height:1.65}
 </style>
 </head>
 <body>
@@ -385,6 +418,8 @@
       <button class="hudBtn" id="listenBtn">🎧 聽力</button>
       <button class="hudBtn" id="codexBtn">🃏 圖鑑</button>
       <button class="hudBtn" id="shopBtn">🛒 商店</button>
+      <button class="hudBtn" id="wardrobeBtn">👗 造型</button>
+      <button class="hudBtn" id="socialBtn">🏆 戰績</button>
       <button class="hudBtn" id="duskBtn">🌇 黃昏</button>
       <button class="hudBtn" id="micHelpBtn">🎙 麥克風教學</button>
       <button class="hudBtn" id="settingsBtn">⚙️ 設定</button>
@@ -539,8 +574,10 @@
       <li><b>日常據點</b>：小地圖橘點是商店（珍奶／漢堡／超商／藥局／服飾／早餐），進店唸所選語言點餐，商品可回血、加速、治異常、加護盾與裝備；金色招牌的珍奶店是<b>贊助據點示範</b>（未來商家合作廣告位）</li>
       <li><b>14 天修行跑道</b>：每天 6 句「今日新咒語」＋唸準與情境／聽力三任務；達標後進入<b>自主修行</b>，仍可遇到新句，但系統優先安排未精通複習。星等採間隔精通：首次唸對 1 星、之後的日期複習 2 星、再於聽力／寶箱／商店等情境高準確唸對才 3 星</li>
       <li><b>聽力任務</b>：聽指令走到地點、聽訂單選商品、偷聽怪物弱點、影子跟讀；可重聽與慢速重聽，文字提示可用金幣解鎖或答錯後顯示。完成會推進每日任務、探索度與圖鑑聽力正確率</li>
+      <li><b>自動存檔・造型・戰績</b>：進度會自動存在這台裝置的瀏覽器，下次打開直接續玩（保存碼是換機備援）。左上 ☰ 的「👗 造型」可以打造台灣街區小法師紙娃娃造型（珍奶帽、安全帽、夜市燈籠、元素套裝…），「🏆 戰績」可以產生戰績分享卡與好友挑戰碼，依程度分級計分、每日有計分上限，不怕英文好的人刷榜碾壓新手</li>
       <li><b>語言與句庫分冊</b>：英文 324 句／日文 110 句／韓文 110 句（旅遊日常：打招呼、購物、餐飲、問路交通、飯店、緊急求助，附中文與羅馬拼音）。每語言<b>第一冊日常生存完全免費</b>（英 48 句／日韓各 46 句，依每日節奏約一週以上的新句量，再加跨日精通複習）；第二冊購物餐飲、第三冊旅遊進階為<b>擴充包</b>（NT$90 原型示範價、不實際收費），可用遊戲金幣試玩其中 5 句預覽。各語言進度分開計</li>
     </ul>
+    <div id="resumeBanner" class="hidden"></div>
     <p style="font-size:12px;color:#9db4bd">金色光柱是街區地標（出生點在地標附近）。小地圖：紅＝怪、紫＝Boss、青＝互動、金＝寶箱。</p>
     <p style="margin:14px 0 2px"><b style="color:#f6dfa8">選擇冒險街區</b>（之後可在左上「設定」切換，各街區探索度分開計）</p>
     <div id="districtOpts"></div>
@@ -1668,7 +1705,7 @@ var state={started:false,over:false,hp:100,maxHp:100,coins:0,exp:0,purified:0,
   battle:null,dialogue:null,shop:null,shopItem:0,panelOpen:false,micGuideOpen:false,nearPoi:null,nearShop:null,autoNav:false,
   buffs:{vigorUntil:0,shield:0,defense:0,luck:false,cape:false},ailment:null,
   elem:'fire',mode:'spell',currentSentence:null,lastScore:0,retrying:false,pendingTimer:null,
-  combo:0,dusk:false,fleeCooldown:0,cameraDist:54,yaw:0.6,pitch:0.55,
+  combo:0,dusk:false,fleeCooldown:0,cameraDist:42,yaw:0.6,pitch:0.38,
   cards:{},vocabCards:{},badges:[],quests:[],questDate:'',streak:1,potions:0,
   hatOwned:[0],hatColor:0,visited:{},monsterCodex:{},usedSentences:{},
   stats:{purified:0,life:0,speak:0,perfect:0,bestCombo:0},
@@ -1677,7 +1714,10 @@ var state={started:false,over:false,hp:100,maxHp:100,coins:0,exp:0,purified:0,
   practice:null,listeningMission:null,listeningStats:{attempts:0,correct:0,byType:{}},
   nearVocab:null,vocabPoint:null,
   nextBattleBonus:1,chestHint:false,
-  eventCount:0,explore:{chests:0,landmarks:{},milestones:{},listeningTypes:{}},dailyPack:null};
+  eventCount:0,explore:{chests:0,landmarks:{},milestones:{},listeningTypes:{}},dailyPack:null,
+  playerName:'',friends:[],
+  outfit:{hatStyle:0,robe:0,back:0,staff:0,hairStyle:0,hairColor:0,skin:1},
+  wardrobe:{hatStyle:[0,8],robe:[0],back:[0],staff:[0],hairStyle:[0],hairColor:[0,1],skin:[0,1,2,3]}};
 var DAILY_NEW_TARGET=6,DAILY_ACCURATE_TARGET=8,PERFECT_SCORE=0.90,VERY_GOOD_SCORE=0.72;
 var player={pos:new THREE.Vector3(6,0,10),angle:Math.PI,speed:0};
 var monsters=[];
@@ -1831,12 +1871,29 @@ function districtLockText(id){
 function snapshotDistrict(){
   if(!state.districtId)return;
   var prev=state.districtProgress[state.districtId]||{};
+  /* merge, never shrink: autosave may snapshot before a district's
+     world/POIs are rebuilt, and that must not wipe stored progress */
+  var visited={};
+  Object.keys(prev.visited||{}).forEach(function(k){visited[k]=true;});
+  Object.keys(state.visited||{}).forEach(function(k){visited[k]=true;});
+  var pe=prev.explore||{},ce=state.explore||{};
+  function union(a,b){var o={};Object.keys(a||{}).forEach(function(k){o[k]=a[k];});
+    Object.keys(b||{}).forEach(function(k){o[k]=b[k];});return o;}
+  var poi=(prev.poi||[]).map(function(p){return {done:!!p.done,visits:p.visits||0};});
+  poiList.forEach(function(p,i){
+    if(!poi[i])poi[i]={done:false,visits:0};
+    poi[i].done=poi[i].done||!!p.done;
+    poi[i].visits=Math.max(poi[i].visits||0,p.visits||0);
+  });
   state.districtProgress[state.districtId]={
     pct:Math.max(prev.pct||0,Math.round(districtPct(state.districtId)*10)/10),
     purified:Math.max(prev.purified||0,state.purified),
-    visited:state.visited,
-    explore:JSON.parse(JSON.stringify(state.explore)),
-    poi:poiList.map(function(p){return {done:!!p.done,visits:p.visits||0};})
+    visited:visited,
+    explore:{chests:Math.max(pe.chests||0,ce.chests||0),
+      landmarks:union(pe.landmarks,ce.landmarks),
+      milestones:union(pe.milestones,ce.milestones),
+      listeningTypes:union(pe.listeningTypes,ce.listeningTypes)},
+    poi:poi
   };
 }
 function restoreDistrictProgress(id){
@@ -2020,7 +2077,7 @@ function clearWorld(){
   trafficLights=[];movingCars=[];clouds=[];pigeons=[];poiList=[];shopList=[];vocabPoints=[];
   buildingPolys=[];monsters=[];particles=[];buildingMats=[];
   lampBulbMat=null;headlightMat=null;beacon=null;playerMesh=null;
-  hatMats=[];capeMesh=null;staffTip=null;
+  hatMats=[];capeMesh=null;staffTip=null;playerParts=null;
   ROAD_CELLS=null;lastMarkX=1e9;lastMarkZ=1e9;
   state.chest=null;state.battle=null;state.dialogue=null;state.shop=null;
   state.chestPuzzle=null;state.nearPoi=null;state.nearShop=null;state.nearVocab=null;
@@ -2058,7 +2115,7 @@ async function switchDistrict(id,opts){
     rebuildLandmarks();
     await buildWorld();
     applyDistrictProgress(prog);
-    applyHat();
+    applyOutfit();
     /* 出生點：地標附近的路邊 */
     var spot=findRoadsideSpot(8,8)||[6,10];
     player.pos.set(spot[0],0,-spot[1]);
@@ -2088,7 +2145,7 @@ async function switchDistrict(id,opts){
         seed=districtById(prevId).seed;
         clearWorld();rebuildLandmarks();
         await buildWorld();
-        applyDistrictProgress(prog2);applyHat();
+        applyDistrictProgress(prog2);applyOutfit();
         refreshProfileUI();updateHUD();drawMinimap();
       }catch(e2){}
     }
@@ -2171,6 +2228,9 @@ sun.shadow.camera.left=-190;sun.shadow.camera.right=190;
 sun.shadow.camera.top=190;sun.shadow.camera.bottom=-190;
 sun.shadow.camera.far=1100;sun.shadow.bias=-0.0006;
 scene.add(sun);scene.add(sun.target);
+sun.shadow.radius=5;
+var fillLight=new THREE.DirectionalLight(0xbfe0f2,0.55);
+fillLight.position.set(240,180,-260);scene.add(fillLight);scene.add(fillLight.target);
 
 /* sky dome gradient */
 (function(){
@@ -2539,7 +2599,7 @@ async function buildWorld(){
   buildPOIs();buildShops();buildVocabPoints();
 
   setLoad(96,'召喚怪物與公園 Boss…');await nextFrame();
-  buildPlayer();applyHat();spawnMonsters();
+  buildPlayer();applyOutfit();spawnMonsters();
   setLoad(100,'完成');
 }
 
@@ -3404,49 +3464,1401 @@ function buildStoreBeacon(){
   scene.add(beacon);
 }
 
-/* ---------- player mage ---------- */
-var playerMesh,staffTip,hatMats=[],capeMesh=null;
-function buildPlayer(){
-  playerMesh=new THREE.Group();
-  var robe=new THREE.Mesh(new THREE.ConeGeometry(2.1,5.4,14),
-    new THREE.MeshStandardMaterial({color:0x2e6f6a,roughness:0.8,flatShading:true}));
-  robe.position.y=2.7;robe.castShadow=true;playerMesh.add(robe);
-  var belt=new THREE.Mesh(new THREE.TorusGeometry(1.35,0.28,8,20),
-    new THREE.MeshStandardMaterial({color:0xf2c95c,roughness:0.5}));
-  belt.rotation.x=Math.PI/2;belt.position.y=3.4;playerMesh.add(belt);
-  var head=new THREE.Mesh(new THREE.SphereGeometry(1.35,18,14),
-    new THREE.MeshStandardMaterial({color:0xf2c9a0,roughness:0.65}));
-  head.position.y=6.2;head.castShadow=true;playerMesh.add(head);
-  var hatMat=new THREE.MeshStandardMaterial({color:0x274b63,roughness:0.8,flatShading:true});
-  hatMats=[hatMat];
-  var hat=new THREE.Mesh(new THREE.ConeGeometry(2.5,4.6,16),hatMat);
-  hat.position.y=9.2;hat.rotation.z=0.14;hat.castShadow=true;playerMesh.add(hat);
-  var brim=new THREE.Mesh(new THREE.CylinderGeometry(2.7,2.7,0.28,18),hatMat);
-  brim.position.y=7.05;playerMesh.add(brim);
-  var star=new THREE.Mesh(new THREE.OctahedronGeometry(0.55),
-    new THREE.MeshStandardMaterial({color:0xffd97a,emissive:0xf2c95c,emissiveIntensity:0.8}));
-  star.position.set(0.65,11.4,0);playerMesh.add(star);
-  [-1,1].forEach(function(s){
-    var eye=new THREE.Mesh(new THREE.SphereGeometry(0.17,8,8),
-      new THREE.MeshBasicMaterial({color:0x22303a}));
-    eye.position.set(s*0.48,6.35,1.24);playerMesh.add(eye);
+/* ---------- player mage: paper-doll outfit （台灣街區小法師） ----------
+   Original themed sets inspired by everyday Taiwan street life:
+   bubble-tea hat, scooter helmet, night-market lantern, temple charm,
+   convenience-store uniform, breakfast-shop apron, herbal-shop robe,
+   winter-solstice tangyuan hat, plus fire/ice/thunder/light element sets.
+   Parts differ in silhouette (geometry), not only colour. */
+var OUTFIT_CATS=[
+ {key:'hatStyle',name:'帽款',icon:'🎩',items:[
+  {id:'wizard',name:'巫師尖帽',price:0},
+  {id:'cap',name:'棒球帽',price:80},
+  {id:'beret',name:'貝雷帽',price:80},
+  {id:'cat',name:'貓耳帽',price:120},
+  {id:'crown',name:'黃金皇冠',price:220},
+  {id:'boba',name:'珍珠奶茶帽',price:150,set:'boba'},
+  {id:'helmet',name:'安全帽',price:100,set:'rider'},
+  {id:'tangyuan',name:'冬至湯圓帽',price:130,set:'winter',season:'冬至限定'},
+  {id:'none',name:'不戴帽（秀髮型）',price:0},
+  {id:'flame',name:'火焰帽',price:150,set:'fire'},
+  {id:'bobaIce',name:'冰珍珠奶茶帽',price:150,set:'ice'}]},
+ {key:'robe',name:'上衣・長袍',icon:'👘',items:[
+  {id:'teal',name:'松竹青袍（初始）',price:0,color:0x2e6f6a,css:'#2e6f6a'},
+  {id:'fire',name:'火元素袍',price:100,color:0xc73e2e,css:'#c73e2e',set:'fire'},
+  {id:'ice',name:'冰元素袍',price:100,color:0x3a7ca8,css:'#3a7ca8',set:'ice'},
+  {id:'thunder',name:'雷元素袍',price:100,color:0xd9a527,css:'#d9a527',set:'thunder'},
+  {id:'light',name:'光元素袍',price:120,color:0xe8dcc0,css:'#e8dcc0',set:'light'},
+  {id:'sakura',name:'櫻花粉袍',price:90,color:0xd86a8a,css:'#d86a8a'},
+  {id:'boba',name:'奶茶色袍',price:120,color:0xc9a06c,css:'#c9a06c',set:'boba'},
+  {id:'night',name:'夜市霓虹袍',price:130,color:0x3a2e5c,css:'#3a2e5c',set:'night'},
+  {id:'convenience',name:'便利商店制服風',price:120,color:0xeef1ec,css:'#dfe8e2',set:'convenience'},
+  {id:'breakfast',name:'早餐店圍裙',price:110,color:0x7a9e5f,css:'#7a9e5f',set:'breakfast'},
+  {id:'herbalist',name:'中藥房小藥師袍',price:140,color:0x6b4f35,css:'#6b4f35',set:'herbalist'}]},
+ {key:'back',name:'背後・披風背包',icon:'🎒',items:[
+  {id:'none',name:'無',price:0},
+  {id:'capeBlue',name:'藍披風',price:90,color:0x3a5f9e,css:'#3a5f9e'},
+  {id:'capeRed',name:'紅披風',price:90,color:0xb83a32,css:'#b83a32'},
+  {id:'capePurple',name:'紫披風',price:110,color:0x6a4a9e,css:'#6a4a9e'},
+  {id:'pack',name:'探險背包',price:100,color:0x8a6d3f,css:'#8a6d3f',set:'convenience'},
+  {id:'packStar',name:'星星背包',price:150,color:0x2e4a7a,css:'#2e4a7a'},
+  {id:'charm',name:'廟宇平安符',price:80,color:0xc73e2e,css:'#c73e2e',set:'rider'},
+  {id:'lantern',name:'夜市燈籠背飾',price:130,color:0xe2543e,css:'#e2543e',set:'night'},
+  {id:'herbPack',name:'藥材背簍',price:120,color:0x9e7a4a,css:'#9e7a4a',set:'herbalist'}]},
+ {key:'staff',name:'法杖',icon:'🪄',items:[
+  {id:'mint',name:'薄荷寶石杖（初始）',price:0,color:0x9fe8d8,css:'#3ec6a7'},
+  {id:'fire',name:'火元素杖',price:70,color:0xff8a5c,css:'#e2543e',set:'fire'},
+  {id:'ice',name:'冰元素杖',price:70,color:0x9fd4f0,css:'#4aa8d8',set:'ice'},
+  {id:'thunder',name:'雷元素杖',price:70,color:0xffd97a,css:'#f2c95c',set:'thunder'},
+  {id:'light',name:'光元素杖',price:90,color:0xfff2c9,css:'#e8c95c',set:'light'},
+  {id:'sakura',name:'櫻花杖',price:90,color:0xf2a8c0,css:'#d86a8a'},
+  {id:'lantern',name:'夜市燈籠杖',price:150,color:0xffb59d,css:'#e2543e',set:'night'},
+  {id:'straw',name:'珍奶吸管杖',price:130,color:0xf28ab2,css:'#f28ab2',set:'boba'}]},
+ {key:'hairStyle',name:'髮型',icon:'💇',items:[
+  {id:'short',name:'短髮',price:0},
+  {id:'long',name:'長髮',price:60},
+  {id:'bun',name:'丸子頭',price:60},
+  {id:'twin',name:'雙馬尾',price:90}]},
+ {key:'hairColor',name:'髮色',icon:'🎨',items:[
+  {id:'black',name:'黑髮',price:0,color:0x2b2320,css:'#2b2320'},
+  {id:'brown',name:'棕髮',price:0,color:0x6b4a2f,css:'#6b4a2f'},
+  {id:'blond',name:'金髮',price:50,color:0xe3c878,css:'#e3c878'},
+  {id:'pink',name:'粉髮',price:70,color:0xf2a8c0,css:'#f2a8c0'},
+  {id:'blue',name:'藍髮',price:70,color:0x5a8ac9,css:'#5a8ac9'},
+  {id:'silver',name:'銀髮',price:90,color:0xd8dde2,css:'#d8dde2'}]},
+ {key:'skin',name:'膚色',icon:'🧑',items:[
+  {id:'s0',name:'膚色一',price:0,color:0xf7d7b5,css:'#f7d7b5'},
+  {id:'s1',name:'膚色二',price:0,color:0xf2c9a0,css:'#f2c9a0'},
+  {id:'s2',name:'膚色三',price:0,color:0xd9a066,css:'#d9a066'},
+  {id:'s3',name:'膚色四',price:0,color:0xa86a42,css:'#a86a42'}]}
+];
+var OUTFIT_SETS=[
+ {id:'boba',name:'珍珠奶茶套裝',title:'珍珠奶茶小法師',
+  parts:[['hatStyle','boba'],['robe','boba'],['staff','straw']]},
+ {id:'night',name:'夜市燈火套裝',title:'夜市燈火守護者',
+  parts:[['robe','night'],['back','lantern'],['staff','lantern']]},
+ {id:'herbalist',name:'中藥房小藥師套裝',title:'中藥房小藥師',
+  parts:[['robe','herbalist'],['back','herbPack'],['hatStyle','tangyuan']]},
+ {id:'convenience',name:'便利商店套裝',title:'便利商店守夜人',
+  parts:[['robe','convenience'],['hatStyle','cap'],['back','pack']]},
+ {id:'breakfast',name:'早餐店套裝',title:'早餐店小老闆',
+  parts:[['robe','breakfast'],['hatStyle','tangyuan'],['back','charm']]},
+ {id:'winter',name:'冬至限定套裝',title:'冬至湯圓使者',
+  parts:[['hatStyle','tangyuan'],['robe','light'],['back','charm']]},
+ {id:'rider',name:'台灣騎士套裝',title:'機車騎士小法師',
+  parts:[['hatStyle','helmet'],['back','charm'],['robe','thunder']]},
+ {id:'fire',name:'火元素套裝',title:'火元素法師',
+  parts:[['hatStyle','flame'],['robe','fire'],['staff','fire']]},
+ {id:'ice',name:'冰元素套裝',title:'冰元素法師',
+  parts:[['hatStyle','bobaIce'],['robe','ice'],['staff','ice']]},
+ {id:'thunder',name:'雷元素套裝',title:'雷元素法師',
+  parts:[['hatStyle','helmet'],['robe','thunder'],['back','lantern'],['staff','thunder']]},
+ {id:'light',name:'光元素套裝',title:'光元素法師',
+  parts:[['hatStyle','wizard'],['robe','light'],['staff','light']]}
+];
+function outfitCat(key){
+  for(var i=0;i<OUTFIT_CATS.length;i++)if(OUTFIT_CATS[i].key===key)return OUTFIT_CATS[i];
+  return null;
+}
+function outfitIdx(key,id){
+  var c=outfitCat(key);if(!c)return 0;
+  for(var i=0;i<c.items.length;i++)if(c.items[i].id===id)return i;
+  return 0;
+}
+function outfitItem(key,idx){
+  var c=outfitCat(key);if(!c)return null;
+  idx=(idx==null?state.outfit[key]:idx);
+  return c.items[Math.max(0,Math.min(c.items.length-1,+idx||0))];
+}
+function ensureOutfitShape(){
+  if(!state.outfit||typeof state.outfit!=='object')state.outfit={};
+  if(!state.wardrobe||typeof state.wardrobe!=='object')state.wardrobe={};
+  var defaults={hatStyle:0,robe:0,back:0,staff:0,hairStyle:0,hairColor:0,skin:1};
+  OUTFIT_CATS.forEach(function(c){
+    var k=c.key;
+    if(!Array.isArray(state.wardrobe[k]))state.wardrobe[k]=[];
+    c.items.forEach(function(it,i){
+      if(it.price===0&&state.wardrobe[k].indexOf(i)<0)state.wardrobe[k].push(i);
+    });
+    var v=+state.outfit[k];
+    if(!(v>=0&&v<c.items.length))v=defaults[k];
+    state.outfit[k]=v;
+    if(state.wardrobe[k].indexOf(v)<0)state.wardrobe[k].push(v);
   });
+  /* legacy cape buff becomes the blue cape outfit piece */
+  if(state.buffs&&state.buffs.cape&&state.outfit.back===0){
+    state.outfit.back=outfitIdx('back','capeBlue');
+    if(state.wardrobe.back.indexOf(state.outfit.back)<0)
+      state.wardrobe.back.push(state.outfit.back);
+  }
+  return state.outfit;
+}
+function outfitOwned(key,idx){
+  ensureOutfitShape();
+  return state.wardrobe[key].indexOf(idx)>=0;
+}
+function setOwnedCount(set){
+  var n=0;
+  set.parts.forEach(function(p){
+    if(outfitOwned(p[0],outfitIdx(p[0],p[1])))n++;
+  });
+  return n;
+}
+function setEquipped(set){
+  return set.parts.every(function(p){
+    return state.outfit[p[0]]===outfitIdx(p[0],p[1]);
+  });
+}
+function equippedSetTitle(){
+  ensureOutfitShape();
+  for(var i=0;i<OUTFIT_SETS.length;i++)
+    if(setEquipped(OUTFIT_SETS[i]))return OUTFIT_SETS[i].title;
+  return '';
+}
+function checkOutfitSets(){
+  ensureOutfitShape();
+  var granted=[];
+  OUTFIT_SETS.forEach(function(set){
+    if(setOwnedCount(set)===set.parts.length&&state.badges.indexOf(set.title)<0){
+      addBadge(set.title);granted.push(set);
+    }
+  });
+  if(granted.length){
+    setTimeout(function(){
+      toast('👗 集齊「'+granted[0].name+'」！獲得稱號「'+granted[0].title+'」');
+      sndWin();
+    },500);
+  }
+  return granted;
+}
+function outfitSummaryText(){
+  ensureOutfitShape();
+  var hat=outfitItem('hatStyle'),robe=outfitItem('robe'),
+      back=outfitItem('back'),staff=outfitItem('staff');
+  var parts=[hat.name,robe.name];
+  if(back.id!=='none')parts.push(back.name);
+  parts.push(staff.name);
+  var t=equippedSetTitle();
+  return (t?'「'+t+'」・':'')+parts.join('・');
+}
+
+var playerMesh,staffTip,hatMats=[],capeMesh=null,playerParts=null;
+var playerAnim={cast:0,castPower:1,hurt:0,walkPhase:0,walkBlend:0};
+function outfitMat(color,opts){
+  opts=opts||{};
+  /* smooth cartoon shading (not flat facets) so the chibi forms read
+     soft like the concept art; gems keep their faceted geometry */
+  return new THREE.MeshStandardMaterial({color:color,
+    roughness:opts.roughness==null?0.62:opts.roughness,
+    metalness:opts.metalness||0,
+    flatShading:!!opts.hard,
+    emissive:opts.emissive||0x000000,
+    emissiveIntensity:opts.emissiveIntensity||0,
+    side:opts.double?THREE.DoubleSide:THREE.FrontSide,
+    transparent:!!opts.transparent,opacity:opts.opacity==null?1:opts.opacity});
+}
+/* soft dark outline (inverted hull) — the single biggest step from
+   "low-poly cone" toward the illustrated chibi look */
+var outlineMat=new THREE.MeshBasicMaterial({color:0x33241a,side:THREE.BackSide});
+outlineMat._shared=true;
+function addOutline(mesh,scale){
+  if(!mesh||!mesh.geometry)return mesh;
+  if(mesh.material&&mesh.material.transparent)return mesh;
+  var o=new THREE.Mesh(mesh.geometry,outlineMat);
+  o.scale.setScalar(scale||1.045);
+  o.raycast=function(){};
+  mesh.add(o);
+  return mesh;
+}
+function clearGroup(g){
+  if(!g)return;
+  g.children.slice().forEach(function(c){
+    g.remove(c);
+    if(c.traverse)c.traverse(function(o){
+      if(o.geometry&&o.geometry.dispose)o.geometry.dispose();
+      if(o.material&&!o.material._shared&&o.material.dispose)o.material.dispose();
+    });
+  });
+}
+function sharedMat(m){m._shared=true;return m;}
+
+/* Chibi proportions after the concept sheet: head is ~1/3 of the
+   figure, short arms/legs with shoes, layered tunic + scarf + belt.
+   Feet at y=0, head centre y=5.75 r=1.85 (top 7.6) so every hat
+   silhouette sits where it did, only bigger and more detailed. */
+function buildPlayer(){
+  ensureOutfitShape();
+  playerMesh=new THREE.Group();
+  var body=new THREE.Group();playerMesh.add(body);
+
+  /* soft contact shadow so the figure grounds on the pavement */
+  var blob=new THREE.Mesh(new THREE.CircleGeometry(2.45,24),
+    new THREE.MeshBasicMaterial({color:0x1a140e,transparent:true,opacity:0.2,depthWrite:false}));
+  blob.rotation.x=-Math.PI/2;blob.position.y=0.04;blob.renderOrder=1;
+  playerMesh.add(blob);
+
+  var robeMat=sharedMat(outfitMat(outfitItem('robe').color,{roughness:0.66}));
+  var trimMat=sharedMat(outfitMat(0xf2c95c,{roughness:0.5}));
+  var pantsMat=sharedMat(outfitMat(0x3a3f4a,{roughness:0.8}));
+  var shoeMat=sharedMat(outfitMat(0x8a5a3a,{roughness:0.55}));
+  var skinMat=sharedMat(outfitMat(outfitItem('skin').color,{roughness:0.55}));
+  var hairMat=sharedMat(outfitMat(outfitItem('hairColor').color,{roughness:0.7}));
+  var hatMat=sharedMat(outfitMat(0x274b63,{roughness:0.62}));
+  var irisMat=sharedMat(outfitMat(0x6b3a1e,{roughness:0.25}));
+  hatMats=[hatMat];
+  var creamMat=sharedMat(outfitMat(0xf7ead2,{roughness:0.7}));
+  var scarfMat=sharedMat(outfitMat(0x1f4f4a,{roughness:0.7}));
+  var beltMat=sharedMat(outfitMat(0x4a3423,{roughness:0.75}));
+
+  /* ---- torso: lathed tunic, flared hem, no longer a cone ---- */
+  var profile=[[1.72,1.98],[1.6,2.35],[1.4,2.8],[1.26,3.3],[1.2,3.85],[0.98,4.32],[0.58,4.58]]
+    .map(function(p){return new THREE.Vector2(p[0],p[1]);});
+  var torso=new THREE.Mesh(new THREE.LatheGeometry(profile,26),robeMat);
+  torso.castShadow=true;addOutline(torso,1.03);body.add(torso);
+  var robeExtra=new THREE.Group();body.add(robeExtra);
+  /* hem trim + belt + buckle */
+  var hem=new THREE.Mesh(new THREE.TorusGeometry(1.68,0.14,10,30),trimMat);
+  hem.rotation.x=Math.PI/2;hem.position.y=2.02;body.add(hem);
+  var belt=new THREE.Mesh(new THREE.TorusGeometry(1.3,0.21,10,26),beltMat);
+  belt.rotation.x=Math.PI/2;belt.position.y=2.98;belt.castShadow=true;body.add(belt);
+  var buckle=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.48,0.2),trimMat);
+  buckle.position.set(0,2.98,1.34);body.add(buckle);
+  var knot=new THREE.Mesh(new THREE.SphereGeometry(0.24,10,8),trimMat);
+  knot.position.set(0.55,2.78,1.24);body.add(knot);
+  var tassel=new THREE.Mesh(new THREE.ConeGeometry(0.2,0.72,8),trimMat);
+  tassel.rotation.x=Math.PI;tassel.position.set(0.55,2.3,1.28);body.add(tassel);
+  /* V collar trim */
+  [-1,1].forEach(function(s){
+    var collar=new THREE.Mesh(new THREE.BoxGeometry(0.26,1.4,0.14),creamMat);
+    collar.position.set(s*0.42,3.95,1.12);collar.rotation.z=s*0.5;collar.rotation.x=-0.18;
+    body.add(collar);
+    var shoulder=new THREE.Mesh(new THREE.SphereGeometry(0.64,16,12),robeMat);
+    shoulder.position.set(s*1.16,4.14,0);shoulder.castShadow=true;
+    addOutline(shoulder,1.05);body.add(shoulder);
+  });
+  /* scarf ring + tail (colour follows the robe theme) */
+  var scarf=new THREE.Mesh(new THREE.TorusGeometry(0.92,0.34,12,24),scarfMat);
+  scarf.rotation.x=Math.PI/2;scarf.position.y=4.5;scarf.castShadow=true;
+  addOutline(scarf,1.05);body.add(scarf);
+  var scarfTail=new THREE.Mesh(new THREE.BoxGeometry(0.52,1.2,0.2),scarfMat);
+  scarfTail.position.set(-0.78,3.85,1.02);scarfTail.rotation.z=0.14;scarfTail.rotation.x=-0.12;
+  body.add(scarfTail);
+
+  /* ---- arms: wide sleeves, cuffs, hands; right hand grips staff ---- */
+  function makeArm(side){
+    var pivot=new THREE.Group();
+    pivot.position.set(side*1.42,4.12,0.05);
+    var sleeve=new THREE.Mesh(new THREE.CylinderGeometry(0.44,0.78,1.6,16),robeMat);
+    sleeve.position.y=-0.74;sleeve.castShadow=true;addOutline(sleeve,1.05);
+    pivot.add(sleeve);
+    var cuff=new THREE.Mesh(new THREE.TorusGeometry(0.64,0.17,10,20),trimMat);
+    cuff.rotation.x=Math.PI/2;cuff.position.y=-1.46;pivot.add(cuff);
+    var hand=new THREE.Mesh(new THREE.SphereGeometry(0.45,16,12),skinMat);
+    hand.position.set(0,-1.82,0.08);hand.castShadow=true;pivot.add(hand);
+    var thumb=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,8),skinMat);
+    thumb.position.set(-side*0.34,-1.68,0.34);pivot.add(thumb);
+    pivot.rotation.z=side*0.5;
+    pivot.rotation.x=side>0?-0.22:-0.06;
+    body.add(pivot);
+    return pivot;
+  }
+  var armL=makeArm(-1),armR=makeArm(1);
+
+  /* ---- legs: short pants, socks, chunky shoes ---- */
+  function makeLeg(side){
+    var pivot=new THREE.Group();
+    pivot.position.set(side*0.58,2.05,0);
+    var leg=new THREE.Mesh(new THREE.CylinderGeometry(0.47,0.41,1.05,14),pantsMat);
+    leg.position.y=-0.5;leg.castShadow=true;addOutline(leg,1.05);pivot.add(leg);
+    var sock=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.33,0.5,14),creamMat);
+    sock.position.y=-1.2;pivot.add(sock);
+    var shoe=new THREE.Group();shoe.position.set(0,-1.74,0.1);
+    var shoeBody=new THREE.Mesh(new THREE.SphereGeometry(0.63,18,12),shoeMat);
+    shoeBody.scale.set(0.92,0.62,1.42);shoeBody.position.z=0.12;
+    shoeBody.castShadow=true;addOutline(shoeBody,1.06);shoe.add(shoeBody);
+    var toe=new THREE.Mesh(new THREE.SphereGeometry(0.42,14,10),creamMat);
+    toe.scale.set(0.95,0.55,0.8);toe.position.set(0,-0.06,0.72);shoe.add(toe);
+    var sole=new THREE.Mesh(new THREE.BoxGeometry(1.08,0.2,1.72),beltMat);
+    sole.position.set(0,-0.26,0.14);shoe.add(sole);
+    var strap=new THREE.Mesh(new THREE.BoxGeometry(0.86,0.2,0.34),trimMat);
+    strap.position.set(0,0.24,0.28);strap.rotation.x=-0.3;shoe.add(strap);
+    pivot.add(shoe);
+    body.add(pivot);
+    return pivot;
+  }
+  var legL=makeLeg(-1),legR=makeLeg(1);
+
+  /* ---- head: big, with a readable face ---- */
+  var headGroup=new THREE.Group();
+  headGroup.position.set(0,4.55,0);body.add(headGroup);
+  var head=new THREE.Mesh(new THREE.SphereGeometry(1.85,28,22),skinMat);
+  head.scale.set(1,0.94,0.96);head.position.y=1.2;head.castShadow=true;
+  addOutline(head,1.028);headGroup.add(head);
+  [-1,1].forEach(function(s){
+    var ear=new THREE.Mesh(new THREE.SphereGeometry(0.44,14,10),skinMat);
+    ear.scale.set(0.55,1,0.75);ear.position.set(s*1.8,1.12,0);headGroup.add(ear);
+  });
+  /* ---- face DNA (all outfits): sleepy half-lidded eyes, thick brows
+     one high one low, small wavy mouth — the "forced to learn English
+     before waking up" look; asymmetry is the brand mark ---- */
+  var eyes=[],brows=[],lids=[],eyeSparks=[];
+  var browMat=outfitMat(0x3a2a20,{roughness:0.7});
+  var lidLineMat=new THREE.MeshBasicMaterial({color:0x2b2320});
+  [-1,1].forEach(function(s){
+    var eye=new THREE.Group();eye.position.set(s*0.67,1.3,1.58);
+    eye.rotation.y=s*0.16;
+    var white=new THREE.Mesh(new THREE.SphereGeometry(0.37,16,12),
+      sharedMat(outfitMat(0xffffff,{roughness:0.3})));
+    white.scale.set(1.05,0.66,0.42);eye.add(white);
+    /* gaze drifts down-left: not quite awake, not quite listening */
+    var iris=new THREE.Mesh(new THREE.SphereGeometry(0.19,14,10),irisMat);
+    iris.scale.set(1,1.05,0.5);iris.position.set(-0.06,-0.05,0.13);eye.add(iris);
+    var pupil=new THREE.Mesh(new THREE.SphereGeometry(0.095,10,8),
+      new THREE.MeshBasicMaterial({color:0x1c1410}));
+    pupil.scale.set(1,1.1,0.5);pupil.position.set(-0.06,-0.05,0.22);eye.add(pupil);
+    var spark=new THREE.Mesh(new THREE.SphereGeometry(0.04,8,8),
+      new THREE.MeshBasicMaterial({color:0xffffff}));
+    spark.position.set(-0.01,0.02,0.28);eye.add(spark);eyeSparks.push(spark);
+    /* heavy upper lid masks the top of the eye; left eye sits lower */
+    var lidDrop=(s<0?-0.06:0);
+    var lid=new THREE.Mesh(new THREE.SphereGeometry(0.39,16,12),skinMat);
+    lid.scale.set(1.1,0.72,0.44);lid.position.set(0,0.21+lidDrop,0.03);
+    eye.add(lid);lids.push({m:lid,y:lid.position.y});
+    var lidLine=new THREE.Mesh(new THREE.BoxGeometry(0.74,0.09,0.08),lidLineMat);
+    lidLine.position.set(0,0.12+lidDrop,0.18);lidLine.rotation.z=-s*0.07;
+    eye.add(lidLine);
+    /* tired under-eye bag */
+    var bag=new THREE.Mesh(new THREE.TorusGeometry(0.3,0.028,6,16,Math.PI*0.7),
+      new THREE.MeshBasicMaterial({color:0xc98a6c,transparent:true,opacity:0.55}));
+    bag.scale.set(1,0.55,1);bag.position.set(0,-0.24,0.13);
+    bag.rotation.z=Math.PI*1.15;eye.add(bag);
+    headGroup.add(eye);eyes.push(eye);
+    /* thick straight brows, deliberately uneven: left low & flat,
+       right raised — the asymmetry survives every outfit */
+    var brow=new THREE.Mesh(new THREE.BoxGeometry(0.68,0.19,0.12),browMat);
+    if(s<0){brow.position.set(s*0.67,1.86,1.7);brow.rotation.z=-0.09;}
+    else{brow.position.set(s*0.67,2.02,1.7);brow.rotation.z=0.17;}
+    headGroup.add(brow);
+    brows.push({m:brow,s:s,y:brow.position.y,rz:brow.rotation.z});
+    var cheek=new THREE.Mesh(new THREE.SphereGeometry(0.36,14,10),
+      new THREE.MeshBasicMaterial({color:0xf49a9a,transparent:true,opacity:0.45}));
+    cheek.scale.set(1.05,0.58,0.32);cheek.position.set(s*1.14,0.86,1.42);
+    cheek.rotation.y=s*0.35;headGroup.add(cheek);
+  });
+  var nose=new THREE.Mesh(new THREE.SphereGeometry(0.14,10,8),skinMat);
+  nose.position.set(0,1.0,1.8);headGroup.add(nose);
+  /* small wavy mouth, slightly off-centre */
+  var mouthPts=[[-0.24,0.06],[-0.12,-0.03],[0,0.05],[0.12,-0.03],[0.24,0.04]]
+    .map(function(p){return new THREE.Vector3(p[0],p[1],-p[0]*p[0]*0.35);});
+  var mouthWave=new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(mouthPts),24,0.045,6),
+    outfitMat(0x8a4a3a,{roughness:0.5}));
+  mouthWave.position.set(0.04,0.78,1.74);headGroup.add(mouthWave);
+  /* open mouth for casting, scaled in by the anim loop */
+  var mouthOpen=new THREE.Group();mouthOpen.position.set(0.04,0.76,1.7);
+  var mouthHole=new THREE.Mesh(new THREE.SphereGeometry(0.22,14,10),
+    outfitMat(0x6e2f28,{roughness:0.6}));
+  mouthHole.scale.set(0.85,1.05,0.4);mouthOpen.add(mouthHole);
+  var tongue=new THREE.Mesh(new THREE.SphereGeometry(0.13,10,8),
+    outfitMat(0xe87a7a,{roughness:0.5}));
+  tongue.scale.set(1,0.55,0.4);tongue.position.set(0,-0.11,0.07);
+  mouthOpen.add(tongue);
+  mouthOpen.scale.set(0.001,0.001,0.001);headGroup.add(mouthOpen);
+
+  /* hair + hat ride on the head so idle/walk/cast tilts carry them;
+     their builders use world-height coords, hence the -4.55 offset */
+  var hairGroup=new THREE.Group();hairGroup.position.y=-4.55;headGroup.add(hairGroup);
+  var hatGroup=new THREE.Group();hatGroup.position.y=-4.55;headGroup.add(hatGroup);
+  /* back piece pivots at the shoulders for cape sway */
+  var backGroup=new THREE.Group();backGroup.position.y=4.6;body.add(backGroup);
+
+  /* ---- staff, gripped by the right hand ---- */
   var staff=new THREE.Group();
-  var rod=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.2,7.4,8),
-    new THREE.MeshStandardMaterial({color:0x7a5230,roughness:0.9}));
-  rod.position.y=3.7;staff.add(rod);
-  staffTip=new THREE.Mesh(new THREE.OctahedronGeometry(0.85),
-    new THREE.MeshStandardMaterial({color:0x9fe8d8,emissive:0x3ec6a7,emissiveIntensity:1.1,flatShading:true}));
-  staffTip.position.y=7.9;staff.add(staffTip);
-  staff.position.set(2.3,0.4,0.6);staff.rotation.z=-0.16;
-  playerMesh.add(staff);
-  capeMesh=new THREE.Mesh(new THREE.ConeGeometry(2.5,5.6,14,1,true,Math.PI*0.65,Math.PI*0.7),
-    new THREE.MeshStandardMaterial({color:0x3a5f9e,roughness:0.85,side:THREE.DoubleSide,flatShading:true}));
-  capeMesh.position.set(0,3.1,-0.55);capeMesh.rotation.x=0.14;
-  capeMesh.visible=!!state.buffs.cape;
-  playerMesh.add(capeMesh);
+  staff.position.set(0.05,-1.65,0.3);staff.rotation.z=-0.42;staff.rotation.x=0.2;
+  var rod=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.21,8.1,10),
+    outfitMat(0x7a5230,{roughness:0.85}));
+  rod.position.y=1.75;rod.castShadow=true;addOutline(rod,1.12);staff.add(rod);
+  var grip=new THREE.Mesh(new THREE.CylinderGeometry(0.21,0.21,0.85,10),
+    outfitMat(0x4a3423,{roughness:0.8}));
+  grip.position.y=0;staff.add(grip);
+  var pommel=new THREE.Mesh(new THREE.SphereGeometry(0.3,12,10),trimMat);
+  pommel.position.y=-2.35;staff.add(pommel);
+  var staffTipGroup=new THREE.Group();staffTipGroup.position.y=-2.05;staff.add(staffTipGroup);
+  armR.add(staff);
+
+  playerParts={robeMat:robeMat,skinMat:skinMat,hairMat:hairMat,hatMat:hatMat,
+    trimMat:trimMat,scarfMat:scarfMat,pantsMat:pantsMat,shoeMat:shoeMat,irisMat:irisMat,
+    body:body,headGroup:headGroup,torso:torso,eyes:eyes,
+    brows:brows,lids:lids,eyeSparks:eyeSparks,
+    mouthWave:mouthWave,mouthOpen:mouthOpen,
+    armL:armL,armR:armR,legL:legL,legR:legR,
+    robeExtra:robeExtra,hairGroup:hairGroup,hatGroup:hatGroup,
+    backGroup:backGroup,staffTipGroup:staffTipGroup,staff:staff};
+  capeMesh=null;
+  applyOutfit();
   playerMesh.position.copy(player.pos);
   scene.add(playerMesh);
+}
+function playerCastAnim(power){
+  playerAnim.cast=1;playerAnim.castPower=power||1;
+}
+function playerHurtAnim(){playerAnim.hurt=1;}
+/* walk swing / idle breathing + blink / cast raise / hurt flinch */
+function updatePlayerAnim(dt,moving){
+  if(!playerParts)return;
+  var P=playerParts,calm=(typeof reduced!=='undefined'&&reduced)?0.35:1;
+  playerAnim.walkBlend+=((moving?1:0)-playerAnim.walkBlend)*Math.min(1,dt*9);
+  var blend=playerAnim.walkBlend;
+  if(moving)playerAnim.walkPhase+=dt*11*calm;
+  var swing=Math.sin(playerAnim.walkPhase)*blend;
+  var breathe=Math.sin(elapsed*2.2);
+  var castCurve=0;
+  if(playerAnim.cast>0){
+    playerAnim.cast=Math.max(0,playerAnim.cast-dt/0.85);
+    castCurve=Math.sin((1-playerAnim.cast)*Math.PI)*playerAnim.castPower;
+  }
+  var hurt=0;
+  if(playerAnim.hurt>0){
+    playerAnim.hurt=Math.max(0,playerAnim.hurt-dt/0.55);
+    hurt=playerAnim.hurt;
+  }
+  P.legL.rotation.x=swing*0.78*calm;
+  P.legR.rotation.x=-swing*0.78*calm;
+  P.armL.rotation.x=-swing*0.62*calm+Math.sin(elapsed*1.7)*0.05*(1-blend);
+  P.armL.rotation.z=-0.5-castCurve*0.75*calm;
+  P.armR.rotation.x=-0.22+swing*0.3*calm-castCurve*2.3*calm;
+  P.armR.rotation.z=0.5+castCurve*0.35*calm;
+  P.body.position.y=Math.abs(Math.cos(playerAnim.walkPhase))*0.3*blend*calm
+    +breathe*0.06*(1-blend)+castCurve*0.5*calm;
+  P.body.rotation.x=0.09*blend*calm-castCurve*0.1*calm+hurt*0.14;
+  P.body.rotation.z=Math.sin(playerAnim.walkPhase)*0.055*blend*calm
+    +Math.sin(elapsed*36)*0.07*hurt*calm;
+  var squash=1+breathe*0.014*(1-blend)-castCurve*0.03;
+  P.torso.scale.set(2-squash>1.03?1.03:2-squash,squash,2-squash>1.03?1.03:2-squash);
+  P.headGroup.rotation.z=Math.sin(elapsed*1.35)*0.045*(1-blend)
+    +Math.sin(playerAnim.walkPhase)*0.05*blend*calm;
+  P.headGroup.rotation.x=Math.sin(elapsed*2.2+0.6)*0.03*(1-blend)
+    -castCurve*0.22*calm+hurt*0.2;
+  P.headGroup.position.y=4.55+Math.abs(Math.cos(playerAnim.walkPhase))*0.1*blend*calm;
+  P.backGroup.rotation.x=0.05*Math.sin(elapsed*1.9)+0.22*blend*calm+castCurve*0.3*calm;
+  P.backGroup.rotation.z=Math.sin(playerAnim.walkPhase-0.7)*0.06*blend*calm;
+  /* face expression: sleepy half-lidded by default; casting wakes the
+     eyes wide open with mouth agape (perfect = bigger), hurt frowns */
+  var blink=(elapsed%3.4)<0.13?0.12:1;
+  var perfect=(playerAnim.castPower>1.15&&castCurve>0)?1:0;
+  var eyeOpen=blink*(1+castCurve*(0.85+perfect*0.35))*(1-hurt*0.45);
+  P.eyes.forEach(function(e){e.scale.y+=(eyeOpen-e.scale.y)*Math.min(1,dt*28);});
+  if(P.lids)P.lids.forEach(function(l){
+    l.m.position.y=l.y+castCurve*0.17-hurt*0.05;});
+  if(P.brows)P.brows.forEach(function(b){
+    b.m.position.y=b.y+castCurve*(0.12+perfect*0.08)-hurt*0.15;
+    b.m.rotation.z=b.rz+b.s*0.36*hurt-b.s*0.1*castCurve;});
+  if(P.eyeSparks)P.eyeSparks.forEach(function(sp){
+    var ss=1+perfect*castCurve*2.2;sp.scale.set(ss,ss,ss);});
+  if(P.mouthWave){
+    var mw=Math.max(0.08,1-castCurve*0.95);
+    P.mouthWave.scale.set(mw,mw*(1-hurt*0.5),1);
+    P.mouthWave.rotation.z=-0.12*hurt;}
+  if(P.mouthOpen){
+    var mo=Math.max(0.001,castCurve*(perfect?1.3:1));
+    P.mouthOpen.scale.set(mo,mo,mo);}
+  if(staffTip){
+    staffTip.rotation.y+=dt*(2.2+castCurve*7);
+    staffTip.position.y=(staffTip.userData.baseY||7.9)
+      +Math.sin(elapsed*3)*0.16+castCurve*0.35;
+    var ts=1.14+castCurve*0.34;
+    staffTip.scale.set(ts,ts,ts);
+  }
+}
+function applyOutfit(){
+  ensureOutfitShape();
+  if(!playerMesh||!playerParts)return;
+  var P=playerParts;
+  var robe=outfitItem('robe'),skin=outfitItem('skin'),
+      hairC=outfitItem('hairColor'),staffIt=outfitItem('staff'),
+      hatStyle=outfitItem('hatStyle'),back=outfitItem('back'),
+      hairStyle=outfitItem('hairStyle');
+  P.robeMat.color.set(robe.color);
+  P.skinMat.color.set(skin.color);
+  P.hairMat.color.set(hairC.color);
+  if(typeof HATS!=='undefined'&&HATS[state.hatColor])
+    P.hatMat.color.set(HATS[state.hatColor].color);
+  /* theme colours for trim / pants / shoes / iris, after the sheet:
+     fire red-gold, ice blue-white, thunder yellow-black,
+     herbalist cream-brown, boba milk-tea pink */
+  var THEME={
+    teal:{scarf:0x1f4f4a,trim:0xf2c95c,pants:0x3a3f4a,shoe:0x8a5a3a,iris:0x6b3a1e},
+    fire:{scarf:0xa83226,trim:0xffb03a,pants:0x2e2a33,shoe:0xb83a32,iris:0xb85c1e},
+    ice:{scarf:0xeaf6fc,trim:0xeaf6fc,pants:0x5a7a9e,shoe:0xdceef8,iris:0x2f7ab8},
+    thunder:{scarf:0xb8862e,trim:0x2e2a33,pants:0x2e2a33,shoe:0xf2c95c,iris:0x6b3a1e},
+    light:{scarf:0xf2c95c,trim:0xf2c95c,pants:0xe8dcc0,shoe:0xc9a06c,iris:0xb8862e},
+    sakura:{scarf:0xb84a6e,trim:0xffffff,pants:0x7a5a6e,shoe:0xd86a8a,iris:0x8a4a5e},
+    boba:{scarf:0xd86a8a,trim:0xf28ab2,pants:0x6b4f35,shoe:0xc98a6c,iris:0x6b3a1e},
+    night:{scarf:0x5a4a8a,trim:0xffd97a,pants:0x2e2a44,shoe:0x3a2e5c,iris:0x5a4a8a},
+    convenience:{scarf:0x2fae8c,trim:0x2fae8c,pants:0x3a4a5c,shoe:0xeef1ec,iris:0x6b3a1e},
+    breakfast:{scarf:0xd86a8a,trim:0xf7ead2,pants:0x5c6e4a,shoe:0x8a6d3f,iris:0x6b3a1e},
+    herbalist:{scarf:0xe8dcc0,trim:0xe8dcc0,pants:0xd9c9a8,shoe:0x8a6d3f,iris:0x6b3a1e}
+  };
+  var theme=THEME[robe.id]||THEME.teal;
+  P.trimMat.color.set(theme.trim);
+  P.scarfMat.color.set(theme.scarf||theme.trim);
+  P.pantsMat.color.set(theme.pants);
+  P.shoeMat.color.set(theme.shoe);
+  P.irisMat.color.set(theme.iris);
+  var gold=outfitMat(0xffd97a,{emissive:0xf2c95c,emissiveIntensity:0.55,roughness:0.4});
+  var dark=outfitMat(0x2b2320,{roughness:0.6});
+  var cream=outfitMat(0xf7ead2,{roughness:0.7});
+  var white=outfitMat(0xffffff,{roughness:0.6});
+
+  /* ---- robe extras: layered, themed silhouettes ---- */
+  clearGroup(P.robeExtra);
+  function addExtra(mesh,x,y,z,rx,ry,rz){
+    mesh.position.set(x,y,z);
+    if(rx)mesh.rotation.x=rx;if(ry)mesh.rotation.y=ry;if(rz)mesh.rotation.z=rz;
+    mesh.castShadow=true;addOutline(mesh,1.04);
+    P.robeExtra.add(mesh);return mesh;
+  }
+  if(robe.id==='breakfast'){
+    addExtra(new THREE.Mesh(new THREE.BoxGeometry(1.85,2.35,0.2),cream),0,2.72,1.3,-0.14);
+    addExtra(new THREE.Mesh(new THREE.BoxGeometry(1.05,0.85,0.24),
+      outfitMat(0xd86a8a,{})),0,2.05,1.52,-0.14);
+    [-1,1].forEach(function(s){
+      addExtra(new THREE.Mesh(new THREE.BoxGeometry(0.24,1.15,0.16),cream),
+        s*0.62,4.15,1.06,-0.2,0,s*0.22);
+    });
+    var egg=addExtra(new THREE.Mesh(new THREE.SphereGeometry(0.42,14,10),white),0,3.45,1.44);
+    egg.scale.set(1,0.85,0.35);
+    var yolk=addExtra(new THREE.Mesh(new THREE.SphereGeometry(0.22,12,8),
+      outfitMat(0xf2a03c,{emissive:0xb85c1e,emissiveIntensity:0.35})),0,3.45,1.56);
+    yolk.scale.set(1,1,0.4);
+  }else if(robe.id==='convenience'){
+    addExtra(new THREE.Mesh(new THREE.BoxGeometry(2.15,0.55,0.2),
+      outfitMat(0x2f7ab8,{})),0,3.95,1.14,-0.16);
+    addExtra(new THREE.Mesh(new THREE.BoxGeometry(2.3,0.42,0.2),
+      outfitMat(0x2fae8c,{})),0,3.42,1.26,-0.14);
+    addExtra(new THREE.Mesh(new THREE.BoxGeometry(0.8,0.55,0.22),
+      outfitMat(0xf2c95c,{})),0.68,2.55,1.42,-0.12);
+    addExtra(new THREE.Mesh(new THREE.BoxGeometry(0.16,1.9,0.16),
+      outfitMat(0x9db4bd,{})),0,3.3,1.3,-0.14);
+  }else if(robe.id==='herbalist'){
+    [-1,1].forEach(function(s){
+      addExtra(new THREE.Mesh(new THREE.BoxGeometry(0.42,1.9,0.18),
+        outfitMat(0xe8dcc0,{})),s*0.5,3.72,1.14,-0.16,0,s*0.42);
+    });
+    addExtra(new THREE.Mesh(new THREE.SphereGeometry(0.26,10,8),
+      outfitMat(0xc73e2e,{})),0.78,3.05,1.3);
+    addExtra(new THREE.Mesh(new THREE.ConeGeometry(0.2,0.8,8),
+      outfitMat(0xc73e2e,{})),0.78,2.5,1.34,Math.PI);
+    addExtra(new THREE.Mesh(new THREE.BoxGeometry(1.0,1.1,0.55),
+      outfitMat(0x8a6d3f,{})),-1.42,2.6,0.85,0,0.45);
+    var herbMat=outfitMat(0x5f9e4e,{});
+    [[-1.62,3.32,0.85],[-1.28,3.42,0.98],[-1.45,3.55,0.68]].forEach(function(p){
+      addExtra(new THREE.Mesh(new THREE.IcosahedronGeometry(0.3,0),herbMat),p[0],p[1],p[2]);
+    });
+  }else if(robe.id==='boba'){
+    for(var bi=0;bi<10;bi++){
+      var ba=bi/10*Math.PI*2;
+      addExtra(new THREE.Mesh(new THREE.SphereGeometry(0.34,12,10),dark),
+        Math.cos(ba)*1.58,2.3,Math.sin(ba)*1.58);
+    }
+    var teaPanel=addExtra(new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.5,1.15,14),
+      outfitMat(0xe8c493,{})),0,3.55,1.08);
+    teaPanel.scale.set(1,1,0.42);
+    addExtra(new THREE.Mesh(new THREE.CylinderGeometry(0.68,0.68,0.16,14),cream),0,4.16,1.08);
+    [[-0.32,3.18],[0.05,3.1],[0.36,3.2]].forEach(function(p){
+      addExtra(new THREE.Mesh(new THREE.SphereGeometry(0.17,10,8),dark),p[0],p[1],1.32);
+    });
+  }else if(robe.id==='night'){
+    var neon=[0xff8ab2,0x7ee0c3,0xffd97a,0x9fd4f0];
+    for(var ni=0;ni<12;ni++){
+      var na=ni/12*Math.PI*2,ny=2.28+ni*0.17,nr=1.78-(ny-1.98)*0.24;
+      var dot=new THREE.Mesh(new THREE.SphereGeometry(0.18,10,8),
+        new THREE.MeshBasicMaterial({color:neon[ni%4]}));
+      addExtra(dot,Math.cos(na)*nr,ny,Math.sin(na)*nr);
+    }
+    addExtra(new THREE.Mesh(new THREE.OctahedronGeometry(0.4),
+      outfitMat(0xffb59d,{emissive:0xe2543e,emissiveIntensity:0.9})),0,3.8,1.22);
+  }else if(['fire','ice','thunder','light'].indexOf(robe.id)>=0){
+    var emblem=new THREE.Mesh(new THREE.OctahedronGeometry(0.55),
+      outfitMat(staffIt.color,{emissive:staffIt.color,emissiveIntensity:0.85,roughness:0.35}));
+    emblem.scale.set(0.85,1.25,0.55);
+    addExtra(emblem,0,3.78,1.2);
+    var ring=addExtra(new THREE.Mesh(new THREE.TorusGeometry(0.72,0.1,8,22),gold),0,3.78,1.14);
+    ring.rotation.x=0.1;
+    [-1,1].forEach(function(s){
+      var motif;
+      if(robe.id==='fire')
+        motif=new THREE.Mesh(new THREE.ConeGeometry(0.34,1.05,10),
+          outfitMat(0xf2994a,{emissive:0xb85c1e,emissiveIntensity:0.8}));
+      else if(robe.id==='ice')
+        motif=new THREE.Mesh(new THREE.OctahedronGeometry(0.42),
+          outfitMat(0x9fd4f0,{emissive:0x4aa8d8,emissiveIntensity:0.8}));
+      else if(robe.id==='thunder')
+        motif=new THREE.Mesh(new THREE.ConeGeometry(0.3,1.1,4),
+          outfitMat(0xffd97a,{emissive:0xf2c95c,emissiveIntensity:0.9}));
+      else
+        motif=new THREE.Mesh(new THREE.OctahedronGeometry(0.4),
+          outfitMat(0xfff2c9,{emissive:0xf2c95c,emissiveIntensity:0.9}));
+      addExtra(motif,s*1.38,2.5,0.95,0,0,-s*0.35);
+    });
+  }else{
+    var star=new THREE.Mesh(new THREE.OctahedronGeometry(0.44),
+      outfitMat(0xffd97a,{emissive:0xf2c95c,emissiveIntensity:0.7,roughness:0.4}));
+    star.scale.set(0.85,1.25,0.55);
+    addExtra(star,0,3.78,1.2);
+  }
+
+  /* ---- hair: cap + fringe bumps + side locks frame the face ---- */
+  clearGroup(P.hairGroup);
+  var cap=new THREE.Mesh(
+    new THREE.SphereGeometry(1.97,24,16,0,Math.PI*2,0,Math.PI*0.6),P.hairMat);
+  cap.position.set(0,6.02,-0.24);cap.rotation.x=-0.34;cap.castShadow=true;
+  addOutline(cap,1.03);P.hairGroup.add(cap);
+  [-1.08,-0.38,0.38,1.08].forEach(function(x,i){
+    var fringe=new THREE.Mesh(new THREE.SphereGeometry(0.56,14,10),P.hairMat);
+    fringe.scale.set(1,0.92,0.72);
+    fringe.position.set(x,6.92-(i%2)*0.1,1.42);
+    P.hairGroup.add(fringe);
+  });
+  [-1,1].forEach(function(s){
+    var lock=new THREE.Mesh(new THREE.SphereGeometry(0.62,14,10),P.hairMat);
+    lock.scale.set(0.45,1.3,0.65);
+    lock.position.set(s*1.8,5.5,0.12);lock.rotation.z=s*0.1;
+    P.hairGroup.add(lock);
+  });
+  if(hairStyle.id==='long'){
+    var mane=new THREE.Mesh(new THREE.SphereGeometry(1.55,18,14),P.hairMat);
+    mane.scale.set(1.08,1.8,0.62);mane.position.set(0,4.6,-1.15);
+    mane.castShadow=true;addOutline(mane,1.03);P.hairGroup.add(mane);
+    [-1,1].forEach(function(s){
+      var wave=new THREE.Mesh(new THREE.SphereGeometry(0.55,12,10),P.hairMat);
+      wave.scale.set(0.7,1.5,0.7);wave.position.set(s*1.62,4.35,0.35);
+      P.hairGroup.add(wave);
+    });
+  }else if(hairStyle.id==='bun'){
+    var bun=new THREE.Mesh(new THREE.SphereGeometry(0.72,16,12),P.hairMat);
+    bun.position.set(0,7.95,-0.78);bun.castShadow=true;addOutline(bun,1.05);
+    P.hairGroup.add(bun);
+    var pin=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,1.8,8),gold);
+    pin.rotation.z=Math.PI/2.4;pin.position.set(0,8.02,-0.78);P.hairGroup.add(pin);
+    [-1,1].forEach(function(s){
+      var bead=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,8),
+        outfitMat(0xd86a8a,{}));
+      bead.position.set(s*0.72,8.02+s*0.34,-0.78);P.hairGroup.add(bead);
+    });
+  }else if(hairStyle.id==='twin'){
+    [-1,1].forEach(function(s){
+      var tail=new THREE.Mesh(new THREE.ConeGeometry(0.66,3.0,14),P.hairMat);
+      tail.position.set(s*2.02,5.35,-0.1);tail.rotation.z=s*0.32;tail.rotation.x=Math.PI;
+      tail.castShadow=true;addOutline(tail,1.04);P.hairGroup.add(tail);
+      var tie=new THREE.Mesh(new THREE.SphereGeometry(0.36,12,10),
+        outfitMat(0xd86a8a,{}));
+      tie.position.set(s*1.82,6.85,-0.05);P.hairGroup.add(tie);
+    });
+  }
+
+  /* ---- hat styles: distinct silhouettes, concept-sheet detail ---- */
+  clearGroup(P.hatGroup);
+  function addHat(mesh,x,y,z,rx,ry,rz){
+    mesh.position.set(x,y,z);
+    if(rx)mesh.rotation.x=rx;if(ry)mesh.rotation.y=ry;if(rz)mesh.rotation.z=rz;
+    mesh.castShadow=true;addOutline(mesh,1.04);P.hatGroup.add(mesh);return mesh;
+  }
+  function bobaCup(teaColor,lidColor,strawColor,ice){
+    /* translucent cup over a milk-tea core, pearls at the base,
+       sealed lid with rim, striped straw */
+    var tea=addHat(new THREE.Mesh(new THREE.CylinderGeometry(1.72,1.3,2.35,22),
+      outfitMat(teaColor,{roughness:0.45})),0,8.32,0);
+    tea.castShadow=true;
+    var cup=addHat(new THREE.Mesh(new THREE.CylinderGeometry(1.86,1.42,2.55,22,1,true),
+      outfitMat(0xffffff,{transparent:true,opacity:0.28,roughness:0.15,double:true})),0,8.38,0);
+    cup.castShadow=false;
+    var shine=addHat(new THREE.Mesh(new THREE.BoxGeometry(0.34,1.9,0.06),
+      new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.4})),
+      -0.95,8.45,1.42,0.06,0.5,0.1);
+    shine.castShadow=false;
+    for(var pi=0;pi<9;pi++){
+      var pa=pi/9*Math.PI*2;
+      addHat(new THREE.Mesh(new THREE.SphereGeometry(0.37,12,10),dark),
+        Math.cos(pa)*1.22,7.48,Math.sin(pa)*1.22);
+    }
+    addHat(new THREE.Mesh(new THREE.CylinderGeometry(1.98,1.98,0.24,24),
+      outfitMat(lidColor,{roughness:0.5})),0,9.72,0);
+    addHat(new THREE.Mesh(new THREE.TorusGeometry(1.92,0.13,10,28),
+      outfitMat(lidColor,{roughness:0.5})),0,9.6,0,Math.PI/2);
+    [[-0.9,0.5],[0.2,-0.85],[0.95,0.45],[-0.25,0.95]].forEach(function(p){
+      var dot=addHat(new THREE.Mesh(new THREE.SphereGeometry(0.17,10,8),
+        outfitMat(strawColor,{})),p[0],9.86,p[1]);
+      dot.scale.y=0.45;
+    });
+    var straw=addHat(new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.32,3.0,14),
+      outfitMat(strawColor,{roughness:0.45})),0.78,10.35,0,0,0,-0.4);
+    straw.castShadow=true;
+    [0.55,1.25].forEach(function(t){
+      addHat(new THREE.Mesh(new THREE.CylinderGeometry(0.345,0.345,0.34,14),white),
+        0.78+Math.sin(0.4)*t,10.35+Math.cos(0.4)*t,0,0,0,-0.4);
+    });
+    if(ice){
+      [[-0.85,8.85,1.05],[0.55,8.5,1.28],[1.05,9.05,0.7],[-0.2,9.15,1.25]].forEach(function(p){
+        addHat(new THREE.Mesh(new THREE.BoxGeometry(0.46,0.46,0.46),
+          outfitMat(0xffffff,{transparent:true,opacity:0.85,roughness:0.2})),
+          p[0],p[1],p[2],0.5,0.4,0.3);
+      });
+      /* snowflake badge on the cup */
+      for(var si=0;si<3;si++){
+        addHat(new THREE.Mesh(new THREE.BoxGeometry(0.14,1.05,0.1),white),
+          0,8.55,1.72,0,0,si*Math.PI/3);
+      }
+      addHat(new THREE.Mesh(new THREE.OctahedronGeometry(0.42),
+        outfitMat(0x9fd4f0,{emissive:0x4aa8d8,emissiveIntensity:0.85})),
+        -1.55,10.05,0.45);
+    }
+  }
+  if(hatStyle.id==='wizard'){
+    var brim=addHat(new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.74,0.3,26),P.hatMat),0,7.42,0);
+    brim.rotation.z=0.05;
+    addHat(new THREE.Mesh(new THREE.TorusGeometry(2.64,0.12,8,30),gold),0,7.44,0,Math.PI/2);
+    var cone1=addHat(new THREE.Mesh(new THREE.ConeGeometry(1.9,3.6,20),P.hatMat),0,9.28,0,0,0,0.1);
+    cone1.scale.set(1,1,0.94);
+    var cone2=addHat(new THREE.Mesh(new THREE.ConeGeometry(1.05,2.2,16),P.hatMat),
+      0.78,10.98,0,0,0,0.85);
+    cone2.scale.set(1,1,0.9);
+    addHat(new THREE.Mesh(new THREE.CylinderGeometry(2.02,2.12,0.62,22),
+      outfitMat(0x8a2e22,{})),0,7.95,0);
+    addHat(new THREE.Mesh(new THREE.OctahedronGeometry(0.48),gold),0,7.95,2.0);
+    addHat(new THREE.Mesh(new THREE.SphereGeometry(0.34,12,10),gold),1.62,11.32,0);
+    [[-1.5,8.6,1.15],[1.25,9.3,0.95]].forEach(function(p){
+      addHat(new THREE.Mesh(new THREE.OctahedronGeometry(0.3),gold),p[0],p[1],p[2]);
+    });
+  }else if(hatStyle.id==='cap'){
+    var dome=addHat(new THREE.Mesh(
+      new THREE.SphereGeometry(1.98,24,16,0,Math.PI*2,0,Math.PI*0.56),P.hatMat),0,6.72,0);
+    dome.scale.set(1,0.84,1);
+    var brimCap=addHat(new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.55,0.18,22),P.hatMat),
+      0,6.95,1.95,0.2);
+    brimCap.scale.set(1.05,1,0.85);
+    addHat(new THREE.Mesh(new THREE.SphereGeometry(0.3,12,10),gold),0,8.32,0);
+    addHat(new THREE.Mesh(new THREE.BoxGeometry(0.5,0.16,3.4),cream),0,8.12,0,0.1);
+    addHat(new THREE.Mesh(new THREE.OctahedronGeometry(0.36),gold),0,7.45,1.88);
+  }else if(hatStyle.id==='beret'){
+    var beret=addHat(new THREE.Mesh(new THREE.SphereGeometry(2.1,24,16),P.hatMat),
+      0.34,7.62,0,0.08,0,-0.15);
+    beret.scale.set(1,0.44,1);
+    addHat(new THREE.Mesh(new THREE.CylinderGeometry(1.62,1.72,0.34,22),P.hatMat),0.1,7.28,0);
+    addHat(new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.2,0.55,10),P.hatMat),
+      0.34,8.55,0,0,0,-0.15);
+    addHat(new THREE.Mesh(new THREE.OctahedronGeometry(0.32),gold),-1.35,7.75,1.25);
+  }else if(hatStyle.id==='cat'){
+    var catDome=addHat(new THREE.Mesh(
+      new THREE.SphereGeometry(1.98,24,16,0,Math.PI*2,0,Math.PI*0.6),P.hatMat),0,6.68,0);
+    catDome.scale.set(1,0.86,1);
+    addHat(new THREE.Mesh(new THREE.TorusGeometry(1.9,0.16,10,26),cream),0,6.95,0,Math.PI/2);
+    [-1,1].forEach(function(s){
+      addHat(new THREE.Mesh(new THREE.ConeGeometry(0.68,1.45,12),P.hatMat),
+        s*1.22,8.3,0,0,0,-s*0.22);
+      addHat(new THREE.Mesh(new THREE.ConeGeometry(0.38,0.85,10),
+        outfitMat(0xf2a8c0,{})),s*1.22,8.22,0.36,0,0,-s*0.22);
+    });
+    addHat(new THREE.Mesh(new THREE.SphereGeometry(0.34,14,10),gold),0,6.78,1.92);
+  }else if(hatStyle.id==='crown'){
+    addHat(new THREE.Mesh(new THREE.CylinderGeometry(1.78,1.9,1.15,20,1,true),
+      outfitMat(0xf2c95c,{double:true,roughness:0.35,metalness:0.35})),0,7.72,0);
+    addHat(new THREE.Mesh(new THREE.TorusGeometry(1.86,0.14,8,26),gold),0,7.18,0,Math.PI/2);
+    var gemCols=[0xe2543e,0x3ec6a7,0x4aa8d8,0xf28ab2,0x9a7fe0,0xe2543e];
+    for(var ci=0;ci<6;ci++){
+      var ca=ci/6*Math.PI*2;
+      addHat(new THREE.Mesh(new THREE.ConeGeometry(0.42,1.25,8),gold),
+        Math.cos(ca)*1.76,8.75,Math.sin(ca)*1.76);
+      addHat(new THREE.Mesh(new THREE.OctahedronGeometry(0.3),
+        outfitMat(gemCols[ci],{emissive:gemCols[ci],emissiveIntensity:0.55})),
+        Math.cos(ca)*1.86,7.72,Math.sin(ca)*1.86);
+    }
+  }else if(hatStyle.id==='boba'){
+    bobaCup(0xe0b98a,0xf7ead2,0xf28ab2,false);
+  }else if(hatStyle.id==='helmet'){
+    var shell=addHat(new THREE.Mesh(
+      new THREE.SphereGeometry(2.08,26,18,0,Math.PI*2,0,Math.PI*0.64),P.hatMat),0,6.58,0);
+    shell.scale.set(1,0.94,1.06);
+    addHat(new THREE.Mesh(new THREE.TorusGeometry(2.02,0.2,10,28),
+      outfitMat(0x2e2a33,{})),0,6.78,0,Math.PI/2);
+    /* raised visor */
+    var visor=addHat(new THREE.Mesh(new THREE.SphereGeometry(1.72,22,14),
+      outfitMat(0x3a4a5c,{transparent:true,opacity:0.55,roughness:0.12})),
+      0,7.35,1.28,0.5);
+    visor.scale.set(1.02,0.62,0.55);visor.castShadow=false;
+    /* centre stripe following the shell */
+    [[0,8.62,0.55,0.5],[0,8.78,-0.35,0],[0,8.42,-1.25,-0.55]].forEach(function(p){
+      addHat(new THREE.Mesh(new THREE.BoxGeometry(0.62,0.22,1.25),cream),
+        p[0],p[1],p[2],p[3]);
+    });
+    [-1,1].forEach(function(s){
+      var earCover=addHat(new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.62,0.34,16),P.hatMat),
+        s*1.98,6.35,0.1,0,0,Math.PI/2);
+      addHat(new THREE.Mesh(new THREE.OctahedronGeometry(0.3),gold),s*2.18,6.35,0.1);
+      addHat(new THREE.Mesh(new THREE.BoxGeometry(0.2,1.35,0.36),dark),s*1.62,5.72,0.42,0,0,s*0.18);
+    });
+    addHat(new THREE.Mesh(new THREE.BoxGeometry(0.85,0.4,0.22),
+      outfitMat(0xe2543e,{emissive:0xe2543e,emissiveIntensity:0.5})),0,6.95,-2.08);
+    /* lightning badge front */
+    addHat(new THREE.Mesh(new THREE.ConeGeometry(0.34,1.0,4),
+      outfitMat(0xffd97a,{emissive:0xf2c95c,emissiveIntensity:0.8})),0,7.95,1.98,0.25,0,0.3);
+  }else if(hatStyle.id==='tangyuan'){
+    var cloth=addHat(new THREE.Mesh(new THREE.SphereGeometry(2.02,24,16),cream),0,6.95,0);
+    cloth.scale.set(1,0.78,1);
+    addHat(new THREE.Mesh(new THREE.TorusGeometry(1.95,0.24,12,28),
+      outfitMat(0xd9c9a8,{})),0,7.18,0,Math.PI/2);
+    addHat(new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.85,0.75,22),
+      outfitMat(0xe8dcc0,{})),0,7.72,0);
+    [[-0.95,8.32,0.4],[0.05,8.68,-0.35],[1.02,8.3,0.45],[0.02,8.42,0.85],[-0.45,8.55,-0.75]]
+    .forEach(function(p){
+      var ball=addHat(new THREE.Mesh(new THREE.SphereGeometry(0.66,18,14),white),p[0],p[1],p[2]);
+      ball.scale.y=0.92;
+      addHat(new THREE.Mesh(new THREE.SphereGeometry(0.09,8,6),dark),p[0]+0.18,p[1]+0.58,p[2]+0.2);
+    });
+    addHat(new THREE.Mesh(new THREE.SphereGeometry(0.26,12,10),
+      outfitMat(0xc73e2e,{})),1.85,7.35,0.55);
+    addHat(new THREE.Mesh(new THREE.ConeGeometry(0.3,1.05,10),
+      outfitMat(0xc73e2e,{})),1.92,6.65,0.55,Math.PI,0,0.15);
+  }else if(hatStyle.id==='flame'){
+    /* wide-brim wizard hat wreathed in layered flames, per the sheet */
+    addHat(new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.76,0.32,26),
+      outfitMat(0xa83226,{roughness:0.6})),0,7.42,0);
+    addHat(new THREE.Mesh(new THREE.TorusGeometry(2.66,0.12,8,30),gold),0,7.46,0,Math.PI/2);
+    var fCone=addHat(new THREE.Mesh(new THREE.ConeGeometry(1.95,3.7,20),
+      outfitMat(0xc73e2e,{emissive:0x8a2418,emissiveIntensity:0.4,roughness:0.6})),
+      0,9.33,0,0,0,0.12);
+    fCone.scale.set(1,1,0.94);
+    addHat(new THREE.Mesh(new THREE.ConeGeometry(1.05,2.3,16),
+      outfitMat(0xc73e2e,{emissive:0x8a2418,emissiveIntensity:0.4})),
+      0.85,11.08,0,0,0,0.9);
+    addHat(new THREE.Mesh(new THREE.CylinderGeometry(2.02,2.14,0.64,22),
+      outfitMat(0x6e2418,{})),0,7.97,0);
+    addHat(new THREE.Mesh(new THREE.OctahedronGeometry(0.52),
+      outfitMat(0xffb03a,{emissive:0xf2994a,emissiveIntensity:0.95})),0,7.97,2.03);
+    var flameCols=[[0xf2994a,0.95],[0xffd97a,0.62]];
+    flameCols.forEach(function(fc,fi){
+      var fl=addHat(new THREE.Mesh(new THREE.ConeGeometry(fc[1],2.6-fi*0.7,12),
+        outfitMat(fc[0],{emissive:fc[0],emissiveIntensity:0.85,roughness:0.5})),
+        1.05+fi*0.3,9.58-fi*0.25,0.85,0,0,0.42+fi*0.18);
+      fl.scale.set(1,1,0.78);
+    });
+    [[-1.65,8.35,0.95],[1.7,8.9,0.6],[0.95,11.15,0.3]].forEach(function(p){
+      addHat(new THREE.Mesh(new THREE.OctahedronGeometry(0.26),
+        outfitMat(0xffb59d,{emissive:0xf2994a,emissiveIntensity:1.0})),p[0],p[1],p[2]);
+    });
+  }else if(hatStyle.id==='bobaIce'){
+    bobaCup(0xa8d4ea,0xeaf6fc,0x3a7ca8,true);
+  }
+
+  /* ---- back piece (coords are world heights; group pivots at 4.6) ---- */
+  clearGroup(P.backGroup);capeMesh=null;
+  function addBack(mesh,x,y,z,rx,ry,rz){
+    mesh.position.set(x,y-4.6,z);
+    if(rx)mesh.rotation.x=rx;if(ry)mesh.rotation.y=ry;if(rz)mesh.rotation.z=rz;
+    mesh.castShadow=true;addOutline(mesh,1.04);P.backGroup.add(mesh);return mesh;
+  }
+  if(back.id.indexOf('cape')===0){
+    capeMesh=addBack(new THREE.Mesh(
+      new THREE.ConeGeometry(2.85,5.5,20,1,true,Math.PI*0.62,Math.PI*0.76),
+      outfitMat(back.color,{double:true,roughness:0.7})),0,2.75,-0.62,0.13);
+    addBack(new THREE.Mesh(new THREE.TorusGeometry(1.02,0.3,10,22),
+      outfitMat(back.color,{roughness:0.7})),0,4.62,-0.3,Math.PI/2.25);
+    [-1,1].forEach(function(s){
+      addBack(new THREE.Mesh(new THREE.SphereGeometry(0.3,12,10),gold),s*0.92,4.42,0.72);
+    });
+    addBack(new THREE.Mesh(new THREE.TorusGeometry(2.72,0.13,8,26,Math.PI*0.76),gold),
+      0,0.28,-0.98,Math.PI/2,0,Math.PI*1.12);
+  }else if(back.id==='pack'||back.id==='packStar'){
+    var packBody=addBack(new THREE.Mesh(new THREE.SphereGeometry(1.35,18,14),
+      outfitMat(back.color,{roughness:0.75})),0,3.55,-1.62);
+    packBody.scale.set(0.95,1.12,0.62);
+    addBack(new THREE.Mesh(new THREE.BoxGeometry(2.15,0.8,0.95),
+      outfitMat(0x6b4f35,{})),0,4.85,-1.62);
+    addBack(new THREE.Mesh(new THREE.BoxGeometry(1.25,1.05,0.4),
+      outfitMat(0x6b4f35,{})),0,3.05,-2.32);
+    if(back.id==='packStar'){
+      var pstar=addBack(new THREE.Mesh(new THREE.OctahedronGeometry(0.62),gold),0,3.95,-2.42);
+      pstar.scale.set(0.85,1.25,0.5);
+    }else{
+      addBack(new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,1.45,12),
+        outfitMat(0x3ec6a7,{})),1.3,4.15,-1.62);
+      addBack(new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.4,10),cream),1.3,5.05,-1.62);
+    }
+  }else if(back.id==='charm'){
+    addBack(new THREE.Mesh(new THREE.CylinderGeometry(0.6,0.6,0.42,14),gold),0,5.5,-1.5);
+    addBack(new THREE.Mesh(new THREE.BoxGeometry(1.4,2.7,0.2),
+      outfitMat(0xc73e2e,{})),0,3.95,-1.58,0.08);
+    addBack(new THREE.Mesh(new THREE.BoxGeometry(0.8,1.7,0.24),gold),0,4.05,-1.7,0.08);
+    addBack(new THREE.Mesh(new THREE.OctahedronGeometry(0.36),
+      outfitMat(0xc73e2e,{emissive:0xc73e2e,emissiveIntensity:0.5})),0,4.35,-1.86);
+    addBack(new THREE.Mesh(new THREE.ConeGeometry(0.46,1.3,12),
+      outfitMat(0xf2c95c,{})),0,2.05,-1.62,Math.PI);
+  }else if(back.id==='lantern'){
+    /* night-market lantern on a short pole over the shoulder */
+    addBack(new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,2.6,8),
+      outfitMat(0x7a5230,{})),1.15,5.6,-1.35,0,0,0.5);
+    var lantMat=outfitMat(0xe2543e,{emissive:0xe2543e,emissiveIntensity:0.85,roughness:0.55});
+    var lant=addBack(new THREE.Mesh(new THREE.SphereGeometry(1.22,20,16),lantMat),1.85,4.55,-1.7);
+    lant.scale.set(1,0.9,1);
+    [0,Math.PI/3,Math.PI*2/3].forEach(function(a){
+      var rib=addBack(new THREE.Mesh(new THREE.TorusGeometry(1.14,0.045,6,26),
+        outfitMat(0xb83a32,{})),1.85,4.55,-1.7,0,a);
+      rib.scale.y=0.92;
+    });
+    addBack(new THREE.Mesh(new THREE.CylinderGeometry(0.66,0.66,0.34,14),gold),1.85,5.68,-1.7);
+    addBack(new THREE.Mesh(new THREE.CylinderGeometry(0.66,0.66,0.34,14),gold),1.85,3.42,-1.7);
+    addBack(new THREE.Mesh(new THREE.OctahedronGeometry(0.4),gold),1.85,4.55,-2.86);
+    addBack(new THREE.Mesh(new THREE.ConeGeometry(0.36,1.05,10),
+      outfitMat(0xf2c95c,{})),1.85,2.75,-1.7,Math.PI);
+  }else if(back.id==='herbPack'){
+    addBack(new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.08,2.6,16,1,true),
+      outfitMat(back.color,{double:true,roughness:0.85})),0,3.7,-1.72);
+    [2.85,3.7,4.5].forEach(function(y,i){
+      addBack(new THREE.Mesh(new THREE.TorusGeometry(1.16+i*0.15,0.09,8,22),
+        outfitMat(0x6b4f35,{})),0,y,-1.72,Math.PI/2);
+    });
+    var herbMat2=outfitMat(0x5f9e4e,{});
+    [[-0.68,5.3,-1.8],[0.1,5.6,-1.62],[0.78,5.25,-1.85],[0,5.38,-2.2]].forEach(function(p){
+      addBack(new THREE.Mesh(new THREE.IcosahedronGeometry(0.5,0),herbMat2),p[0],p[1],p[2]);
+    });
+    addBack(new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10),white),0.55,5.45,-1.45);
+  }
+
+  /* ---- staff head: a themed finial, not just a gem ---- */
+  clearGroup(P.staffTipGroup);
+  staffTip=new THREE.Group();
+  staffTip.position.y=7.9;staffTip.userData.baseY=7.9;
+  P.staffTipGroup.add(staffTip);
+  function addTip(mesh,x,y,z,rx,ry,rz){
+    mesh.position.set(x||0,y||0,z||0);
+    if(rx)mesh.rotation.x=rx;if(ry)mesh.rotation.y=ry;if(rz)mesh.rotation.z=rz;
+    mesh.castShadow=true;addOutline(mesh,1.05);staffTip.add(mesh);return mesh;
+  }
+  if(staffIt.id==='lantern'){
+    addTip(new THREE.Mesh(new THREE.BoxGeometry(1.35,1.65,1.35),
+      outfitMat(0xffc46b,{emissive:0xf2994a,emissiveIntensity:1.0})),0,0.1,0);
+    addTip(new THREE.Mesh(new THREE.ConeGeometry(1.18,0.7,4),
+      outfitMat(0xc73e2e,{})),0,1.28,0,0,Math.PI/4);
+    addTip(new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,0.3,12),gold),0,-0.92,0);
+    addTip(new THREE.Mesh(new THREE.ConeGeometry(0.3,0.9,10),
+      outfitMat(0xf2c95c,{})),0,-1.5,0,Math.PI);
+  }else if(staffIt.id==='straw'){
+    staffTip.position.y=8.35;staffTip.userData.baseY=8.35;
+    addTip(new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.36,2.9,14),
+      outfitMat(0xf28ab2,{roughness:0.45})),0.25,0.35,0,0,0,-0.38);
+    [0.75,1.45].forEach(function(t){
+      addTip(new THREE.Mesh(new THREE.CylinderGeometry(0.385,0.385,0.36,14),white),
+        0.25+Math.sin(0.38)*t,0.35+Math.cos(0.38)*t,0,0,0,-0.38);
+    });
+    addTip(new THREE.Mesh(new THREE.SphereGeometry(0.58,16,12),dark),-0.55,-0.95,0);
+    addTip(new THREE.Mesh(new THREE.SphereGeometry(0.2,10,8),white),-0.75,-0.72,0.42);
+  }else if(staffIt.id==='fire'){
+    addTip(new THREE.Mesh(new THREE.SphereGeometry(0.72,18,14),
+      outfitMat(0xff8a3c,{emissive:0xe2543e,emissiveIntensity:1.1,roughness:0.35})),0,0.15,0);
+    var fring=addTip(new THREE.Mesh(new THREE.TorusGeometry(1.02,0.14,10,26),gold),0,0.15,0);
+    fring.rotation.x=0.35;
+    [[-0.75,0.75,0.5],[0.8,0.85,-0.45],[0.1,1.25,0.55]].forEach(function(p){
+      var fl2=addTip(new THREE.Mesh(new THREE.ConeGeometry(0.36,1.15,10),
+        outfitMat(0xf2994a,{emissive:0xb85c1e,emissiveIntensity:0.9})),p[0],p[1],0,0,0,p[2]);
+      fl2.scale.z=0.75;
+    });
+  }else if(staffIt.id==='ice'){
+    var shard=addTip(new THREE.Mesh(new THREE.OctahedronGeometry(0.85),
+      outfitMat(0x9fd4f0,{emissive:0x4aa8d8,emissiveIntensity:0.95,roughness:0.25})),0,0.25,0);
+    shard.scale.set(0.8,1.45,0.8);
+    for(var si2=0;si2<3;si2++)
+      addTip(new THREE.Mesh(new THREE.BoxGeometry(0.13,1.5,0.13),white),0,0.25,0,0,0,si2*Math.PI/3);
+    [[-0.85,-0.35],[0.85,-0.35]].forEach(function(p){
+      var s2=addTip(new THREE.Mesh(new THREE.OctahedronGeometry(0.4),
+        outfitMat(0xc9e8f8,{emissive:0x4aa8d8,emissiveIntensity:0.7})),p[0],p[1],0,0,0,p[0]>0?-0.5:0.5);
+      s2.scale.y=1.5;
+    });
+  }else if(staffIt.id==='thunder'){
+    var boltShape=new THREE.Shape();
+    boltShape.moveTo(0.28,1.35);boltShape.lineTo(-0.52,0.12);boltShape.lineTo(-0.05,0.12);
+    boltShape.lineTo(-0.3,-1.3);boltShape.lineTo(0.58,0.28);boltShape.lineTo(0.08,0.28);
+    boltShape.closePath();
+    var boltGeo=new THREE.ExtrudeGeometry(boltShape,{depth:0.42,bevelEnabled:true,
+      bevelThickness:0.08,bevelSize:0.08,bevelSegments:1});
+    boltGeo.translate(0,0,-0.21);
+    addTip(new THREE.Mesh(boltGeo,
+      outfitMat(0xffd97a,{emissive:0xf2c95c,emissiveIntensity:1.0,roughness:0.35})),0,0.25,0);
+    addTip(new THREE.Mesh(new THREE.SphereGeometry(0.34,12,10),dark),0,-1.05,0);
+  }else if(staffIt.id==='light'){
+    addTip(new THREE.Mesh(new THREE.SphereGeometry(0.66,18,14),
+      outfitMat(0xfff2c9,{emissive:0xf2c95c,emissiveIntensity:1.1,roughness:0.3})),0,0.2,0);
+    var lring=addTip(new THREE.Mesh(new THREE.TorusGeometry(1.0,0.11,10,26),gold),0,0.2,0);
+    lring.rotation.x=Math.PI/2.4;
+    for(var li=0;li<4;li++){
+      var la=li/4*Math.PI*2;
+      addTip(new THREE.Mesh(new THREE.ConeGeometry(0.2,0.75,8),gold),
+        Math.cos(la)*1.05,0.2+Math.sin(la)*0.35,Math.sin(la)*0.6,0,0,la-Math.PI/2);
+    }
+  }else if(staffIt.id==='sakura'){
+    addTip(new THREE.Mesh(new THREE.SphereGeometry(0.42,14,10),
+      outfitMat(0xffd97a,{emissive:0xf2c95c,emissiveIntensity:0.7})),0,0.2,0);
+    for(var pk=0;pk<5;pk++){
+      var pa2=pk/5*Math.PI*2;
+      var petal=addTip(new THREE.Mesh(new THREE.SphereGeometry(0.52,14,10),
+        outfitMat(0xf2a8c0,{roughness:0.55})),
+        Math.cos(pa2)*0.78,0.2+Math.sin(pa2)*0.78,0);
+      petal.scale.set(1,0.72,0.38);petal.rotation.z=pa2;
+    }
+  }else{
+    var gem=addTip(new THREE.Mesh(new THREE.OctahedronGeometry(0.85),
+      outfitMat(staffIt.color,{emissive:0x3ec6a7,emissiveIntensity:1.0,roughness:0.3})),0,0.15,0);
+    gem.scale.set(0.85,1.3,0.85);
+    var gring=addTip(new THREE.Mesh(new THREE.TorusGeometry(0.95,0.1,8,24),gold),0,0.15,0);
+    gring.rotation.x=Math.PI/2.6;
+  }
+}
+/* 2D paper-doll drawing for wardrobe preview + share card.
+   Mirrors the 3D chibi: big head, short arms/legs, shoes, scarf,
+   layered tunic. (cx, feetY) is the ground point; h is height in px. */
+function drawAvatar2D(g,cx,feetY,h){
+  ensureOutfitShape();
+  var u=h/11.6;
+  var robe=outfitItem('robe'),skin=outfitItem('skin'),
+      hairC=outfitItem('hairColor'),staffIt=outfitItem('staff'),
+      hatStyle=outfitItem('hatStyle'),back=outfitItem('back'),
+      hairStyle=outfitItem('hairStyle');
+  var hatCss=(typeof HATS!=='undefined'&&HATS[state.hatColor])
+    ?HATS[state.hatColor].css:'#274b63';
+  var THEME={
+    teal:{scarf:'#1f4f4a',trim:'#f2c95c',pants:'#3a3f4a',shoe:'#8a5a3a',iris:'#6b3a1e'},
+    fire:{scarf:'#a83226',trim:'#ffb03a',pants:'#2e2a33',shoe:'#b83a32',iris:'#b85c1e'},
+    ice:{scarf:'#eaf6fc',trim:'#eaf6fc',pants:'#5a7a9e',shoe:'#dceef8',iris:'#2f7ab8'},
+    thunder:{scarf:'#b8862e',trim:'#2e2a33',pants:'#2e2a33',shoe:'#f2c95c',iris:'#6b3a1e'},
+    light:{scarf:'#f2c95c',trim:'#f2c95c',pants:'#e8dcc0',shoe:'#c9a06c',iris:'#b8862e'},
+    sakura:{scarf:'#b84a6e',trim:'#ffffff',pants:'#7a5a6e',shoe:'#d86a8a',iris:'#8a4a5e'},
+    boba:{scarf:'#d86a8a',trim:'#f28ab2',pants:'#6b4f35',shoe:'#c98a6c',iris:'#6b3a1e'},
+    night:{scarf:'#5a4a8a',trim:'#ffd97a',pants:'#2e2a44',shoe:'#3a2e5c',iris:'#5a4a8a'},
+    convenience:{scarf:'#2fae8c',trim:'#2fae8c',pants:'#3a4a5c',shoe:'#eef1ec',iris:'#6b3a1e'},
+    breakfast:{scarf:'#d86a8a',trim:'#f7ead2',pants:'#5c6e4a',shoe:'#8a6d3f',iris:'#6b3a1e'},
+    herbalist:{scarf:'#e8dcc0',trim:'#e8dcc0',pants:'#d9c9a8',shoe:'#8a6d3f',iris:'#6b3a1e'}
+  };
+  var theme=THEME[robe.id]||THEME.teal;
+  function X(v){return cx+v*u;}
+  function Y(v){return feetY-v*u;}
+  function circ(x,y,r,color){g.fillStyle=color;g.beginPath();
+    g.arc(X(x),Y(y),r*u,0,Math.PI*2);g.fill();}
+  function ell(x,y,rx,ry,color,rot){g.fillStyle=color;g.beginPath();
+    g.ellipse(X(x),Y(y),rx*u,ry*u,rot||0,0,Math.PI*2);g.fill();}
+  function rr(x,y,w,hh,r,color){g.fillStyle=color;g.beginPath();
+    g.roundRect(X(x),Y(y+hh),w*u,hh*u,r*u);g.fill();}
+  function poly(pts,color){g.fillStyle=color;g.beginPath();
+    pts.forEach(function(p,i){if(i===0)g.moveTo(X(p[0]),Y(p[1]));
+      else g.lineTo(X(p[0]),Y(p[1]));});g.closePath();g.fill();}
+  function line(x1,y1,x2,y2,w,color){g.strokeStyle=color;g.lineWidth=w*u;
+    g.beginPath();g.moveTo(X(x1),Y(y1));g.lineTo(X(x2),Y(y2));g.stroke();}
+  g.save();g.lineJoin='round';g.lineCap='round';
+  /* ground shadow */
+  ell(0,-0.08,2.45,0.4,'rgba(0,0,0,.28)');
+  /* back piece */
+  if(back.id.indexOf('cape')===0){
+    poly([[-1.1,4.7],[-2.85,0.5],[-1.4,0.95],[0,0.55],[1.4,0.95],[2.85,0.5],[1.1,4.7]],back.css);
+    line(-2.85,0.5,0,0.55,0.16,'#ffd97a');line(0,0.55,2.85,0.5,0.16,'#ffd97a');
+  }else if(back.id==='pack'||back.id==='packStar'||back.id==='herbPack'){
+    rr(-3.05,2.35,1.7,3.0,0.55,back.css);
+    rr(-3.1,4.75,1.8,0.75,0.3,'#6b4f35');
+    if(back.id==='herbPack'){
+      [[-2.75,5.75],[-2.2,6.0],[-1.65,5.7]].forEach(function(p){circ(p[0],p[1],0.45,'#5f9e4e');});
+      circ(-1.85,5.9,0.4,'#ffffff');
+    }
+    if(back.id==='packStar'){
+      g.fillStyle='#ffd97a';g.font='700 '+(1.3*u)+'px sans-serif';
+      g.textAlign='center';g.fillText('★',X(-2.2),Y(3.45));
+    }else if(back.id==='pack'){
+      rr(-1.55,3.4,0.72,1.5,0.3,'#3ec6a7');rr(-1.42,4.9,0.46,0.42,0.15,'#f7ead2');
+    }
+  }else if(back.id==='lantern'){
+    line(1.0,6.6,2.55,5.9,0.2,'#7a5230');
+    circ(2.75,4.65,1.5,'rgba(255,160,80,.35)');
+    ell(2.75,4.65,1.18,1.05,'#e2543e');
+    g.strokeStyle='#b83a32';g.lineWidth=0.09*u;
+    [-0.6,0,0.6].forEach(function(off){
+      g.beginPath();g.ellipse(X(2.75+off),Y(4.65),0.55*u,1.02*u,0,0,Math.PI*2);g.stroke();});
+    rr(2.08,5.62,1.34,0.34,0.12,'#ffd97a');rr(2.08,3.36,1.34,0.34,0.12,'#ffd97a');
+    poly([[2.38,3.36],[3.12,3.36],[2.75,2.45]],'#f2c95c');
+    g.fillStyle='#ffd97a';g.font='700 '+(0.95*u)+'px sans-serif';
+    g.textAlign='center';g.fillText('福',X(2.75),Y(4.32));
+  }else if(back.id==='charm'){
+    circ(-2.55,5.85,0.5,'#ffd97a');
+    rr(-3.2,2.75,1.3,2.75,0.18,'#c73e2e');
+    rr(-2.92,3.25,0.74,1.75,0.12,'#ffd97a');
+    poly([[-3.15,2.75],[-1.95,2.75],[-2.55,1.8]],'#f2c95c');
+  }
+  /* long hair behind body */
+  if(hairStyle.id==='long'){
+    rr(-1.95,2.7,3.9,4.9,1.5,hairC.css);
+  }else if(hairStyle.id==='twin'){
+    [-1,1].forEach(function(s){
+      ell(s*2.15,5.15,0.68,1.65,hairC.css,-s*0.16);
+      circ(s*1.95,6.85,0.36,'#d86a8a');
+    });
+  }
+  /* legs + shoes */
+  [-1,1].forEach(function(s){
+    rr(s*0.58-0.4,0.85,0.8,1.25,0.32,theme.pants);
+    rr(s*0.58-0.34,0.52,0.68,0.5,0.2,'#f7ead2');
+    ell(s*0.62,0.3,0.62,0.36,theme.shoe);
+    ell(s*0.62+0.34,0.24,0.4,0.26,'#f7ead2');
+    rr(s*0.62-0.58,0.0,1.25,0.2,0.09,'#4a3423');
+    line(s*0.62-0.4,0.62,s*0.62+0.42,0.5,0.2,theme.trim);
+  });
+  /* arms (sleeves + hands) behind staff, in front of cape */
+  [-1,1].forEach(function(s){
+    poly([[s*1.05,4.45],[s*1.85,4.25],[s*2.25,2.55],[s*1.35,2.35]],robe.css);
+    ell(s*1.82,2.5,0.52,0.3,theme.trim,-s*0.25);
+    circ(s*1.95,2.18,0.44,skin.css);
+  });
+  /* tunic body */
+  poly([[-1.05,4.55],[1.05,4.55],[1.46,2.85],[1.74,1.98],[-1.74,1.98],[-1.46,2.85]],robe.css);
+  ell(0,4.35,1.18,0.75,robe.css);
+  /* robe details */
+  if(robe.id==='boba'){
+    [-1.35,-0.7,0,0.7,1.35].forEach(function(v){circ(v,2.32,0.34,'#2b2320');});
+    rr(-0.62,3.05,1.24,1.2,0.4,'#e8c493');rr(-0.7,4.22,1.4,0.2,0.09,'#f7ead2');
+    [-0.34,0.02,0.36].forEach(function(v){circ(v,3.28,0.18,'#2b2320');});
+  }else if(robe.id==='breakfast'){
+    rr(-0.95,1.75,1.9,2.45,0.25,'#f7ead2');
+    rr(-0.52,1.95,1.04,0.88,0.18,'#d86a8a');
+    ell(0,3.62,0.44,0.37,'#ffffff');circ(0,3.62,0.23,'#f2a03c');
+  }else if(robe.id==='convenience'){
+    rr(-1.22,3.78,2.44,0.55,0.15,'#2f7ab8');
+    rr(-1.34,3.28,2.68,0.44,0.14,'#2fae8c');
+    rr(0.28,2.35,0.82,0.56,0.12,'#f2c95c');
+    line(0,4.35,0,2.5,0.15,'#9db4bd');
+  }else if(robe.id==='herbalist'){
+    line(-0.85,4.5,0.55,3.15,0.42,'#e8dcc0');
+    line(0.85,4.5,-0.55,3.15,0.42,'#e8dcc0');
+    circ(0.82,3.02,0.27,'#c73e2e');
+    poly([[0.62,2.85],[1.02,2.85],[0.82,2.05]],'#c73e2e');
+    rr(-2.15,2.15,1.0,1.1,0.2,'#8a6d3f');circ(-1.65,3.42,0.42,'#5f9e4e');
+  }else if(robe.id==='night'){
+    ['#ff8ab2','#7ee0c3','#ffd97a','#9fd4f0','#ff8ab2','#7ee0c3'].forEach(function(c,i){
+      circ(-1.3+i*0.52,2.42+((i*37)%3)*0.55,0.19,c);});
+    poly([[0,4.35],[0.4,3.85],[0,3.35],[-0.4,3.85]],'#ffb59d');
+  }else if(['fire','ice','thunder','light'].indexOf(robe.id)>=0){
+    g.strokeStyle='#ffd97a';g.lineWidth=0.13*u;
+    g.beginPath();g.arc(X(0),Y(3.85),0.74*u,0,Math.PI*2);g.stroke();
+    poly([[0,4.42],[0.44,3.85],[0,3.28],[-0.44,3.85]],staffIt.css);
+    [-1,1].forEach(function(s){
+      if(robe.id==='fire')poly([[s*1.28,1.85],[s*1.62,2.85],[s*1.78,1.85]],'#f2994a');
+      else if(robe.id==='ice')poly([[s*1.5,2.75],[s*1.82,2.25],[s*1.5,1.75],[s*1.18,2.25]],'#9fd4f0');
+      else if(robe.id==='thunder')poly([[s*1.62,2.85],[s*1.28,2.2],[s*1.52,2.2],[s*1.3,1.7],[s*1.82,2.42],[s*1.56,2.42]],'#ffd97a');
+      else poly([[s*1.5,2.7],[s*1.8,2.2],[s*1.5,1.7],[s*1.2,2.2]],'#fff2c9');
+    });
+  }else{
+    poly([[0,4.3],[0.42,3.82],[0,3.34],[-0.42,3.82]],'#ffd97a');
+  }
+  /* belt + hem + scarf */
+  rr(-1.52,2.82,3.04,0.38,0.17,'#4a3423');
+  rr(-0.32,2.8,0.64,0.44,0.12,'#ffd97a');
+  circ(0.62,2.72,0.24,'#ffd97a');
+  poly([[0.44,2.6],[0.8,2.6],[0.62,1.95]],theme.trim);
+  line(-1.74,2.04,1.74,2.04,0.26,theme.trim);
+  ell(0,4.62,1.05,0.42,theme.scarf||theme.trim);
+  poly([[-1.05,4.55],[-0.42,4.55],[-0.55,3.45],[-1.12,3.6]],theme.scarf||theme.trim);
+  /* head */
+  [-1,1].forEach(function(s){ell(s*1.82,5.68,0.34,0.46,skin.css);});
+  ell(0,5.78,1.86,1.75,skin.css);
+  /* hair cap + fringe + side locks */
+  g.fillStyle=hairC.css;
+  g.beginPath();g.arc(X(0),Y(5.95),1.92*u,Math.PI*1.0,Math.PI*2.0);
+  g.quadraticCurveTo(X(0),Y(6.75),X(-1.92),Y(5.95));g.closePath();g.fill();
+  [-1.1,-0.38,0.38,1.1].forEach(function(x,i){
+    ell(x,6.78-(i%2)*0.1,0.56,0.52,hairC.css);});
+  [-1,1].forEach(function(s){ell(s*1.76,5.45,0.4,0.9,hairC.css,s*0.08);});
+  if(hairStyle.id==='bun'){
+    circ(0,7.95,0.72,hairC.css);
+    line(-0.85,7.7,0.85,8.25,0.15,'#ffd97a');
+    circ(-0.85,7.7,0.2,'#d86a8a');circ(0.85,8.25,0.2,'#d86a8a');
+  }
+  /* face DNA: sleepy half-lidded eyes, thick brows one high one low,
+     small wavy mouth — same mark as the 3D character */
+  [-1,1].forEach(function(s){
+    ell(s*0.67,5.88,0.36,0.27,'#ffffff');
+    ell(s*0.67-0.06,5.82,0.2,0.22,theme.iris);
+    ell(s*0.67-0.06,5.82,0.11,0.13,'#1c1410');
+    circ(s*0.67-0.01,5.9,0.045,'#ffffff');
+    /* heavy lid + flat lid line; left eye sits lower */
+    var lidDrop=(s<0?-0.06:0);
+    ell(s*0.67,6.05+lidDrop,0.38,0.25,skin.css);
+    line(s*0.67-0.37,5.97+lidDrop+s*0.03,s*0.67+0.37,5.97+lidDrop-s*0.03,
+      0.11,'#2b2320');
+    /* tired under-eye bag */
+    g.strokeStyle='rgba(201,138,108,.6)';g.lineWidth=0.05*u;
+    g.beginPath();g.arc(X(s*0.67),Y(5.8),0.3*u,Math.PI*0.18,Math.PI*0.82);
+    g.stroke();
+    /* thick uneven brows: left low & flat, right raised */
+    if(s<0)line(-1.02,6.36,-0.33,6.29,0.2,'#3a2a20');
+    else line(0.33,6.59,1.02,6.46,0.2,'#3a2a20');
+    ell(s*1.16,5.36,0.38,0.23,'rgba(244,154,154,.45)',-s*0.2);
+  });
+  circ(0,5.54,0.13,skin.css);
+  /* small wavy mouth, slightly off-centre */
+  g.strokeStyle='#8a4a3a';g.lineWidth=0.09*u;g.lineCap='round';
+  g.beginPath();g.moveTo(X(-0.2),Y(5.3));
+  g.quadraticCurveTo(X(-0.09),Y(5.19),X(0.03),Y(5.29));
+  g.quadraticCurveTo(X(0.15),Y(5.39),X(0.27),Y(5.27));
+  g.stroke();
+  /* hat */
+  function bobaHat(tea,lid,straw,ice){
+    poly([[-1.86,9.62],[1.86,9.62],[1.42,7.08],[-1.42,7.08]],tea);
+    poly([[-1.2,9.62],[-0.82,9.62],[-0.62,7.08],[-0.95,7.08]],'rgba(255,255,255,.4)');
+    [-1.15,-0.58,0,0.58,1.15].forEach(function(v){circ(v,7.5,0.37,'#2b2320');});
+    rr(-2.0,9.6,4.0,0.34,0.16,lid);
+    [-0.95,0.15,1.0].forEach(function(v){ell(v,9.98,0.18,0.09,straw);});
+    line(0.55,9.75,1.62,11.55,0.62,straw);
+    line(0.95,10.45,1.18,10.85,0.66,'#ffffff');
+    line(1.28,11.0,1.5,11.38,0.66,'#ffffff');
+    if(ice){
+      [[-0.9,8.9],[0.55,8.55],[1.05,9.1]].forEach(function(p){
+        g.save();g.translate(X(p[0]),Y(p[1]));g.rotate(0.5);
+        g.fillStyle='rgba(255,255,255,.9)';
+        g.fillRect(-0.23*u,-0.23*u,0.46*u,0.46*u);g.restore();});
+      g.strokeStyle='#ffffff';g.lineWidth=0.13*u;
+      for(var i=0;i<3;i++){
+        var a=i*Math.PI/3;
+        g.beginPath();
+        g.moveTo(X(-Math.cos(a)*0.52),Y(8.62-Math.sin(a)*0.52));
+        g.lineTo(X(Math.cos(a)*0.52),Y(8.62+Math.sin(a)*0.52));g.stroke();}
+      g.fillStyle='#9fd4f0';g.font='700 '+(1.0*u)+'px sans-serif';g.textAlign='center';
+      g.fillText('❄',X(-1.85),Y(10.35));
+    }
+  }
+  if(hatStyle.id==='wizard'){
+    poly([[-1.95,7.35],[0.25,10.9],[1.95,7.35]],hatCss);
+    poly([[0.25,10.9],[1.85,11.45],[1.35,10.15]],hatCss);
+    ell(0,7.42,2.68,0.42,hatCss);
+    line(-2.68,7.42,2.68,7.42,0.14,'#ffd97a');
+    rr(-1.85,7.35,3.7,0.62,0.2,'#8a2e22');
+    poly([[0,8.15],[0.42,7.66],[0,7.17],[-0.42,7.66]],'#ffd97a');
+    circ(1.9,11.45,0.34,'#ffd97a');
+    g.fillStyle='#ffd97a';g.font='700 '+(0.95*u)+'px sans-serif';g.textAlign='center';
+    g.fillText('★',X(-1.35),Y(8.95));g.fillText('★',X(1.15),Y(9.55));
+  }else if(hatStyle.id==='cap'){
+    g.fillStyle=hatCss;g.beginPath();
+    g.arc(X(0),Y(7.15),1.98*u,Math.PI,0);g.closePath();g.fill();
+    ell(1.35,7.12,1.65,0.34,hatCss,0.08);
+    rr(-0.3,7.2,0.6,1.75,0.28,'#f7ead2');
+    circ(0,9.18,0.3,'#ffd97a');
+    poly([[0,7.85],[0.34,7.45],[0,7.05],[-0.34,7.45]],'#ffd97a');
+  }else if(hatStyle.id==='beret'){
+    ell(0.34,7.78,2.15,0.68,hatCss,-0.13);
+    rr(-1.55,7.12,3.3,0.36,0.17,hatCss);
+    rr(0.2,8.35,0.28,0.55,0.12,hatCss);
+    poly([[-1.35,8.1],[-1.05,7.75],[-1.35,7.4],[-1.65,7.75]],'#ffd97a');
+  }else if(hatStyle.id==='cat'){
+    g.fillStyle=hatCss;g.beginPath();
+    g.arc(X(0),Y(7.08),1.98*u,Math.PI,0);g.closePath();g.fill();
+    [-1,1].forEach(function(s){
+      poly([[s*1.78,7.85],[s*1.28,9.35],[s*0.55,8.15]],hatCss);
+      poly([[s*1.45,8.05],[s*1.24,8.85],[s*0.85,8.2]],'#f2a8c0');
+    });
+    line(-1.92,7.12,1.92,7.12,0.3,'#f7ead2');
+    circ(0,6.95,0.34,'#ffd97a');
+  }else if(hatStyle.id==='crown'){
+    poly([[-1.85,7.25],[-1.85,8.95],[-0.92,7.95],[0,9.25],[0.92,7.95],[1.85,8.95],[1.85,7.25]],'#f2c95c');
+    line(-1.85,7.32,1.85,7.32,0.26,'#d99a2b');
+    ['#e2543e','#3ec6a7','#4aa8d8'].forEach(function(c,i){
+      poly([[-1.15+i*1.15,8.05],[-0.88+i*1.15,7.68],[-1.15+i*1.15,7.31],[-1.42+i*1.15,7.68]],c);});
+  }else if(hatStyle.id==='boba'){
+    bobaHat('#e0b98a','#f7ead2','#f28ab2',false);
+  }else if(hatStyle.id==='helmet'){
+    g.fillStyle=hatCss;g.beginPath();
+    g.arc(X(0),Y(7.0),2.1*u,Math.PI,0);g.closePath();g.fill();
+    ell(0,7.02,2.18,0.36,'#2e2a33');
+    ell(0,7.62,1.72,0.62,'rgba(58,74,92,.55)');
+    rr(-0.32,7.55,0.64,1.5,0.25,'#f7ead2');
+    [-1,1].forEach(function(s){
+      circ(s*2.02,6.42,0.6,hatCss);
+      poly([[s*2.02,6.78],[s*2.3,6.42],[s*2.02,6.06],[s*1.74,6.42]],'#ffd97a');
+      line(s*1.72,6.9,s*1.45,5.65,0.22,'#2b2320');
+    });
+    poly([[0.22,8.55],[-0.38,7.62],[0.02,7.62],[-0.2,6.95],[0.42,7.85],[0.02,7.85]],'#ffd97a');
+  }else if(hatStyle.id==='tangyuan'){
+    ell(0,7.25,2.05,1.15,'#f7ead2');
+    line(-1.98,7.3,1.98,7.3,0.42,'#d9c9a8');
+    rr(-1.6,7.55,3.2,0.75,0.3,'#e8dcc0');
+    [[-0.98,8.42],[0.05,8.82],[1.05,8.4],[0.02,8.52]].forEach(function(p){
+      ell(p[0],p[1],0.68,0.62,'#ffffff');
+      circ(p[0]+0.18,p[1]+0.52,0.09,'#2b2320');});
+    circ(1.92,7.4,0.27,'#c73e2e');
+    poly([[1.66,7.2],[2.18,7.2],[1.98,6.2]],'#c73e2e');
+  }else if(hatStyle.id==='flame'){
+    poly([[-1.95,7.35],[0.25,10.95],[1.95,7.35]],'#c73e2e');
+    poly([[0.25,10.95],[1.9,11.5],[1.35,10.2]],'#c73e2e');
+    ell(0,7.42,2.7,0.44,'#a83226');
+    line(-2.7,7.42,2.7,7.42,0.15,'#ffd97a');
+    rr(-1.85,7.35,3.7,0.64,0.2,'#6e2418');
+    poly([[0,8.2],[0.46,7.67],[0,7.14],[-0.46,7.67]],'#ffb03a');
+    function flame2(cx2,baseY,tipY,w2,color){
+      g.fillStyle=color;g.beginPath();
+      g.moveTo(X(cx2-w2),Y(baseY));
+      g.quadraticCurveTo(X(cx2-w2*0.95),Y((baseY+tipY)/2),X(cx2+0.55),Y(tipY));
+      g.quadraticCurveTo(X(cx2+w2*0.75),Y((baseY+tipY)/2+0.4),X(cx2+w2),Y(baseY));
+      g.quadraticCurveTo(X(cx2),Y(baseY-0.55),X(cx2-w2),Y(baseY));
+      g.closePath();g.fill();
+    }
+    flame2(1.25,7.9,11.15,0.95,'#f2994a');
+    flame2(1.5,7.95,10.35,0.62,'#ffd97a');
+    circ(-1.7,8.7,0.18,'#ffb59d');circ(1.95,9.5,0.18,'#ffb59d');
+  }else if(hatStyle.id==='bobaIce'){
+    bobaHat('#a8d4ea','#eaf6fc','#3a7ca8',true);
+  }
+  /* staff in the right hand */
+  line(2.62,0.15,2.18,7.55,0.3,'#7a5230');
+  circ(2.64,0.28,0.3,'#ffd97a');
+  circ(1.95,2.18,0.46,skin.css);
+  if(staffIt.id==='lantern'){
+    circ(2.14,8.55,1.3,'rgba(255,170,90,.4)');
+    rr(1.48,7.72,1.34,1.68,0.18,'#ffc46b');
+    poly([[1.32,9.4],[2.98,9.4],[2.15,10.18]],'#c73e2e');
+    rr(1.68,7.42,0.94,0.3,0.12,'#ffd97a');
+    poly([[1.88,7.42],[2.42,7.42],[2.15,6.62]],'#f2c95c');
+  }else if(staffIt.id==='straw'){
+    line(2.22,7.3,3.15,10.05,0.68,'#f28ab2');
+    line(2.58,8.55,2.82,9.25,0.72,'#ffffff');
+    circ(1.92,7.05,0.58,'#2b2320');circ(1.72,7.3,0.2,'#ffffff');
+  }else if(staffIt.id==='fire'){
+    g.strokeStyle='#ffd97a';g.lineWidth=0.26*u;
+    g.beginPath();g.ellipse(X(2.14),Y(8.6),1.05*u,0.82*u,0.3,0,Math.PI*2);g.stroke();
+    circ(2.14,8.6,0.74,'#ff8a3c');circ(1.92,8.88,0.24,'#ffd97a');
+    poly([[1.35,9.15],[1.7,10.25],[2.0,9.3]],'#f2994a');
+    poly([[2.35,9.35],[2.85,10.35],[3.05,9.25]],'#f2994a');
+  }else if(staffIt.id==='ice'){
+    poly([[2.14,10.05],[2.82,8.7],[2.14,7.35],[1.46,8.7]],'#9fd4f0');
+    g.strokeStyle='#ffffff';g.lineWidth=0.14*u;
+    for(var i2=0;i2<3;i2++){
+      var a2=i2*Math.PI/3;
+      g.beginPath();
+      g.moveTo(X(2.14-Math.cos(a2)*0.78),Y(8.7-Math.sin(a2)*0.78));
+      g.lineTo(X(2.14+Math.cos(a2)*0.78),Y(8.7+Math.sin(a2)*0.78));g.stroke();}
+    poly([[1.18,7.95],[1.5,7.35],[1.18,6.85],[0.88,7.35]],'#c9e8f8');
+    poly([[3.12,7.95],[3.42,7.35],[3.12,6.85],[2.82,7.35]],'#c9e8f8');
+  }else if(staffIt.id==='thunder'){
+    poly([[2.42,10.15],[1.62,8.85],[2.1,8.85],[1.85,7.3],[2.78,8.98],[2.24,8.98]],'#ffd97a');
+    circ(2.14,7.05,0.34,'#2e2a33');
+  }else if(staffIt.id==='light'){
+    g.strokeStyle='#ffd97a';g.lineWidth=0.2*u;
+    g.beginPath();g.ellipse(X(2.14),Y(8.65),1.05*u,0.55*u,-0.3,0,Math.PI*2);g.stroke();
+    circ(2.14,8.65,0.68,'#fff2c9');circ(1.94,8.9,0.22,'#ffffff');
+    g.fillStyle='#ffd97a';g.font='700 '+(1.05*u)+'px sans-serif';g.textAlign='center';
+    g.fillText('★',X(1.15),Y(9.65));g.fillText('★',X(3.15),Y(9.35));
+  }else if(staffIt.id==='sakura'){
+    for(var pk2=0;pk2<5;pk2++){
+      var pa3=pk2/5*Math.PI*2;
+      ell(2.14+Math.cos(pa3)*0.8,8.65+Math.sin(pa3)*0.8,0.55,0.4,'#f2a8c0',-pa3);}
+    circ(2.14,8.65,0.42,'#ffd97a');
+  }else{
+    g.strokeStyle='#ffd97a';g.lineWidth=0.18*u;
+    g.beginPath();g.ellipse(X(2.14),Y(8.6),0.98*u,0.62*u,-0.35,0,Math.PI*2);g.stroke();
+    poly([[2.14,9.75],[2.9,8.6],[2.14,7.45],[1.38,8.6]],staffIt.css);
+    circ(1.9,9.05,0.22,'rgba(255,255,255,.85)');
+  }
+  g.restore();
 }
 
 /* ---------- monsters ---------- */
@@ -3564,6 +4976,7 @@ function updateHUD(){
     (newDone>=DAILY_NEW_TARGET?'・自主修行':'')+'・連續 '+state.streak+' 天';
   $('exploreMini').textContent=exploreHintText();
   $('statusMini').innerHTML=statusText();
+  if(typeof scheduleAutoSave==='function')scheduleAutoSave();
 }
 var toastTimer=null;
 function toast(msg){
@@ -3701,7 +5114,7 @@ window.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
 })();
 $('zoomIn').addEventListener('click',function(){state.cameraDist=Math.max(26,state.cameraDist-14);});
 $('zoomOut').addEventListener('click',function(){state.cameraDist=Math.min(150,state.cameraDist+14);});
-$('camReset').addEventListener('click',function(){state.yaw=player.angle+Math.PI;state.pitch=0.55;state.cameraDist=54;});
+$('camReset').addEventListener('click',function(){state.yaw=player.angle+Math.PI;state.pitch=0.38;state.cameraDist=42;});
 $('navBtn').addEventListener('click',function(){
   if(!state.started||state.over)return;
   state.autoNav=!state.autoNav;
@@ -4098,7 +5511,13 @@ function shopPrice(item,score){
   return {price:Math.max(1,Math.round(item.price*rate)),rate:rate};
 }
 function applyCape(){
-  if(typeof capeMesh!=='undefined'&&capeMesh)capeMesh.visible=!!state.buffs.cape;
+  ensureOutfitShape();
+  if(state.buffs.cape&&state.outfit.back===0){
+    state.outfit.back=outfitIdx('back','capeBlue');
+    if(state.wardrobe.back.indexOf(state.outfit.back)<0)
+      state.wardrobe.back.push(state.outfit.back);
+  }
+  if(typeof playerParts!=='undefined'&&playerParts)applyOutfit();
 }
 function applyItemEffect(item){
   var e=item.effect||{},notes=[],now=(typeof elapsed!=='undefined'?elapsed:0);
@@ -4123,7 +5542,7 @@ function applyItemEffect(item){
     if(state.hatOwned.indexOf(e.hat)<0)state.hatOwned.push(e.hat);
     state.hatColor=e.hat;applyHat();notes.push('🎩 換上新帽子');
   }
-  if(e.cape){state.buffs.cape=true;applyCape();notes.push('🧥 披上魔法披風');}
+  if(e.cape){state.buffs.cape=true;applyCape();notes.push('🧥 披上魔法披風（藍披風造型已加入衣櫃）');}
   if(e.luck){state.buffs.luck=true;notes.push('🧣 幸運加持（連擊加成提升）');}
   updateHUD();
   return notes.join('・');
@@ -5318,8 +6737,10 @@ function showQuests(){
     '<br>'+LANGUAGES[curLang()].flag+' '+langName()+'免費冊：已學 '+free.learned+' / '+free.total+
     '・精通 '+free.mastered+' / '+free.total+'・未精通 '+free.unmastered+' 句<br>'+
     '🏅 徽章：'+(state.badges.length?state.badges.join('、'):'（完成任務就能拿到）')+'</p></details>';
-  html+='<details class="qdetails"><summary>💾 保存碼（展開）</summary>'+
-    '<p style="font-size:12.5px;color:#9db4bd">保存碼會記錄星等日期、連續／累計天數、今日任務、旅程、單字與聽力統計。</p>'+
+  html+='<details class="qdetails"><summary>💾 自動存檔・保存碼（展開）</summary>'+
+    '<p style="font-size:12.5px;color:#9db4bd" id="autoSaveStatus">'+autoSaveStatusText()+'</p>'+
+    '<p class="saveNote">進度（語言／客群／程度、星等圖鑑、單字、探索、街區解鎖、修行天數、金幣與造型）會自動存在這台裝置的瀏覽器，下次打開直接續玩。'+
+    '注意：GitHub Pages 獨立站與 Muse 分享頁是不同網址，自動存檔互不相通；換裝置或換網址時，用保存碼搬家。</p>'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
     '<button class="miniBtn" data-act="exportSave">📋 複製保存碼</button>'+
     '<button class="miniBtn" data-act="importSave">📥 貼上保存碼</button>'+
@@ -5534,7 +6955,10 @@ function showCodex(){
   openPanel('🃏 單字卡圖鑑',html);
 }
 function showShop(){
-  var html='<p style="margin:4px 0">金幣 <b style="color:#ffd97a">'+state.coins+'</b>・生命 '+
+  var html='<div class="panelActions" style="margin:2px 0 8px">'+
+    '<button class="miniBtn" data-act="openWardrobe">👗 紙娃娃衣櫃（帽款／套裝／髮型）</button>'+
+    '<button class="miniBtn" data-act="openSocial">🏆 戰績・好友挑戰</button></div>';
+  html+='<p style="margin:4px 0">金幣 <b style="color:#ffd97a">'+state.coins+'</b>・生命 '+
     Math.round(state.hp)+' / '+state.maxHp+'・藥水 <b>'+state.potions+'</b> 瓶</p>';
   html+='<div class="cardRow"><div class="grow"><div class="en">🧪 回復藥水</div>'+
     '<div class="zh">回復 40 生命・30 金幣</div></div>'+
@@ -5543,7 +6967,7 @@ function showShop(){
   html+='<div class="cardRow"><div class="grow"><div class="en">🍵 蒔補養生茶</div>'+
     '<div class="zh">門市現煮，回復 18 生命・15 金幣</div></div>'+
     '<button class="miniBtn" data-act="buyTea">來一杯</button></div>';
-  html+='<h3 style="color:#ffd97a;margin:16px 0 4px">🎩 魔法帽顏色</h3>';
+  html+='<h3 style="color:#ffd97a;margin:16px 0 4px">🎩 魔法帽顏色</h3>'+'<p class="saveNote">珍奶帽、安全帽、湯圓帽、元素套裝等更多造型在上方「👗 紙娃娃衣櫃」。</p>';
   HATS.forEach(function(hat,i){
     var owned=state.hatOwned.indexOf(i)>=0,equipped=state.hatColor===i;
     html+='<div class="cardRow"><div class="grow"><div class="en"><span class="swatch" style="background:'+
@@ -5605,16 +7029,22 @@ function showSettings(){
     Math.round(PERFECT_SCORE*100)+'%），同音／近音辨識誤差有容錯，結果會顯示命中與漏字。'+
     (curLang()!=='en'?'日韓文忽略空格標點，打羅馬拼音也算。':'')+
     '今日新咒語達標後自主修行：未精通複習優先，新句低權重但不硬鎖。</p>';
+  html+='<h3 style="color:#ffd97a;margin:16px 0 4px">💾 存檔・造型・戰績</h3>'+
+    '<p class="saveNote" id="autoSaveStatus">'+autoSaveStatusText()+'<br>'+
+    'GitHub Pages 獨立站與 Muse 分享頁是不同網址，自動存檔互不相通；'+
+    '換裝置或換網址請用保存碼（在「📜 修行」頁展開）。</p>'+
+    '<div class="panelActions">'+
+    '<button class="miniBtn" data-act="openWardrobe">👗 紙娃娃衣櫃</button>'+
+    '<button class="miniBtn" data-act="openSocial">🏆 戰績・好友挑戰</button>'+
+    '<button class="miniBtn" data-act="exportSave">📋 複製保存碼</button>'+
+    '<button class="miniBtn" data-act="clearSave" style="color:#ffab91">🗑️ 清除存檔重來</button></div>';
   openPanel('⚙️ 設定：語言、街區、客群與程度',html);
 }
 function refreshProfileUI(){
   Array.prototype.forEach.call(document.querySelectorAll('[data-plang]'),function(b){
     b.classList.toggle('sel',b.dataset.plang===curLang());
   });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-plang]'),function(b){
-  b.addEventListener('click',function(){setLanguage(b.dataset.plang);beep(880,0.08,'sine',0.06);});
-});
-Array.prototype.forEach.call(document.querySelectorAll('[data-ptype]'),function(b){
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ptype]'),function(b){
     b.classList.toggle('sel',b.dataset.ptype===state.profile.type);
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-plevel]'),function(b){
@@ -5667,6 +7097,9 @@ function setProfile(type,level){
 Array.prototype.forEach.call(document.querySelectorAll('[data-ptype]'),function(b){
   b.addEventListener('click',function(){setProfile(b.dataset.ptype,state.profile.level);beep(880,0.08,'sine',0.06);});
 });
+Array.prototype.forEach.call(document.querySelectorAll('[data-plang]'),function(b){
+  b.addEventListener('click',function(){setLanguage(b.dataset.plang);beep(880,0.08,'sine',0.06);});
+});
 document.getElementById('districtOpts').addEventListener('click',function(e){
   var btn=e.target.closest?e.target.closest('[data-act]'):null;
   if(!btn||btn.disabled)return;
@@ -5681,127 +7114,682 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-plevel]'),function
 });
 refreshProfileUI();
 function applyHat(){
-  if(typeof hatMats!=='undefined'&&hatMats.length){
+  if(typeof playerParts!=='undefined'&&playerParts)applyOutfit();
+  else if(typeof hatMats!=='undefined'&&hatMats.length){
     hatMats.forEach(function(m){m.color.set(HATS[state.hatColor].color);});
   }
 }
+/* ---------- autosave (localStorage) + save code backup ----------
+Progress auto-saves to this browser on this site. The GitHub Pages
+site and the Muse share page are different origins, so their
+autosaves do not sync; the save code remains the way to move a
+save between sites/devices. */
+if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect){
+CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
+r=Math.min(r,w/2,h/2);
+this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);
+this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this;
+};
+}
+var AUTO_SAVE_KEY='yanlinggu-autosave-v1';
+var GAME_URL='https://odonchang.github.io/yanlinggu/';
+var autoSaveReady=false,autoSaveTimer=null,autoSaveDirty=false,
+autoSaveLastAt=0,autoSaveOk=true,autoLoaded=false,autoLoadedHome=false;
+function serializeSave(){
+touchPracticeDay();
+snapshotDistrict();
+ensureOutfitShape();
+var p=ensurePracticeShape();
+return {v:4,districtId:state.districtId,districtProgress:state.districtProgress,
+coins:state.coins,exp:state.exp,hp:Math.round(state.hp),
+cards:state.cards,vocabCards:state.vocabCards,badges:state.badges,
+potions:state.potions,hatOwned:state.hatOwned,hatColor:state.hatColor,
+outfit:state.outfit,wardrobe:state.wardrobe,
+playerName:state.playerName||'',friends:state.friends||[],
+visited:state.visited,monsterCodex:state.monsterCodex,streak:p.streak,
+lastDate:p.lastPlayDate||todayKey(),questDate:p.daily.date,practice:p,
+listeningStats:state.listeningStats,nextBattleBonus:state.nextBattleBonus,
+chestHint:state.chestHint,
+questsDone:state.quests.filter(function(q){return q.prog()>=q.target;})
+.map(function(q){return q.id;}),
+stats:state.stats,chapterCleared:state.chapterCleared,
+profile:state.profile,codexLang:state.codexLang,packPreview:state.packPreview,
+packOwned:state.packOwned,explore:state.explore,dailyPack:state.dailyPack,
+pos:{x:Math.round(player.pos.x),z:Math.round(player.pos.z),
+angle:Math.round(player.angle*100)/100},
+buffs:{shield:state.buffs.shield,defense:state.buffs.defense,
+luck:state.buffs.luck,cape:state.buffs.cape,
+vigorLeft:Math.max(0,Math.round(state.buffs.vigorUntil-
+(typeof elapsed!=='undefined'?elapsed:0)))},
+ailment:state.ailment?{type:state.ailment.type,
+left:Math.max(0,Math.round(state.ailment.until-
+(typeof elapsed!=='undefined'?elapsed:0)))}:null};
+}
+function applySaveData(data,opts){
+opts=opts||{};
+if(!data||typeof data!=='object')return false;
+state.coins=data.coins||0;state.exp=data.exp||0;
+if(data.hp)state.hp=Math.max(30,Math.min(state.maxHp,data.hp));
+state.cards=data.cards||{};state.vocabCards=data.vocabCards||{};
+state.badges=data.badges||[];
+state.potions=data.potions||0;
+state.hatOwned=data.hatOwned||[0];state.hatColor=data.hatColor||0;
+state.outfit=data.outfit||{hatStyle:0,robe:0,back:0,staff:0,
+hairStyle:0,hairColor:0,skin:1};
+state.wardrobe=data.wardrobe||{};
+state.playerName=(data.playerName||'').slice(0,16);
+state.friends=Array.isArray(data.friends)?data.friends.slice(0,50):[];
+state.visited=data.visited||{};state.monsterCodex=data.monsterCodex||{};
+state.chapterCleared=!!data.chapterCleared;
+state.listeningStats=data.listeningStats||{attempts:0,correct:0,byType:{}};
+if(!state.listeningStats.byType)state.listeningStats.byType={};
+state.nextBattleBonus=data.nextBattleBonus||1;
+state.chestHint=!!data.chestHint;
+state.listeningMission=null;
+Object.keys(state.cards).forEach(function(k){
+normalizeMasteryRecord(state.cards[k],state.cards[k].lang||'en');
+});
+Object.keys(state.vocabCards).forEach(function(k){
+normalizeMasteryRecord(state.vocabCards[k],state.vocabCards[k].lang||'en');
+});
+if(data.practice&&typeof data.practice==='object'){
+state.practice=data.practice;
+}else{
+/* 舊保存碼遷移：保留星等，以連續天數作累計遊玩日下限 */
+state.practice={playDays:Math.max(1,data.streak||1),streak:data.streak||1,
+lastPlayDate:data.lastDate||'',journeyStartDate:data.lastDate||'',
+daily:freshDailyPractice(data.questDate||todayKey()),milestones:{}};
+if(data.questDate===todayKey()){
+(data.questsDone||[]).forEach(function(id){
+state.practice.daily.claimed[id]=true;
+var d=state.practice.daily;
+if(id==='new')for(var i=0;i<DAILY_NEW_TARGET;i++)d.newKeys.push('legacy-new-'+i);
+if(id==='accurate')for(var j=0;j<DAILY_ACCURATE_TARGET;j++)d.accurateKeys.push('legacy-accurate-'+j);
+if(id==='vocab')for(var k=0;k<3;k++)d.vocabKeys.push('legacy-vocab-'+k);
+if(id==='context')d.contextCount=Math.max(d.contextCount,2);
+});
+}
+}
+ensurePracticeShape();
+var wasToday=state.practice.lastPlayDate===todayKey();
+touchPracticeDay();
+if(wasToday&&data.stats)state.stats=data.stats;
+initQuests();
+if(data.profile&&PROFILES[data.profile.type]&&LEVELS[data.profile.level])
+state.profile={type:data.profile.type,level:data.profile.level,
+lang:LANGUAGES[data.profile.lang]?data.profile.lang:'en',
+wordMode:data.profile.wordMode!==false};
+state.codexLang=LANGUAGES[data.codexLang]?data.codexLang:state.profile.lang;
+if(data.districtProgress)state.districtProgress=data.districtProgress;
+state.packPreview=data.packPreview||{};
+state.packOwned=data.packOwned||{};
+SENTENCES=LANG_POOLS[state.profile.lang];SENT_BY_EN=null;
+state.sessionSpoken=[];state.currentSentence=null;
+if(data.explore)state.explore={chests:data.explore.chests||0,
+landmarks:data.explore.landmarks||{},milestones:data.explore.milestones||{},
+listeningTypes:data.explore.listeningTypes||{}};
+state.dailyPack=data.dailyPack||null;
+if(data.buffs){
+state.buffs={shield:data.buffs.shield||0,defense:data.buffs.defense||0,
+luck:!!data.buffs.luck,cape:!!data.buffs.cape,
+vigorUntil:(typeof elapsed!=='undefined'?elapsed:0)+(data.buffs.vigorLeft||0)};
+}
+state.ailment=data.ailment?{type:data.ailment.type,
+until:(typeof elapsed!=='undefined'?elapsed:0)+(data.ailment.left||0)}:null;
+ensureOutfitShape();
+/* silently grant set titles already collected */
+OUTFIT_SETS.forEach(function(set){
+if(setOwnedCount(set)===set.parts.length&&state.badges.indexOf(set.title)<0)
+state.badges.push(set.title);
+});
+state.usedSentences={};
+if(!opts.boot){
+if(data.districtId&&data.districtId===state.districtId&&
+state.districtProgress[data.districtId]){
+applyDistrictProgress(restoreDistrictProgress(data.districtId));
+}
+if(data.districtId&&data.districtId!==state.districtId){
+if(data.districtId==='home'&&!HOME_DISTRICT){
+setTimeout(function(){toast('保存碼的街區是「我家附近」，座標沒有存進保存碼；先留在目前街區，要回去請按「用我家附近」重新定位');},600);
+}else if(districtUnlocked(data.districtId)){
+setTimeout(function(){switchDistrict(data.districtId);},400);
+}
+}else if(data.pos){
+player.pos.set(data.pos.x||6,0,data.pos.z||10);
+if(data.pos.angle!=null)player.angle=data.pos.angle;
+state.fleeCooldown=3;
+if(playerMesh)playerMesh.position.copy(player.pos);
+}
+applyOutfit();refreshProfileUI();updateHUD();
+checkQuests();checkExplorationMilestones();checkJourney();
+}
+return true;
+}
 function exportSave(){
-  touchPracticeDay();
-  snapshotDistrict();
-  var p=ensurePracticeShape();
-  var data={v:3,districtId:state.districtId,districtProgress:state.districtProgress,
-    coins:state.coins,exp:state.exp,cards:state.cards,vocabCards:state.vocabCards,badges:state.badges,
-    potions:state.potions,hatOwned:state.hatOwned,hatColor:state.hatColor,
-    visited:state.visited,monsterCodex:state.monsterCodex,streak:p.streak,
-    lastDate:p.lastPlayDate||todayKey(),questDate:p.daily.date,practice:p,
-    listeningStats:state.listeningStats,nextBattleBonus:state.nextBattleBonus,chestHint:state.chestHint,
-    questsDone:state.quests.filter(function(q){return q.prog()>=q.target;}).map(function(q){return q.id;}),
-    stats:state.stats,chapterCleared:state.chapterCleared,
-    profile:state.profile,codexLang:state.codexLang,packPreview:state.packPreview,
-    packOwned:state.packOwned,explore:state.explore,dailyPack:state.dailyPack,
-    buffs:{shield:state.buffs.shield,defense:state.buffs.defense,luck:state.buffs.luck,
-      cape:state.buffs.cape,
-      vigorLeft:Math.max(0,Math.round(state.buffs.vigorUntil-(typeof elapsed!=='undefined'?elapsed:0)))},
-    ailment:state.ailment?{type:state.ailment.type,
-      left:Math.max(0,Math.round(state.ailment.until-(typeof elapsed!=='undefined'?elapsed:0)))}:null};
-  var code=btoa(unescape(encodeURIComponent(JSON.stringify(data))));
-  var box=$('saveBox');
-  if(box)box.value=code;
-  var msg=$('saveMsg');
-  function done(t){if(msg)msg.textContent=t;}
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(code).then(
-      function(){done('✅ 保存碼已複製，貼到記事本保存，下次貼回來就能接續。');},
-      function(){done('保存碼在上方文字框，請手動全選複製。');});
-  }else done('保存碼在上方文字框，請手動全選複製。');
+var code=btoa(unescape(encodeURIComponent(JSON.stringify(serializeSave()))));
+var box=$('saveBox');
+if(box)box.value=code;
+var msg=$('saveMsg');
+function done(t){if(msg)msg.textContent=t;else toast(t);}
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(code).then(
+function(){done('✅ 保存碼已複製。自動存檔在這台裝置；保存碼可搬到另一台裝置或另一個網址（GitHub Pages 與 Muse 分享頁存檔不互通）。');},
+function(){done(box?'保存碼在上方文字框，請手動全選複製。':'保存碼複製失敗，請到「修行」頁展開保存碼手動複製。');});
+}else done(box?'保存碼在上方文字框，請手動全選複製。':'請到「修行」頁展開保存碼手動複製。');
 }
 function importSave(){
-  var box=$('saveBox'),msg=$('saveMsg');
-  try{
-    var data=JSON.parse(decodeURIComponent(escape(atob(box.value.trim()))));
-    state.coins=data.coins||0;state.exp=data.exp||0;
-    state.cards=data.cards||{};state.vocabCards=data.vocabCards||{};
-    state.badges=data.badges||[];
-    state.potions=data.potions||0;
-    state.hatOwned=data.hatOwned||[0];state.hatColor=data.hatColor||0;
-    state.visited=data.visited||{};state.monsterCodex=data.monsterCodex||{};
-    state.chapterCleared=!!data.chapterCleared;
-    state.listeningStats=data.listeningStats||{attempts:0,correct:0,byType:{}};
-    if(!state.listeningStats.byType)state.listeningStats.byType={};
-    state.nextBattleBonus=data.nextBattleBonus||1;
-    state.chestHint=!!data.chestHint;
-    state.listeningMission=null;
-    Object.keys(state.cards).forEach(function(k){
-      normalizeMasteryRecord(state.cards[k],state.cards[k].lang||'en');
-    });
-    Object.keys(state.vocabCards).forEach(function(k){
-      normalizeMasteryRecord(state.vocabCards[k],state.vocabCards[k].lang||'en');
-    });
-    if(data.practice&&typeof data.practice==='object'){
-      state.practice=data.practice;
-    }else{
-      /* 舊保存碼遷移：保留星等，以連續天數作累計遊玩日下限 */
-      state.practice={playDays:Math.max(1,data.streak||1),streak:data.streak||1,
-        lastPlayDate:data.lastDate||'',journeyStartDate:data.lastDate||'',
-        daily:freshDailyPractice(data.questDate||todayKey()),milestones:{}};
-      if(data.questDate===todayKey()){
-        (data.questsDone||[]).forEach(function(id){
-          state.practice.daily.claimed[id]=true;
-          var d=state.practice.daily;
-          if(id==='new')for(var i=0;i<DAILY_NEW_TARGET;i++)d.newKeys.push('legacy-new-'+i);
-          if(id==='accurate')for(var j=0;j<DAILY_ACCURATE_TARGET;j++)d.accurateKeys.push('legacy-accurate-'+j);
-          if(id==='vocab')for(var k=0;k<3;k++)d.vocabKeys.push('legacy-vocab-'+k);
-          if(id==='context')d.contextCount=Math.max(d.contextCount,2);
-        });
-      }
-    }
-    ensurePracticeShape();
-    var wasToday=state.practice.lastPlayDate===todayKey();
-    touchPracticeDay();
-    if(wasToday&&data.stats)state.stats=data.stats;
-    initQuests();
-    if(data.profile&&PROFILES[data.profile.type]&&LEVELS[data.profile.level])
-      state.profile={type:data.profile.type,level:data.profile.level,
-        lang:LANGUAGES[data.profile.lang]?data.profile.lang:'en',
-        wordMode:data.profile.wordMode!==false};
-    state.codexLang=LANGUAGES[data.codexLang]?data.codexLang:state.profile.lang;
-    if(data.districtProgress)state.districtProgress=data.districtProgress;
-    state.packPreview=data.packPreview||{};
-    state.packOwned=data.packOwned||{};
-    SENTENCES=LANG_POOLS[state.profile.lang];SENT_BY_EN=null;
-    state.sessionSpoken=[];state.currentSentence=null;
-    if(data.explore)state.explore={chests:data.explore.chests||0,
-      landmarks:data.explore.landmarks||{},milestones:data.explore.milestones||{},
-      listeningTypes:data.explore.listeningTypes||{}};
-    state.dailyPack=data.dailyPack||null;
-    if(data.buffs){
-      state.buffs={shield:data.buffs.shield||0,defense:data.buffs.defense||0,
-        luck:!!data.buffs.luck,cape:!!data.buffs.cape,
-        vigorUntil:(typeof elapsed!=='undefined'?elapsed:0)+(data.buffs.vigorLeft||0)};
-    }
-    state.ailment=data.ailment?{type:data.ailment.type,
-      until:(typeof elapsed!=='undefined'?elapsed:0)+(data.ailment.left||0)}:null;
-    applyCape();
-    state.usedSentences={};
-    if(data.districtId&&data.districtId===state.districtId&&state.districtProgress[data.districtId]){
-      applyDistrictProgress(restoreDistrictProgress(data.districtId));
-    }
-    if(data.districtId&&data.districtId!==state.districtId){
-      if(data.districtId==='home'&&!HOME_DISTRICT){
-        setTimeout(function(){toast('保存碼的街區是「我家附近」，座標沒有存進保存碼；先留在目前街區，要回去請按「用我家附近」重新定位');},600);
-      }else if(districtUnlocked(data.districtId)){
-        setTimeout(function(){switchDistrict(data.districtId);},400);
-      }
-    }
-    applyHat();refreshProfileUI();updateHUD();checkQuests();checkExplorationMilestones();checkJourney();
-    if(msg)msg.textContent='✅ 進度已載入！Lv.'+levelOf()+' '+titleOf()+
-      '・連續修行 '+state.streak+' 天・旅程 Day '+ensurePracticeShape().playDays;
-    toast('進度載入成功，歡迎回來！');
-  }catch(e){
-    if(msg)msg.textContent='⚠️ 保存碼讀取失敗，請確認有完整貼上。';
-  }
+var box=$('saveBox'),msg=$('saveMsg');
+try{
+var data=JSON.parse(decodeURIComponent(escape(atob(box.value.trim()))));
+if(!applySaveData(data))throw new Error('bad save');
+autoSaveNow(true);
+if(msg)msg.textContent='✅ 進度已載入並自動存檔！Lv.'+levelOf()+' '+titleOf()+
+'・連續修行 '+state.streak+' 天・旅程 Day '+ensurePracticeShape().playDays;
+toast('進度載入成功，歡迎回來！');
+}catch(e){
+if(msg)msg.textContent='⚠️ 保存碼讀取失敗，請確認有完整貼上。';
 }
-var resetArmed=false;
+}
+function autoSaveNow(force){
+if(!autoSaveReady&&!force)return false;
+try{
+var payload=JSON.stringify({savedAt:Date.now(),data:serializeSave()});
+window.localStorage.setItem(AUTO_SAVE_KEY,payload);
+autoSaveLastAt=Date.now();autoSaveDirty=false;autoSaveOk=true;
+var el=$('autoSaveStatus');
+if(el)el.textContent=autoSaveStatusText();
+return true;
+}catch(e){
+autoSaveOk=false;
+var el2=$('autoSaveStatus');
+if(el2)el2.textContent=autoSaveStatusText();
+return false;
+}
+}
+function scheduleAutoSave(){
+if(!autoSaveReady)return;
+autoSaveDirty=true;
+clearTimeout(autoSaveTimer);
+autoSaveTimer=setTimeout(function(){autoSaveNow();},1200);
+}
+function loadAutoSave(){
+try{
+var raw=window.localStorage.getItem(AUTO_SAVE_KEY);
+if(!raw)return null;
+var wrap=JSON.parse(raw);
+var data=(wrap&&wrap.data)?wrap.data:wrap;
+if(!data||typeof data!=='object')return null;
+autoSaveLastAt=(wrap&&wrap.savedAt)||0;
+if(!applySaveData(data,{boot:true}))return null;
+autoLoaded=true;
+autoLoadedHome=(data.districtId==='home');
+return data;
+}catch(e){
+autoSaveOk=false;
+return null;
+}
+}
+function clearAutoSave(){
+try{window.localStorage.removeItem(AUTO_SAVE_KEY);}catch(e){}
+autoSaveLastAt=0;autoLoaded=false;
+}
+function autoSaveStatusText(){
+if(!autoSaveOk)
+return '⚠️ 這個瀏覽器目前無法自動存檔（可能是無痕模式或儲存空間被擋），請用保存碼備份進度。';
+if(autoSaveLastAt){
+var d=new Date(autoSaveLastAt);
+var hh=('0'+d.getHours()).slice(-2),mm=('0'+d.getMinutes()).slice(-2);
+return '💾 自動存檔已開啟，最近存檔：'+(d.getMonth()+1)+'/'+d.getDate()+' '+hh+':'+mm+
+'（存在這台裝置的瀏覽器，關掉再開直接續玩）';
+}
+return '💾 自動存檔已開啟，進度會自動存在這台裝置的瀏覽器，關掉再開直接續玩。';
+}
+setInterval(function(){if(autoSaveDirty)autoSaveNow();},20000);
+document.addEventListener('visibilitychange',function(){
+if(document.visibilityState==='hidden')autoSaveNow();
+});
+window.addEventListener('pagehide',function(){autoSaveNow();});
+window.addEventListener('beforeunload',function(){autoSaveNow();});
+
+/* ---------- league scoring: grouped by level, daily cap ----------
+English-strong players compete in the 高手 group instead of
+crushing beginners; weekly score caps each day so grinding
+one day cannot farm the board. */
+var DAILY_SCORE_CAP=120;
+function masteredTotal(){
+var n=0;Object.keys(LANGUAGES).forEach(function(l){n+=masteredCount(l);});
+return n;
+}
+function learnedTotal(){
+var n=0;Object.keys(LANGUAGES).forEach(function(l){n+=learnedInLang(l);});
+return n;
+}
+function bestExplorePct(){
+var best=0;
+DISTRICTS.forEach(function(d){best=Math.max(best,districtPct(d.id));});
+if(state.districtProgress.home)best=Math.max(best,districtPct('home'));
+return Math.round(best);
+}
+function weekScoreDetail(){
+var today=todayKey(),todayOrd=dateOrdinal(today);
+var buckets={};
+function add(date,pts){
+if(!date)return;
+var ord=dateOrdinal(date);
+if(ord==null||todayOrd-ord<0||todayOrd-ord>6)return;
+buckets[date]=(buckets[date]||0)+pts;
+}
+Object.keys(state.cards).forEach(function(k){
+var c=state.cards[k];
+if((c.stars||0)>=1)add(c.firstDate||c.star1Date,10);
+if((c.stars||0)>=2)add(c.star2Date,15);
+if((c.stars||0)>=3)add(c.star3Date,25);
+});
+Object.keys(state.vocabCards).forEach(function(k){
+var c=state.vocabCards[k];
+if((c.stars||0)>=1)add(c.firstDate,5);
+});
+var score=0,days=[];
+Object.keys(buckets).sort().forEach(function(date){
+var raw=buckets[date],capped=Math.min(raw,DAILY_SCORE_CAP);
+score+=capped;days.push({date:date,raw:raw,capped:capped});
+});
+return {score:score,days:days,
+todayRaw:buckets[today]||0,
+todayCapped:Math.min(buckets[today]||0,DAILY_SCORE_CAP)};
+}
+function leagueScore(){
+var p=ensurePracticeShape();
+return masteredTotal()*30+learnedTotal()*5+bestExplorePct()*4+
+Math.min(p.streak,30)*15+state.badges.length*20;
+}
+function myStats(){
+var p=ensurePracticeShape(),week=weekScoreDetail();
+return {name:state.playerName||'冒險者',level:state.profile.level,
+lang:curLang(),lv:levelOf(),title:titleOf(),
+explore:bestExplorePct(),mastered:masteredTotal(),
+learned:learnedTotal(),stars:totalStars(),
+streak:p.streak,playDays:p.playDays,badges:state.badges.length,
+week:week.score,todayRaw:week.todayRaw,todayCapped:week.todayCapped,
+league:leagueScore(),outfitTitle:equippedSetTitle(),
+outfitText:outfitSummaryText()};
+}
+
+/* ---------- friend challenge code (no server, async) ---------- */
+function b64urlEncode(str){
+return btoa(unescape(encodeURIComponent(str)))
+.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64urlDecode(str){
+var b=str.replace(/-/g,'+').replace(/_/g,'/');
+while(b.length%4)b+='=';
+return decodeURIComponent(escape(atob(b)));
+}
+function challengeChecksum(body){
+var h=5381;
+for(var i=0;i<body.length;i++)h=((h<<5)+h+body.charCodeAt(i))>>>0;
+return ('0000'+h.toString(36)).slice(-4);
+}
+function challengePayload(){
+var s=myStats();ensureOutfitShape();
+return {v:1,n:s.name,l:s.level,g:s.lang,w:s.week,t:s.league,
+m:s.mastered,e:s.explore,k:s.streak,
+o:[state.outfit.hatStyle,state.hatColor,state.outfit.robe,
+state.outfit.back,state.outfit.staff,state.outfit.hairStyle,
+state.outfit.hairColor,state.outfit.skin],
+d:todayKey()};
+}
+function encodeChallenge(payload){
+var body=b64urlEncode(JSON.stringify(payload||challengePayload()));
+return 'YLQ1-'+body+'.'+challengeChecksum(body);
+}
+function decodeChallenge(code){
+try{
+var clean=String(code||'').trim().replace(/\s+/g,'');
+var m=clean.match(/^YLQ1-([A-Za-z0-9\-_]+)\.([a-z0-9]{4})$/);
+if(!m)return null;
+if(challengeChecksum(m[1])!==m[2])return null;
+var p=JSON.parse(b64urlDecode(m[1]));
+if(!p||p.v!==1)return null;
+function num(v,max){v=Math.round(+v||0);return Math.max(0,Math.min(max,v));}
+return {v:1,n:String(p.n||'朋友').slice(0,16),
+l:[1,2,3].indexOf(+p.l)>=0?+p.l:2,
+g:LANGUAGES[p.g]?p.g:'en',
+w:num(p.w,100000),t:num(p.t,1000000),m:num(p.m,10000),
+e:num(p.e,100),k:num(p.k,10000),
+o:Array.isArray(p.o)?p.o.slice(0,8).map(function(v){return num(v,30);}):[],
+d:String(p.d||'').slice(0,12)};
+}catch(e){return null;}
+}
+function copyText(text,okMsg,fallbackEl){
+function fallback(){
+if(fallbackEl){fallbackEl.focus();fallbackEl.select();}
+toast('請手動全選複製上方文字');
+}
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(
+function(){toast(okMsg);},fallback);
+}else fallback();
+}
+
+/* ---------- share card ---------- */
+function drawShareCard(canvas){
+var g=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+var s=myStats();
+var grad=g.createLinearGradient(0,0,0,H);
+grad.addColorStop(0,'#2e5a74');grad.addColorStop(0.62,'#7fb0b8');
+grad.addColorStop(1,'#e8d9ae');
+g.fillStyle=grad;g.fillRect(0,0,W,H);
+/* simple street skyline silhouette */
+g.fillStyle='rgba(22,40,52,.55)';
+var bw=[70,52,88,60,76,54,92,64,80,58,72,66],bx=0;
+for(var i=0;i<bw.length;i++){
+var bh=120+((i*67)%130);
+g.fillRect(bx,H-118-bh,bw[i]-6,bh+40);bx+=bw[i];
+}
+g.fillStyle='rgba(255,230,160,.85)';
+for(var wi=0;wi<70;wi++){
+g.fillRect((wi*97)%W,H-230+((wi*53)%150),7,9);
+}
+g.fillStyle='#3d4a42';g.fillRect(0,H-92,W,92);
+g.fillStyle='#f2e6b8';
+for(var di=0;di<9;di++)g.fillRect(24+di*104,H-52,54,7);
+/* avatar */
+drawAvatar2D(g,190,H-88,392);
+/* text panel */
+g.fillStyle='rgba(14,26,34,.82)';
+g.beginPath();g.roundRect(348,34,W-382,H-128,22);g.fill();
+g.strokeStyle='rgba(240,214,150,.65)';g.lineWidth=2;
+g.beginPath();g.roundRect(348,34,W-382,H-128,22);g.stroke();
+g.textAlign='left';
+g.fillStyle='#ffd97a';g.font='800 40px "Noto Sans TC",sans-serif';
+g.fillText('言靈谷戰績',382,92);
+g.fillStyle='#ffffff';g.font='800 31px "Noto Sans TC",sans-serif';
+g.fillText(s.name+'・Lv.'+s.lv+' '+s.title,382,140);
+g.fillStyle='#9fd8c9';g.font='600 23px "Noto Sans TC",sans-serif';
+g.fillText(LANGUAGES[s.lang].flag+' '+langName(s.lang)+'・'+
+LEVELS[s.level].name+'組'+(s.outfitTitle?'・「'+s.outfitTitle+'」':''),382,178);
+var rows=[
+['🗺️ 探索',s.explore+'%'],
+['⭐ 精通',s.mastered+' 句（已學 '+s.learned+'）'],
+['🔥 連續修行',s.streak+' 天（累計 '+s.playDays+' 天）'],
+['🏆 本週分',s.week+' 分（每日上限 '+DAILY_SCORE_CAP+'）'],
+['👗 造型',s.outfitText]
+];
+var y=232;
+rows.forEach(function(r){
+g.fillStyle='#b9cdd4';g.font='600 23px "Noto Sans TC",sans-serif';
+g.fillText(r[0],382,y);
+var labelW=g.measureText(r[0]).width;
+g.fillStyle='#fff7e0';g.font='800 24px "Noto Sans TC",sans-serif';
+var val=r[1],maxW=W-382-labelW-58;
+while(g.measureText(val).width>maxW&&val.length>4)val=val.slice(0,-2);
+if(val!==r[1])val+='…';
+g.fillText(val,382+labelW+16,y);
+y+=48;
+});
+g.fillStyle='#ffd97a';g.font='700 24px "Noto Sans TC",sans-serif';
+g.fillText('一起來街區唸咒語冒險：',36,H-38);
+g.fillStyle='#ffffff';g.font='800 25px sans-serif';
+g.fillText(GAME_URL.replace('https://',''),330,H-38);
+return canvas;
+}
+function shareText(){
+var s=myStats();
+return ''+s.name+'・Lv.'+s.lv+' '+s.title+'\n'+
+LANGUAGES[s.lang].flag+' '+langName(s.lang)+'・'+LEVELS[s.level].name+'組'+
+(s.outfitTitle?'・「'+s.outfitTitle+'」':'')+'\n'+
+'🗺️ 探索 '+s.explore+'%・⭐ 精通 '+s.mastered+' 句・🔥 連續 '+s.streak+' 天\n'+
+'🏆 本週分 '+s.week+'（每日計分上限 '+DAILY_SCORE_CAP+'，依程度分組）\n'+
+'👗 造型：'+s.outfitText+'\n'+
+'我的好友挑戰碼：'+encodeChallenge()+'\n'+
+'一起玩：'+GAME_URL;
+}
+
+/* ---------- wardrobe panel ---------- */
+function panelScrollTop(){
+var card=$('panelCard');return card?card.scrollTop:0;
+}
+function restorePanelScroll(v){
+var card=$('panelCard');if(card)card.scrollTop=v||0;
+}
+function drawWardrobePreview(){
+var cv=$('avatarPreview');if(!cv)return;
+var g=cv.getContext('2d');
+var grad=g.createLinearGradient(0,0,0,cv.height);
+grad.addColorStop(0,'#33566b');grad.addColorStop(1,'#1d3442');
+g.fillStyle=grad;g.fillRect(0,0,cv.width,cv.height);
+g.fillStyle='rgba(255,217,122,.16)';
+g.beginPath();g.arc(cv.width/2,150,118,0,Math.PI*2);g.fill();
+drawAvatar2D(g,cv.width/2,cv.height-26,318);
+}
+function showWardrobe(){
+ensureOutfitShape();
+var scroll=panelScrollTop();
+var title=equippedSetTitle();
+var html='<div class="wardrobeTop">'+
+'<canvas id="avatarPreview" width="300" height="380" '+
+'aria-label="目前造型預覽"></canvas>'+
+'<div class="wardrobeInfo">金幣 <b>'+state.coins+'</b><br>'+
+'目前造型：<b>'+escHtmlMic(outfitSummaryText())+'</b><br>'+
+(title?'已穿上套裝稱號「<b>'+escHtmlMic(title)+'</b>」，會出現在戰績分享卡上。<br>'
+:'集齊主題套裝（買齊部件）可獲得稱號，整套穿上會顯示在戰績卡。<br>')+
+'換裝即時呈現在 3D 角色身上，也會自動存檔。部件是不同剪影（珍奶杯、安全帽、燈籠、平安符…），不只是換顏色。'+
+'<div class="panelActions">'+
+'<button class="miniBtn" data-act="outfitRandom">🎲 隨機搭配（已擁有）</button>'+
+'<button class="miniBtn" data-act="openSocial">🏆 看戰績卡</button></div></div></div>';
+html+='<h3 style="color:#ffd97a;margin:16px 0 4px">👗 主題套裝（集齊得稱號）</h3>';
+OUTFIT_SETS.forEach(function(set){
+var owned=setOwnedCount(set),done=owned===set.parts.length;
+var partNames=set.parts.map(function(p){
+var it=outfitItem(p[0],outfitIdx(p[0],p[1]));
+var has=outfitOwned(p[0],outfitIdx(p[0],p[1]));
+return (has?'✅':'⬜')+it.name;
+}).join('・');
+html+='<div class="setRow'+(done?' done':'')+'"><span class="qt">'+
+(done?'🏅 ':'')+set.name+'</span> — 稱號「'+set.title+'」'+
+(setEquipped(set)?'・<b style="color:#7ee0c3">穿戴中</b>':'')+
+'<br><span style="color:#b9cdd4">'+partNames+'（'+owned+'/'+set.parts.length+'）</span></div>';
+});
+html+='<h3 style="color:#ffd97a;margin:16px 0 4px">🎨 帽子顏色</h3><div class="outfitGrid">';
+HATS.forEach(function(hat,i){
+var owned=state.hatOwned.indexOf(i)>=0,equipped=state.hatColor===i;
+html+='<button class="outfitItem'+(equipped?' equipped':'')+
+'" data-act="hat" data-from="wardrobe" data-idx="'+i+'">'+
+'<span class="swatch" style="background:'+hat.css+'"></span>'+hat.name+
+'<small>'+(equipped?'穿戴中':(owned?'已擁有・點我換上':hat.price+' 金幣'))+
+'</small></button>';
+});
+html+='</div>';
+OUTFIT_CATS.forEach(function(cat){
+html+='<h3 style="color:#ffd97a;margin:16px 0 4px">'+cat.icon+' '+cat.name+
+'</h3><div class="outfitGrid">';
+cat.items.forEach(function(it,i){
+var owned=outfitOwned(cat.key,i),equipped=state.outfit[cat.key]===i;
+var setName='';
+if(it.set){
+var set=OUTFIT_SETS.filter(function(x){return x.id===it.set;})[0];
+if(set)setName='・'+set.name;
+}
+html+='<button class="outfitItem'+(equipped?' equipped':'')+
+'" data-act="outfit" data-cat="'+cat.key+'" data-idx="'+i+'">'+
+(it.css?'<span class="swatch" style="background:'+it.css+'"></span>':'')+
+escHtmlMic(it.name)+
+'<small>'+(equipped?'穿戴中':(owned?'已擁有・點我換上':it.price+' 金幣'))+
+(it.season?'・'+it.season:'')+setName+'</small></button>';
+});
+html+='</div>';
+});
+html+='<p class="saveNote">造型用遊戲金幣購買、永久擁有，不用付費。膚色全部免費；' +
+'打怪、生活互動、商店點餐與每日修行都能賺金幣。</p>';
+openPanel('👗 紙娃娃衣櫃・台灣街區小法師',html);
+drawWardrobePreview();
+restorePanelScroll(scroll);
+}
+function buyOrEquipOutfit(catKey,idx){
+ensureOutfitShape();
+var cat=outfitCat(catKey);if(!cat)return;
+var it=cat.items[idx];if(!it)return;
+if(!outfitOwned(catKey,idx)){
+if(state.coins<it.price){
+toast('金幣不夠買「'+it.name+'」（需要 '+it.price+'，你有 '+state.coins+'），先打怪或完成修行賺金幣');
+return;
+}
+state.coins-=it.price;
+state.wardrobe[catKey].push(idx);
+toast('買了「'+it.name+'」！');
+sndWin();
+}
+state.outfit[catKey]=idx;
+applyOutfit();updateHUD();checkOutfitSets();
+showWardrobe();
+}
+
+/* ---------- social panel: share card + challenge + league ---------- */
+var lastFriendCompare=null;
+function friendListHtml(){
+var s=myStats();
+var html='<h3 style="color:#ffd97a;margin:16px 0 4px">🏆 分級排行榜（本機好友榜）</h3>'+
+'<p class="saveNote">沒有伺服器，所以這不是即時全服榜：榜上是你輸入過挑戰碼的朋友＋你自己，' +
+'存在這台裝置。依程度分組（入門／進階／高手分開比），本週分每日上限 '+DAILY_SCORE_CAP+
+' 分——英文再好也只能在高手組競爭、一天刷再多也封頂，新手不會被碾壓。</p>';
+[1,2,3].forEach(function(lv){
+var rows=(state.friends||[]).filter(function(f){return f.l===lv;})
+.map(function(f){return {name:f.n,week:f.w,league:f.t,me:false};});
+if(s.level===lv)rows.push({name:s.name+'（我）',week:s.week,league:s.league,me:true});
+if(!rows.length)return;
+rows.sort(function(a,b){return b.week-a.week||b.league-a.league;});
+html+='<div class="setRow"><span class="qt">'+LEVELS[lv].name+'組</span><br>'+
+rows.map(function(r,i){
+return (i+1)+'. '+(r.me?'<b style="color:#7ee0c3">':'')+escHtmlMic(r.name)+
+(r.me?'</b>':'')+' — 本週 '+r.week+' 分・累計 '+r.league+' 分';
+}).join('<br>')+'</div>';
+});
+if(!(state.friends||[]).length)
+html+='<p class="saveNote">還沒有好友紀錄：把你的挑戰碼傳給朋友，或輸入朋友的挑戰碼對照，就會出現在榜上。</p>';
+return html;
+}
+function compareHtml(p){
+var s=myStats();
+var sameGroup=p.l===s.level;
+var verdict;
+if(!sameGroup){
+verdict='你們是不同程度組（你'+LEVELS[s.level].name+'組／對方'+LEVELS[p.l].name+
+'組），分開排名、不直接比輸贏——這正是防刷榜設計。';
+}else if(s.week>p.w)verdict='🎉 本週你領先 '+(s.week-p.w)+' 分！';
+else if(s.week<p.w)verdict='💪 對方本週領先 '+(p.w-s.week)+' 分，今天的修行做完就能追（每日上限 '+DAILY_SCORE_CAP+' 分）。';
+else verdict='🤝 本週同分！看累計分：'+(s.league>=p.t?'你略勝一籌。':'對方略勝一籌。');
+function row(label,mine,theirs){
+return '<tr><td>'+label+'</td><td>'+mine+'</td><td>'+theirs+'</td></tr>';
+}
+return '<div class="setRow done"><span class="qt">⚔️ 好友對照</span>'+
+'<table class="vsTable"><tr><th></th><th>我（'+escHtmlMic(s.name)+'）</th><th>'+
+escHtmlMic(p.n)+'</th></tr>'+
+row('程度組',LEVELS[s.level].name,LEVELS[p.l].name)+
+row('🏆 本週分',s.week,p.w)+
+row('累計分',s.league,p.t)+
+row('⭐ 精通句數',s.mastered,p.m)+
+row('🗺️ 探索',s.explore+'%',p.e+'%')+
+row('🔥 連續天數',s.streak+' 天',p.k+' 天')+
+'</table><div>'+verdict+'</div>'+
+(p.d?'<div class="saveNote">對方成績日期：'+escHtmlMic(p.d)+'</div>':'')+'</div>';
+}
+function showSocial(){
+ensureOutfitShape();
+var s=myStats();
+var html='<p style="margin:4px 0">冒險者名字（會出現在戰績卡與挑戰碼）</p>'+
+'<div style="display:flex;gap:7px"><input id="playerNameInput" class="nameInput" '+
+'maxlength="16" placeholder="例如：松竹路小法師" value="'+
+escHtmlMic(state.playerName||'')+'">'+
+'<button class="miniBtn" data-act="saveName" style="flex:none">儲存</button></div>';
+html+='<div class="practiceSummary" style="margin-top:12px">'+
+'<div class="practiceStat"><b>Lv.'+s.lv+'</b><span>'+escHtmlMic(s.title)+'</span></div>'+
+'<div class="practiceStat"><b>'+s.explore+'%</b><span>街區探索</span></div>'+
+'<div class="practiceStat"><b>'+s.mastered+' 句</b><span>精通（已學 '+s.learned+'）</span></div>'+
+'<div class="practiceStat"><b>'+s.streak+' 天</b><span>連續修行</span></div>'+
+'<div class="practiceStat"><b>'+s.week+' 分</b><span>本週分</span></div>'+
+'<div class="practiceStat"><b>'+s.league+' 分</b><span>累計分</span></div></div>';
+html+='<div class="setRow"><span class="qt">🏆 '+LEVELS[s.level].name+
+'組計分（防刷榜）</span><br><span style="color:#d8e6dd">'+
+'本週分：新學一句 +10、升 2 星 +15、精通 3 星 +25、單字 +5，' +
+'<b style="color:#ffd97a">每天最多計 '+DAILY_SCORE_CAP+' 分</b>（你今天原始 '+
+s.todayRaw+' 分、計入 '+s.todayCapped+' 分）。<br>'+
+'累計分：精通×30＋已學×5＋探索%×4＋連續天數×15（上限 30 天）＋徽章×20。' +
+'程度分組＋每日封頂，英文好的人在高手組拚，不會碾壓新手。</span></div>';
+html+='<h3 style="color:#ffd97a;margin:16px 0 6px">📸 戰績分享卡</h3>'+
+'<img id="shareCardImg" alt="言靈谷戰績分享卡預覽">'+
+'<div class="panelActions">'+
+'<button class="miniBtn" data-act="downloadShareCard">⬇️ 下載圖片</button>'+
+'<button class="miniBtn" data-act="copyShareText">📋 複製文字戰績</button>'+
+'<button class="miniBtn" data-act="systemShare">📤 分享</button></div>'+
+'<p class="saveNote">分享卡含等級、探索、精通句數、連續天數、造型與遊戲網址。' +
+'下載不了時可以長按圖片儲存。</p>';
+html+='<h3 style="color:#ffd97a;margin:16px 0 4px">⚔️ 好友挑戰碼</h3>'+
+'<p class="saveNote">把這串碼傳給朋友，朋友在自己的遊戲輸入就能看到和你的對照；' +
+'你也可以輸入朋友的碼。非同步、不用帳號、不用伺服器。</p>'+
+'<textarea id="myChallengeBox" class="codeBox" rows="3" readonly>'+
+encodeChallenge()+'</textarea>'+
+'<div class="panelActions">'+
+'<button class="miniBtn" data-act="copyChallenge">📋 複製我的挑戰碼</button></div>'+
+'<textarea id="friendCodeBox" class="codeBox" rows="3" '+
+'placeholder="貼上朋友的挑戰碼（YLQ1- 開頭）"></textarea>'+
+'<div class="panelActions">'+
+'<button class="miniBtn" data-act="compareFriend">⚔️ 輸入挑戰碼對照</button></div>'+
+'<div id="compareResult">'+(lastFriendCompare?compareHtml(lastFriendCompare):'')+'</div>';
+html+=friendListHtml();
+html+='<div class="panelActions">'+
+'<button class="miniBtn" data-act="openWardrobe">👗 換造型</button>'+
+'<button class="miniBtn" data-act="openQuests">📜 今日修行</button></div>';
+openPanel('🏆 戰績・好友挑戰',html);
+var cv=document.createElement('canvas');cv.width=900;cv.height=560;
+drawShareCard(cv);
+var img=$('shareCardImg');
+if(img)img.src=cv.toDataURL('image/png');
+window.__ylqShareCanvas=cv;
+}
+function downloadShareCard(){
+var cv=window.__ylqShareCanvas;
+if(!cv){cv=document.createElement('canvas');cv.width=900;cv.height=560;drawShareCard(cv);}
+function done(url){
+var a=document.createElement('a');
+a.href=url;a.download='yanlinggu-戰績卡.png';
+document.body.appendChild(a);a.click();a.remove();
+toast('戰績卡圖片已下載，傳給朋友一起玩吧！');
+}
+if(cv.toBlob){
+cv.toBlob(function(blob){
+if(blob)done(URL.createObjectURL(blob));
+else done(cv.toDataURL('image/png'));
+},'image/png');
+}else done(cv.toDataURL('image/png'));
+}
+function systemShare(){
+var text=shareText();
+var cv=window.__ylqShareCanvas;
+function textOnly(){
+if(navigator.share){
+navigator.share({title:'言靈谷戰績',text:text,url:GAME_URL})
+.catch(function(){});
+}else{
+copyText(text,'✅ 戰績文字已複製，貼到 LINE／Threads 分享吧',null);
+}
+}
+if(cv&&cv.toBlob&&navigator.share&&navigator.canShare){
+cv.toBlob(function(blob){
+try{
+var file=new File([blob],'yanlinggu-戰績卡.png',{type:'image/png'});
+if(navigator.canShare({files:[file]})){
+navigator.share({title:'言靈谷戰績',text:text,files:[file]})
+.catch(function(){});
+return;
+}
+}catch(e){}
+textOnly();
+},'image/png');
+}else textOnly();
+}
+
+var resetArmed=false,clearSaveArmed=false;
 $('panelBody').addEventListener('click',function(e){
   var btn=e.target.closest?e.target.closest('[data-act]'):null;
   if(!btn)return;
@@ -5956,7 +7944,63 @@ $('panelBody').addEventListener('click',function(e){
       state.coins-=hat.price;state.hatOwned.push(idx);
       toast('買了「'+hat.name+'」帽子！');
     }
-    state.hatColor=idx;applyHat();updateHUD();showShop();
+    state.hatColor=idx;applyHat();updateHUD();
+    if(btn.dataset.from==='wardrobe')showWardrobe();else showShop();
+  }
+  else if(act==='openWardrobe'){showWardrobe();}
+  else if(act==='openSocial'){showSocial();}
+  else if(act==='outfit'){buyOrEquipOutfit(btn.dataset.cat,+btn.dataset.idx);}
+  else if(act==='outfitRandom'){
+    ensureOutfitShape();
+    OUTFIT_CATS.forEach(function(cat){
+      var owned=state.wardrobe[cat.key];
+      state.outfit[cat.key]=owned[Math.floor(Math.random()*owned.length)];
+    });
+    if(state.hatOwned.length)
+      state.hatColor=state.hatOwned[Math.floor(Math.random()*state.hatOwned.length)];
+    applyOutfit();updateHUD();showWardrobe();
+    toast('🎲 隨機搭配：'+outfitSummaryText());
+  }
+  else if(act==='saveName'){
+    var nameInp=$('playerNameInput');
+    state.playerName=(nameInp?nameInp.value.trim():'').slice(0,16);
+    scheduleAutoSave();showSocial();
+    toast(state.playerName?'名字改好了：'+state.playerName:'已使用預設名字「冒險者」');
+  }
+  else if(act==='downloadShareCard'){downloadShareCard();}
+  else if(act==='copyShareText'){copyText(shareText(),'✅ 文字戰績已複製（含挑戰碼與遊戲網址）',null);}
+  else if(act==='systemShare'){systemShare();}
+  else if(act==='copyChallenge'){
+    copyText(encodeChallenge(),'✅ 挑戰碼已複製，傳給朋友輸入對照吧',$('myChallengeBox'));
+  }
+  else if(act==='compareFriend'){
+    var codeBox=$('friendCodeBox');
+    var payload=decodeChallenge(codeBox?codeBox.value:'');
+    var resultEl=$('compareResult');
+    if(!payload){
+      if(resultEl)resultEl.innerHTML='<div class="setRow">⚠️ 挑戰碼讀取失敗，請確認有完整貼上（YLQ1- 開頭、結尾有驗證碼）。</div>';
+      return;
+    }
+    lastFriendCompare=payload;
+    state.friends=(state.friends||[]).filter(function(f){
+      return !(f.n===payload.n&&f.l===payload.l);});
+    state.friends.push(payload);
+    if(state.friends.length>50)state.friends=state.friends.slice(-50);
+    scheduleAutoSave();
+    showSocial();
+    toast('⚔️ 已和「'+payload.n+'」對照，並加入本機好友榜');
+  }
+  else if(act==='clearSave'){
+    if(!clearSaveArmed){
+      clearSaveArmed=true;btn.textContent='⚠️ 再按一次確定清除全部進度';
+      setTimeout(function(){clearSaveArmed=false;},3500);
+      return;
+    }
+    clearSaveArmed=false;
+    clearAutoSave();
+    resetProgress();
+    showSettings();
+    toast('存檔已清除，新的冒險開始！（新進度會重新自動存檔）');
   }
   else if(act==='exportSave'){exportSave();}
   else if(act==='importSave'){importSave();}
@@ -5983,11 +8027,15 @@ function resetProgress(){
   state.districtProgress={};state.packPreview={};state.packOwned={};
   DISTRICTS.forEach(function(d){delete state['districtUnlockNotified_'+d.id];});
   state.dailyPack=null;state.sessionSpoken=[];state.currentSentence=null;
+  state.playerName='';state.friends=[];lastFriendCompare=null;
+  state.outfit={hatStyle:0,robe:0,back:0,staff:0,hairStyle:0,hairColor:0,skin:1};
+  state.wardrobe={hatStyle:[0,8],robe:[0],back:[0],staff:[0],
+    hairStyle:[0],hairColor:[0,1],skin:[0,1,2,3]};
   touchPracticeDay();
   state.buffs={vigorUntil:0,shield:0,defense:0,luck:false,cape:false};
   state.ailment=null;applyCape();
   lastMarkX=1e9;lastMarkZ=1e9;
-  initQuests();applyHat();
+  initQuests();applyOutfit();
   poiList.forEach(function(p){p.done=false;p.visits=0;
     p.ring.material.color.set(0x3ec6a7);});
   resetGame();
@@ -6028,6 +8076,8 @@ $('listenCancelBtn').addEventListener('click',function(){
   state.listeningMission=null;updateListenBar();toast('已取消聽力任務');
 });
 $('shopBtn').addEventListener('click',showShop);
+$('wardrobeBtn').addEventListener('click',showWardrobe);
+$('socialBtn').addEventListener('click',showSocial);
 $('settingsBtn').addEventListener('click',showSettings);
 $('duskBtn').addEventListener('click',function(){
   setDusk(!state.dusk);
@@ -6461,6 +8511,7 @@ function completeDialogue(heard){
   if(score>=PERFECT_SCORE)state.stats.perfect++;
   rememberSpoken(sentence);markDailyPackDone(sentence);
   burst(poi.pos,0x3ec6a7,36);
+  playerCastAnim(0.8);
   sndWin();
   log.innerHTML='<span class="good">'+grade.icon+' '+grade.name+' '+Math.round(score*100)+'%</span> '+
     '+'+coins+' 金幣・+'+exp+' 經驗・生命 +'+healAmt+
@@ -6598,6 +8649,7 @@ function submitShopOrder(heard){
   state.stats.speak++;
   if(score>=PERFECT_SCORE)state.stats.perfect++;
   burst(shop.pos,shop.def.sponsored?0xffd97a:0xf28c3c,42);
+  playerCastAnim(0.8);
   sndWin();
   log.innerHTML='<span class="good">'+grade.icon+' '+grade.name+' '+Math.round(score*100)+'% 成交！</span> '+
     '「'+item.name+'」'+priced.price+' 金幣'+
@@ -6886,7 +8938,7 @@ function resolveChest(correct,detail,score,spoken){
   $('chestTypeInput').disabled=true;$('chestTypeBtn').disabled=true;$('chestMicBtn').disabled=true;
   $('chestLeaveBtn').classList.add('hidden');
   if(state.chest)burst(state.chest.pos,correct?0xffd97a:0x9db4bd,correct?70:30);
-  if(correct)sndWin();else beep(330,0.3,'triangle',0.1,220);
+  if(correct){playerCastAnim(1.1);sndWin();}else beep(330,0.3,'triangle',0.1,220);
   $('chestLog').innerHTML=(correct
     ?'<span class="good">🎉 解謎成功！獎勵加倍 +'+coins+' 金幣・生命 +'+healAmt+'・+'+exp+' 經驗</span>'
     :'<span class="bad">答錯了，小獎勵 +'+coins+' 金幣・生命 +'+healAmt+'</span> '+(detail||''))+
@@ -7177,6 +9229,7 @@ function battleFail(score,msg){
     maybeInflictAilment(m);
   }
   state.combo=0;
+  playerHurtAnim();
   sndHurt();updateHUD();refreshElem();
   $('battleLog').innerHTML='<span class="bad">'+msg+'（'+Math.round(score*100)+'%）</span>'+
     (dmg?'你 -'+dmg+' 生命。':'')+note;
@@ -7238,7 +9291,7 @@ function castSpell(heard,sourceLabel,opts){
   if(isRetry)dmg=Math.round(dmg*0.6);
   m.hp-=dmg;m.flash=1;
   if(perfect){m.spin=1.4;burst(m.pos,0xffd97a,80);}
-  sndCast();setTimeout(sndHit,160);
+  sndCast();setTimeout(sndHit,160);playerCastAnim(perfect?1.3:1);
   burst(m.pos,ELEMENTS[state.elem].color,perfect?60:42);
   $('monFill').style.width=Math.max(0,m.hp/m.maxHp*100)+'%';
   var res=collectCard(sentence,score,{context:opts.context||state.mode,success:true,
@@ -7310,9 +9363,9 @@ function gameOver(won){
     Math.round(explorationPct())+'%</b>・徽章 '+state.badges.length+' 枚<br>'+
     '今日修行完成 '+questsDone()+' / 4・旅程 Day '+ensurePracticeShape().playDays+
     (won?'<br><br>🎉 「'+curDistrict().name+'」淨化完成！探索達 50% 就能到「設定」切換下一街區，'+
-      '記得到任務頁複製保存碼，保留你的進度。':'');
+      '進度已自動存檔；到左上 ☰「🏆 戰績」產生分享卡，邀朋友用挑戰碼對照吧！':'');
   $('endCard').classList.remove('hidden');
-  if(won)sndWin();
+  if(won){playerCastAnim(1.4);sndWin();}
 }
 function resetGame(){
   state.hp=state.maxHp;state.purified=0;state.over=false;state.fleeCooldown=0;state.combo=0;
@@ -7328,7 +9381,9 @@ function resetGame(){
 $('againBtn').addEventListener('click',resetGame);
 function beginGame(){
   state.started=true;
+  autoSaveReady=true;
   touchPracticeDay();
+  scheduleAutoSave();
   $('startCard').classList.add('hidden');
   beep(784,0.25,'triangle',0.12);
   markExploration(true);checkLandmarks();updateHUD();checkJourney();
@@ -7449,10 +9504,9 @@ function animate(){
     }else player.speed=0;
 
     if(playerMesh){
-      var bob=moving&&!reduced?Math.abs(Math.sin(elapsed*9))*0.55:Math.sin(elapsed*2)*0.12;
-      playerMesh.position.set(player.pos.x,bob,player.pos.z);
+      playerMesh.position.set(player.pos.x,0,player.pos.z);
       playerMesh.rotation.y=player.angle;
-      if(staffTip){staffTip.rotation.y+=dt*2.4;staffTip.position.y=7.9+Math.sin(elapsed*3)*0.18;}
+      updatePlayerAnim(dt,moving);
     }
     if(beacon)beacon.children[1].rotation.z+=dt*0.6;
 
@@ -7566,12 +9620,12 @@ function animate(){
     }
 
     /* camera follow */
-    var camTarget=new THREE.Vector3(player.pos.x,7,player.pos.z);
+    var camTarget=new THREE.Vector3(player.pos.x,4.9,player.pos.z);
     if(state.battle){
       var m=state.battle;
-      camTarget.set((player.pos.x+m.pos.x)/2,7,(player.pos.z+m.pos.z)/2);
+      camTarget.set((player.pos.x+m.pos.x)/2,5.4,(player.pos.z+m.pos.z)/2);
     }
-    var cd=state.battle?Math.min(state.cameraDist,52):state.cameraDist;
+    var cd=state.battle?Math.min(state.cameraDist,46):state.cameraDist;
     var cx=camTarget.x+Math.sin(state.yaw)*Math.cos(state.pitch)*cd;
     var cz=camTarget.z+Math.cos(state.yaw)*Math.cos(state.pitch)*cd;
     var cy=camTarget.y+Math.sin(state.pitch)*cd;
@@ -7579,6 +9633,8 @@ function animate(){
     camera.lookAt(camTarget);
     sun.position.set(player.pos.x-260,state.dusk?150:380,player.pos.z+180);
     sun.target.position.copy(player.pos);
+    fillLight.position.set(player.pos.x+240,180,player.pos.z-260);
+    fillLight.target.position.copy(player.pos);
 
     mmTimer+=dt;
     if(mmTimer>0.12){mmTimer=0;drawMinimap();}
@@ -7607,6 +9663,19 @@ if(/[?&]ylqtest=1(?:&|$)/.test(location.search)){
     showMicGuide:showMicGuide,micDevice:micDevice,micStepsInfo:micStepsInfo,
     runMicTest:runMicTest,startListening:startListening,micErrorPlain:micErrorPlain,
     micHelpTarget:micHelpTarget,renderMicGuide:renderMicGuide,
+    serializeSave:serializeSave,applySaveData:applySaveData,
+    autoSaveNow:autoSaveNow,loadAutoSave:loadAutoSave,clearAutoSave:clearAutoSave,
+    encodeChallenge:encodeChallenge,decodeChallenge:decodeChallenge,
+    weekScoreDetail:weekScoreDetail,leagueScore:leagueScore,myStats:myStats,
+    showWardrobe:showWardrobe,showSocial:showSocial,applyOutfit:applyOutfit,
+    drawAvatar2D:drawAvatar2D,playerCastAnim:playerCastAnim,
+    getPlayerParts:function(){return playerParts;},
+    buyOrEquipOutfit:buyOrEquipOutfit,OUTFIT_CATS:OUTFIT_CATS,
+    OUTFIT_SETS:OUTFIT_SETS,equippedSetTitle:equippedSetTitle,
+    outfitSummaryText:outfitSummaryText,drawShareCard:drawShareCard,
+    shareText:shareText,beginGame:beginGame,
+    getAutoSave:function(){return {ready:autoSaveReady,loaded:autoLoaded,
+      lastAt:autoSaveLastAt,ok:autoSaveOk};},
     getMicStatus:function(){return micStatus;},
     getMicState:function(){return {status:micStatus,failures:micHardFailures,
       stepsShown:micStepsShown,lastError:micLastError,
@@ -7617,13 +9686,49 @@ if(/[?&]ylqtest=1(?:&|$)/.test(location.search)){
 /* boot */
 (async function(){
   try{
+    var savedData=loadAutoSave();
     setLoad(8,'載入「'+curDistrict().name+'」街區地圖…');
     districtCache.songzhu=MAP;
     rebuildLandmarks();
     seed=curDistrict().seed;
     await buildWorld();
+    if(savedData){
+      if(savedData.districtId&&savedData.districtId!==state.districtId&&
+         savedData.districtId!=='home'&&districtUnlocked(savedData.districtId)){
+        await switchDistrict(savedData.districtId);
+      }else{
+        if(state.districtProgress[state.districtId])
+          applyDistrictProgress(restoreDistrictProgress(state.districtId));
+        applyOutfit();
+        if(savedData.pos&&(!savedData.districtId||
+           savedData.districtId===state.districtId)){
+          player.pos.set(savedData.pos.x||6,0,savedData.pos.z||10);
+          if(savedData.pos.angle!=null)player.angle=savedData.pos.angle;
+          state.fleeCooldown=3;
+          if(playerMesh)playerMesh.position.copy(player.pos);
+        }
+      }
+    }
+    autoSaveReady=true;
     refreshProfileUI();
     updateHUD();drawMinimap();
+    if(autoLoaded){
+      var p0=ensurePracticeShape();
+      var hasProgress=state.exp>0||learnedTotal()>0||p0.playDays>1||state.coins>0||bestExplorePct()>0||p0.streak>1;
+      if(hasProgress){
+        var banner=$('resumeBanner');
+        if(banner){
+          banner.innerHTML='💾 <b>已自動載入存檔，歡迎回來！</b>Lv.'+levelOf()+' '+
+            titleOf()+'・'+LANGUAGES[curLang()].flag+' '+langName()+'・連續修行 '+
+            p0.streak+' 天・探索 '+bestExplorePct()+'%'+
+            (equippedSetTitle()?'・造型「'+equippedSetTitle()+'」':'')+
+            '<br>按「繼續冒險」接著玩；想重來可在左上 ☰「設定」清除存檔。'+
+            (autoLoadedHome?'<br>上次在「我家附近」街區（座標不保存），先回到目前街區，要回去請在下方重新定位。':'');
+          banner.classList.remove('hidden');
+        }
+        $('startBtn').textContent='繼續冒險';
+      }
+    }
     camera.position.set(player.pos.x+Math.sin(state.yaw)*44,42,player.pos.z+Math.cos(state.yaw)*44);
     camera.lookAt(player.pos.x,7,player.pos.z);
     animate();
