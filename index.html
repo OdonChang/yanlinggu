@@ -408,6 +408,37 @@
   .vsTable th{color:#ffd97a}
   .vsTable td:first-child{text-align:left;color:#b9cdd4}
   .saveNote{font-size:12.5px;color:#9db4bd;line-height:1.65}
+
+  /* panel scroll fix (2026-12-21): content taller than the screen must
+     scroll to the very bottom, never clip. Applies to every popup:
+     overlay cards (wardrobe/holiday/practice/districts/mic/start) and
+     bottom panels (shop/dialogue/chest/battle/listen). */
+  .overlay{padding-top:calc(env(safe-area-inset-top,0px) + 12px);
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px)}
+  .card{box-sizing:border-box;overflow-y:auto;overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
+    max-height:calc(100vh - 24px);
+    max-height:calc(100dvh - env(safe-area-inset-top,0px)
+      - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 24px);
+    padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+  #startCard .card{overflow:hidden}
+  #startScroll{overflow-y:auto;-webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;touch-action:pan-y}
+  #shopPanel,#dialogue,#chestPanel,#battle,#listenBar{box-sizing:border-box;
+    overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;touch-action:pan-y;
+    padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));
+    max-height:calc(100vh - 64px);
+    max-height:calc(100dvh - env(safe-area-inset-top,0px) - 56px
+      - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 8px)}
+  #battle{max-height:min(76dvh,calc(100dvh - env(safe-area-inset-top,0px) - 56px
+      - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 8px))}
+  #shopPanel>*,#dialogue>*,#chestPanel>*,#battle>*{flex:none}
+  #shopLog,#dlgLog,#chestLog,#battleLog{max-height:none;overflow:visible}
+  #shopLeaveBtn{position:sticky;bottom:0;min-height:40px!important;
+    padding:8px 10px!important;background:rgba(13,24,32,.92);
+    border-radius:10px;box-shadow:0 -8px 18px rgba(10,18,24,.55);z-index:2}
+  #panelClose{bottom:calc(env(safe-area-inset-bottom,0px) * -1)}
 </style>
 </head>
 <body>
