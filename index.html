@@ -90,6 +90,11 @@
   #battleHead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;line-height:1.2}
   #monName{font-size:15px;font-weight:800;color:#ffd97a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #monWeak{font-size:12px;color:#ffb59d;white-space:nowrap}
+  #bossPhase{display:none;font-size:12px;font-weight:800;color:#e9d5ff;background:rgba(88,28,135,.55);border:1px solid rgba(216,180,254,.65);border-radius:8px;padding:3px 8px;line-height:1.25}
+  #bossPhase.show{display:block}
+  #battle.bossBattle{border-color:rgba(216,180,254,.8);box-shadow:0 0 0 1px rgba(168,85,247,.35),0 12px 34px rgba(0,0,0,.45)}
+  #battle.bossBattle #monBar{height:10px}
+  #battle.bossBattle #monFill{background:linear-gradient(90deg,#7c3aed,#e2543e,#f2c95c)}
   #monBar{height:6px;background:rgba(255,255,255,.14);border-radius:6px;overflow:hidden;flex:none}
   #monBar>i{display:block;height:100%;background:linear-gradient(90deg,#e2543e,#f2994a);transition:width .35s}
   #elemRow{display:flex;gap:7px;flex:none}
@@ -521,6 +526,7 @@
 
 <div id="battle" class="plate hidden">
   <div id="battleHead"><span id="monName">怪物</span><span id="monWeak"></span></div>
+  <div id="bossPhase"></div>
   <div id="monBar"><i id="monFill"></i></div>
   <div id="elemRow" aria-label="選擇咒語屬性"></div>
   <div id="spellBox">
@@ -1797,7 +1803,7 @@ var state={started:false,over:false,hp:100,maxHp:100,coins:0,exp:0,purified:0,
   profile:{type:'adult',level:2,lang:'en',wordMode:true},codexLang:'en',districtId:'songzhu',districtProgress:{},packPreview:{},packOwned:{},sessionSpoken:[],chestPuzzle:null,chestArmed:true,
   practice:null,listeningMission:null,listeningStats:{attempts:0,correct:0,byType:{}},
   nearVocab:null,vocabPoint:null,recallHint:0,chainRewarded:[],chainFlags:{},chainInit:false,shopRecallReveal:false,
-  nextBattleBonus:1,chestHint:false,geoUnlocked:{},myDistrictId:'',holiday:null,
+  nextBattleBonus:1,chestHint:false,geoUnlocked:{},myDistrictId:'',holiday:null,bossRecords:{},
   eventCount:0,explore:{chests:0,landmarks:{},milestones:{},listeningTypes:{}},dailyPack:null,
   playerName:'',friends:[],
   outfit:{hatStyle:0,robe:0,bottoms:0,back:0,staff:0,aura:0,hairStyle:0,hairColor:0,skin:1},
@@ -5259,7 +5265,7 @@ function spawnMonsters(){
     else p=(i===0)?roadPointNear(48,95):roadPointNear(110,430);
     var elem=isBoss?'light':elemKeys[i%elemKeys.length];
     if(i>=4&&!isBoss)elem=pick(elemKeys);
-    var hp=isBoss?235:72+i*13;
+    var hp=isBoss?360:72+i*13;
     var mesh=new THREE.Group();
     var bodyMat=new THREE.MeshStandardMaterial({color:ELEMENTS[elem].color,roughness:0.55,flatShading:true,
       emissive:ELEMENTS[elem].color,emissiveIntensity:0.22});
@@ -5345,17 +5351,25 @@ function spawnMonsters(){
         spike.position.set(Math.cos(ca)*2.1,11.6,Math.sin(ca)*2.1);
         mesh.add(spike);
       }
-      mesh.scale.setScalar(1.55);
+      /* BOSS aura: twin purple/gold rings, readable from afar */
+      var bossRing1=new THREE.Mesh(new THREE.TorusGeometry(7.4,0.42,8,44),
+        new THREE.MeshBasicMaterial({color:0xa855f7,transparent:true,opacity:0.9}));
+      bossRing1.rotation.x=Math.PI/2;bossRing1.position.y=0.8;mesh.add(bossRing1);
+      var bossRing2=new THREE.Mesh(new THREE.TorusGeometry(5.9,0.3,8,40),
+        new THREE.MeshBasicMaterial({color:0xf2c95c,transparent:true,opacity:0.95}));
+      bossRing2.rotation.x=Math.PI/2.25;bossRing2.position.y=8.8;mesh.add(bossRing2);
+      mesh.userData.bossRings=[bossRing1,bossRing2];
+      mesh.scale.setScalar(1.78);
     }
     var label=textSprite((isBoss?'👑 Boss・':'')+ELEMENTS[elem].icon+' 弱點：'+ELEMENTS[elem].name,
       {height:isBoss?2.5:3.3,fontSize:40,color:'#ffffff',bg:isBoss?'rgba(70,40,90,.8)':'rgba(60,24,18,.72)',border:ELEMENTS[elem].css});
-    label.position.y=isBoss?11.4:12.3;mesh.add(label);
+    label.position.y=isBoss?10.6:12.3;mesh.add(label);
     mesh.position.set(p[0],0,-p[1]);
     scene.add(mesh);
     monsters.push({mesh:mesh,body:body,bodyMat:bodyMat,accentMat:accentMat,
       ring:ring,pos:mesh.position,elem:elem,
       name:isBoss?'公園苔王':MON_NAMES[i%MON_NAMES.length],hp:hp,maxHp:hp,alive:true,
-      boss:isBoss,golden:false,spin:0,phase:rnd()*Math.PI*2,flash:0});
+      boss:isBoss,label:label,golden:false,spin:0,phase:rnd()*Math.PI*2,flash:0,bossPhase:1,bossElemChanged:false,bossFails:0,baseElem:elem});
   }
   updateHUD();
 }
@@ -5551,9 +5565,9 @@ $('zoomOut').addEventListener('click',function(){state.cameraDist=Math.min(120,s
 $('camReset').addEventListener('click',function(){state.yaw=player.angle+Math.PI;state.pitch=0.34;state.cameraDist=34;});
 $('navBtn').addEventListener('click',function(){
   if(!state.started||state.over)return;
-  state.autoNav=!state.autoNav;
-  $('navBtn').style.background=state.autoNav?'rgba(226,84,62,.95)':'rgba(90,40,25,.82)';
-  toast(state.autoNav?'自動前往最近的怪物…（搖桿或按鍵可取消）':'取消自動前往');
+  if(state.autoNav){stopAutoNav();toast('取消自動前往');}
+  else if(startAutoNav())toast('沿道路自動前往最近的怪物…（搖桿或按鍵可取消）');
+  else toast('附近沒有怪物了');
 });
 
 
@@ -7735,7 +7749,7 @@ visited:state.visited,monsterCodex:state.monsterCodex,streak:p.streak,
 lastDate:p.lastPlayDate||todayKey(),questDate:p.daily.date,practice:p,
 listeningStats:state.listeningStats,nextBattleBonus:state.nextBattleBonus,
 chainRewarded:state.chainRewarded||[],chainFlags:state.chainFlags||{},
-geoUnlocked:state.geoUnlocked||{},myDistrictId:state.myDistrictId||'',holiday:state.holiday||null,
+geoUnlocked:state.geoUnlocked||{},myDistrictId:state.myDistrictId||'',holiday:state.holiday||null,bossRecords:state.bossRecords||{},
 chestHint:state.chestHint,
 questsDone:state.quests.filter(function(q){return q.prog()>=q.target;})
 .map(function(q){return q.id;}),
@@ -7781,6 +7795,7 @@ state.chainInit=false;
 state.geoUnlocked=(data.geoUnlocked&&typeof data.geoUnlocked==='object')?data.geoUnlocked:{};
 state.myDistrictId=data.myDistrictId||'';
 state.holiday=(data.holiday&&typeof data.holiday==='object')?data.holiday:null;
+state.bossRecords=(data.bossRecords&&typeof data.bossRecords==='object')?data.bossRecords:{};
 state.chestHint=!!data.chestHint;
 state.listeningMission=null;
 Object.keys(state.cards).forEach(function(k){
@@ -10093,6 +10108,89 @@ function showSpell(){
   }
   refreshElem();
 }
+
+/* ---------- BOSS three-phase battle ---------- */
+function bossPhaseForHp(m){
+  if(!m||!m.boss)return 1;
+  var r=m.hp/Math.max(1,m.maxHp);
+  return r>0.66?1:(r>0.33?2:3);
+}
+function bossPhaseMode(phase){return phase===1?'spell':(phase===2?'listening':'recall');}
+function bossPhaseLabel(phase){
+  return phase===1?'👑 BOSS 第一階段・照字朗讀（血量 100–67%）':
+    phase===2?'👑 BOSS 第二階段・聽力挑戰・弱點已改變（血量 66–34%）':
+    '👑 BOSS 第三階段・遮字回想（血量 33–0%）';
+}
+function bossRecord(){
+  if(!state.bossRecords||typeof state.bossRecords!=='object')state.bossRecords={};
+  var id=state.districtId||'songzhu';
+  if(!state.bossRecords[id])state.bossRecords[id]={defeats:0,lastDate:'',lastDefeatAt:0};
+  return state.bossRecords[id];
+}
+function bossRewardOnCooldown(){
+  var r=bossRecord();return r.defeats>0&&r.lastDate===todayKey();
+}
+function updateBossPhaseUI(m){
+  var tag=$('bossPhase');
+  if(!tag)return;
+  if(m&&m.boss){
+    tag.textContent=bossPhaseLabel(m.bossPhase||1)+
+      (bossRewardOnCooldown()?'・今日獎勵已領（練習模式）':'');
+    tag.classList.add('show');
+    $('battle').classList.add('bossBattle');
+  }else{
+    tag.textContent='';tag.classList.remove('show');
+    $('battle').classList.remove('bossBattle');
+  }
+}
+function bossMaybePhaseTransition(m){
+  if(!m||!m.boss||m.hp<=0)return '';
+  var next=bossPhaseForHp(m),cur=m.bossPhase||1;
+  if(next<=cur)return '';
+  m.bossPhase=next;m.flash=1;m.spin=1.6;
+  burst(m.pos,0xa855f7,90);burst(m.pos,0xf2c95c,60);
+  beep(392,0.35,'triangle',0.14,784);
+  var msg='';
+  if(next===2&&!m.bossElemChanged){
+    var keys=Object.keys(ELEMENTS),idx=keys.indexOf(m.elem);
+    m.elem=keys[(idx+2)%keys.length];m.bossElemChanged=true;
+    if(m.label&&m.mesh){
+      m.mesh.remove(m.label);
+      m.label=textSprite('👑 Boss・'+ELEMENTS[m.elem].icon+' 弱點：'+ELEMENTS[m.elem].name,
+        {height:2.5,fontSize:40,color:'#ffffff',bg:'rgba(70,40,90,.85)',border:ELEMENTS[m.elem].css});
+      m.label.position.y=10.6;m.mesh.add(m.label);
+    }
+    msg='<br><b style="color:#e9d5ff">👑 BOSS 進入第二階段！弱點改變為 '+
+      ELEMENTS[m.elem].icon+' '+ELEMENTS[m.elem].name+'（'+ELEMENTS[m.elem].theme+
+      '），接下來是聽力題：先聽、不看字，記得換元素咒語！</b>';
+  }else if(next===3){
+    msg='<br><b style="color:#ffd97a">👑 BOSS 進入最終階段！遮字回想：看中文意思，自己想出'+
+      langName()+'。弱點仍是 '+ELEMENTS[m.elem].icon+' '+ELEMENTS[m.elem].name+'。</b>';
+  }
+  $('monWeak').textContent='弱點：'+ELEMENTS[m.elem].icon+' '+ELEMENTS[m.elem].name+
+    '（'+ELEMENTS[m.elem].theme+'）';
+  updateBossPhaseUI(m);refreshElem();
+  return msg;
+}
+function bossDropReward(){
+  ensureOutfitShape();
+  var rare=[],epic=[];
+  ['hatStyle','robe','bottoms','back','staff','aura'].forEach(function(key){
+    var cat=outfitCat(key);if(!cat)return;
+    cat.items.forEach(function(it,i){
+      if(it.price<=0||outfitOwned(key,i))return;
+      var r=outfitRarity(it);
+      if(r==='epic')epic.push({key:key,idx:i,item:it,rarity:r});
+      else if(r==='rare')rare.push({key:key,idx:i,item:it,rarity:r});
+    });
+  });
+  var pool=(epic.length&&rnd()<0.4)?epic:(rare.length?rare:epic);
+  if(!pool.length)return {coins:120,text:'🎁 紙娃娃稀有部件已收集齊全，轉換 +120 金幣'};
+  var d=pool[Math.floor(rnd()*pool.length)];
+  state.wardrobe[d.key].push(d.idx);
+  return {coins:0,drop:d,text:'🎁 掉落'+RARITY_INFO[d.rarity].name+'紙娃娃部件「'+d.item.name+'」！到衣櫃穿上吧'};
+}
+
 function nextTurn(first){
   /* 題型比例：照字朗讀只占一部分；聽力選意思＋影子跟讀＋遮字回想
      合計過半，練的是聽懂與自己想出來，不只是看字唸 */
@@ -10106,15 +10204,27 @@ function nextTurn(first){
   var order=['spell','listening','shadow','recall','compose'];
   for(var i=0;i<order.length;i++){acc+=w[order[i]];if(roll<acc){mode=order[i];break;}}
   state.mode=first?'spell':mode;
+  if(state.battle&&state.battle.boss){
+    state.battle.bossPhase=Math.max(state.battle.bossPhase||1,bossPhaseForHp(state.battle));
+    state.mode=bossPhaseMode(state.battle.bossPhase);
+    updateBossPhaseUI(state.battle);
+  }
   if(curLang()!=='en'&&state.mode==='compose')state.mode='shadow';
   state.retrying=false;state.lastScore=0;state.recallHint=0;
   state.currentSentence=drawForMode(state.mode);
   if(state.currentSentence&&state.mode==='recall'&&state.currentSentence.elem)
     state.elem=state.currentSentence.elem;
   if(!state.currentSentence){
-    /* no learned sentence yet for recall: shadow instead, keep listening share */
-    state.mode='shadow';
-    state.currentSentence=drawForMode('shadow');
+    if(state.battle&&state.battle.boss&&(state.battle.bossPhase||1)===3){
+      /* Boss final phase stays masked-recall even with no learned pool:
+         draw a sentence and hide it behind blanks + hints */
+      state.mode='recall';
+      state.currentSentence=drawForMode('shadow');
+    }else{
+      /* no learned sentence yet for recall: shadow instead */
+      state.mode='shadow';
+      state.currentSentence=drawForMode('shadow');
+    }
   }
   showSpell();
 }
@@ -10140,19 +10250,21 @@ function openBattle(m){
   }
   if(sideClear(-side)>sideClear(side)+0.12)side=-side;
   state.yaw=Math.atan2(bdz*side,-bdx*side);
-  state.autoNav=false;$('navBtn').style.background='rgba(90,40,25,.82)';
+  stopAutoNav();
   $('battle').classList.remove('hidden');
   document.body.classList.add('focused');
   $('joy').classList.add('hidden');$('camBtns').classList.add('hidden');
   $('hint').style.opacity=0;$('interactBtn').classList.add('hidden');
-  $('monName').textContent=(m.boss?'👑 ':'')+(m.golden?'✨金色・':'')+m.name;
+  if(m.boss){m.bossPhase=bossPhaseForHp(m);}
+  $('monName').textContent=(m.boss?'👑 BOSS・':'')+(m.golden?'✨金色・':'')+m.name;
+  updateBossPhaseUI(m);
   $('monWeak').textContent='弱點：'+ELEMENTS[m.elem].icon+' '+ELEMENTS[m.elem].name+
     '（'+ELEMENTS[m.elem].theme+'）';
   $('monFill').style.width=(m.hp/m.maxHp*100)+'%';
   if(!state.monsterCodex[m.name])state.monsterCodex[m.name]={elem:m.elem,seen:0,purified:0};
   state.monsterCodex[m.name].seen++;
   nextTurn(true);
-  $('battleLog').innerHTML=(m.boss?'👑 公園 Boss！':'')+
+  $('battleLog').innerHTML=(m.boss?'👑 公園 BOSS 三階段挑戰：朗讀→聽力（弱點會變）→遮字回想。答錯 Boss 會回一點血，但不會一擊打倒你。':'')+
     '點屬性換咒語，按麥克風唸'+langName()+'。弱點 <b>'+ELEMENTS[m.elem].icon+ELEMENTS[m.elem].name+
     '（'+ELEMENTS[m.elem].theme+'）</b>傷害加倍，唸到 '+Math.round(PERFECT_SCORE*100)+'% 完美暴擊。'+
     (state.nextBattleBonus>1?' 👂 偷聽優勢：本場傷害 x'+state.nextBattleBonus+'！':'')+
@@ -10161,7 +10273,7 @@ function openBattle(m){
   sndCast();
 }
 function closeBattle(){
-  state.battle=null;state.retrying=false;
+  state.battle=null;state.retrying=false;updateBossPhaseUI(null);
   if(state.pendingTimer){clearTimeout(state.pendingTimer);state.pendingTimer=null;}
   $('battle').classList.add('hidden');
   $('battle').classList.remove('mode-listening');
@@ -10265,7 +10377,14 @@ function burst(pos,colorHex,n){
 }
 function battleFail(score,msg){
   var m=state.battle;if(!m)return;
-  var dmg=m.boss?14:8,note='';
+  var dmg=m.boss?6:8,note='';
+  if(m.boss){
+    m.bossFails=(m.bossFails||0)+1;
+    var cap=Math.floor(m.maxHp*((m.bossPhase||1)===1?1:((m.bossPhase||1)===2?0.66:0.33)));
+    var healed=Math.max(0,Math.min(12,cap-m.hp));
+    if(healed>0){m.hp+=healed;$('monFill').style.width=Math.max(0,m.hp/m.maxHp*100)+'%';}
+    note='👑 Boss 趁機回血 +'+healed+'，穩住再唸一次。';
+  }
   if(state.buffs.shield>0){
     state.buffs.shield--;dmg=0;
     note='🛡️ 護盾抵擋了反擊！（剩 '+state.buffs.shield+'）';
@@ -10387,12 +10506,28 @@ function castSpell(heard,sourceLabel,opts){
     (state.profile.type==='challenge'?'<br>意思：'+sentence.zh:'');
   state.lastScore=score;
   state.retrying=false;
+  if(m.boss&&m.hp>0){
+    var phaseMsg=bossMaybePhaseTransition(m);
+    if(phaseMsg)log.innerHTML+=phaseMsg;
+  }
   updateHUD();refreshElem();checkQuests();
   if(m.hp<=0){
     m.alive=false;state.purified++;state.stats.purified++;
     if(state.monsterCodex[m.name])state.monsterCodex[m.name].purified++;
-    var mult=(m.boss?3:1)*(m.golden?3:1);
-    var coin=(15+Math.floor(rnd()*16))*mult,exp=(m.boss?90:30)*mult;
+    var bossCooldown=m.boss&&bossRewardOnCooldown();
+    var mult=(m.boss?(bossCooldown?1:5):1)*(m.golden?3:1);
+    var coin=(15+Math.floor(rnd()*16))*mult;
+    var exp=m.boss?(bossCooldown?60:170):30*(m.golden?3:1);
+    var dropText='';
+    if(m.boss&&!bossCooldown){
+      var drop=bossDropReward();coin+=drop.coins||0;dropText=drop.text;
+    }else if(m.boss&&bossCooldown){
+      dropText='今日此街區 Boss 獎勵已領，明天再來掉部件';
+    }
+    if(m.boss){
+      var br=bossRecord();br.defeats=(br.defeats||0)+1;br.lastDate=todayKey();br.lastDefeatAt=Date.now();
+      if(typeof scheduleAutoSave==='function')scheduleAutoSave();
+    }
     state.coins+=coin;
     burst(m.pos,0xffd97a,90);sndWin();
     scene.remove(m.mesh);
@@ -10401,7 +10536,7 @@ function castSpell(heard,sourceLabel,opts){
     state.nextBattleBonus=1;
     closeBattle();
     gainExp(exp);
-    toast((wasBoss?'👑 Boss 淨化成功！':'淨化成功！')+'+'+coin+' 金幣・+'+exp+' 經驗（'+state.purified+'/8）');
+    toast((wasBoss?'👑 BOSS 淨化成功！':'淨化成功！')+'+'+coin+' 金幣・+'+exp+' 經驗（'+state.purified+'/8）'+(dropText?' '+dropText:''));
     if(state.purified>=8)setTimeout(function(){gameOver(true);},1000);
   }else{
     if(!isRetry&&score<PERFECT_SCORE)$('retryBtn').classList.remove('hidden');
@@ -10492,6 +10627,227 @@ $('startBtn').addEventListener('click',function(){
   }else showMicGuide('start','intro');
 });
 
+
+/* ---------- auto-navigation: road graph pathfinding ----------
+   Straight-line auto-walk used to pin the player against buildings.
+   Now: A* over the OSM road polylines, waypoint following, obstacle
+   probing with wall-slide detours, stuck detection that snaps back
+   to the nearest road point and replans. Never infinite wall-hug. */
+var roadGraphCache={map:null,nodes:[],adj:[],segments:[],buildingBBoxes:[]};
+function buildRoadGraph(){
+  if(roadGraphCache.map===MAP)return roadGraphCache;
+  var nodes=[],adj=[],segments=[],nodeIndex={};
+  function nodeId(x,z){
+    var k=Math.round(x/2)+','+Math.round(z/2);
+    if(nodeIndex[k]!=null)return nodeIndex[k];
+    var id=nodes.length;nodeIndex[k]=id;
+    nodes.push({x:x,z:z});adj.push([]);return id;
+  }
+  function addEdge(a,b){
+    if(a===b)return;
+    var d=Math.hypot(nodes[a].x-nodes[b].x,nodes[a].z-nodes[b].z);
+    adj[a].push({to:b,cost:d});adj[b].push({to:a,cost:d});
+  }
+  (MAP.roads||[]).forEach(function(r){
+    if(!r.p||r.p.length<2||r.w<4)return;
+    for(var i=0;i<r.p.length-1;i++){
+      var ax=r.p[i][0],az=-r.p[i][1],bx=r.p[i+1][0],bz=-r.p[i+1][1];
+      if(Math.hypot(ax,az)>620&&Math.hypot(bx,bz)>620)continue;
+      segments.push({ax:ax,az:az,bx:bx,bz:bz});
+      var len=Math.hypot(bx-ax,bz-az),steps=Math.max(1,Math.ceil(len/34)),prev=null;
+      for(var t=0;t<=steps;t++){
+        var id=nodeId(ax+(bx-ax)*t/steps,az+(bz-az)*t/steps);
+        if(prev!=null)addEdge(prev,id);
+        prev=id;
+      }
+    }
+  });
+  /* connect nearby nodes (intersections where polylines cross/touch) */
+  var cell=14,grid={};
+  nodes.forEach(function(n,i){
+    var k=Math.floor(n.x/cell)+','+Math.floor(n.z/cell);
+    (grid[k]=grid[k]||[]).push(i);
+  });
+  nodes.forEach(function(n,i){
+    var cx=Math.floor(n.x/cell),cz=Math.floor(n.z/cell);
+    for(var gx=cx-1;gx<=cx+1;gx++)for(var gz=cz-1;gz<=cz+1;gz++){
+      var list=grid[gx+','+gz]||[];
+      list.forEach(function(j){
+        if(j<=i)return;
+        var d=Math.hypot(n.x-nodes[j].x,n.z-nodes[j].z);
+        if(d<11)addEdge(i,j);
+      });
+    }
+  });
+  var bboxes=(buildingPolys||[]).map(function(poly){
+    var minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
+    poly.forEach(function(pt){
+      if(pt[0]<minx)minx=pt[0];if(pt[0]>maxx)maxx=pt[0];
+      if(pt[1]<miny)miny=pt[1];if(pt[1]>maxy)maxy=pt[1];
+    });
+    return {minx:minx,maxx:maxx,miny:miny,maxy:maxy,p:poly};
+  });
+  roadGraphCache={map:MAP,nodes:nodes,adj:adj,segments:segments,buildingBBoxes:bboxes};
+  return roadGraphCache;
+}
+function pointBlocked(x,z,pad){
+  pad=pad||1.8;
+  var g=buildRoadGraph(),my=-z;
+  for(var i=0;i<g.buildingBBoxes.length;i++){
+    var bb=g.buildingBBoxes[i];
+    if(x<bb.minx-pad||x>bb.maxx+pad||my<bb.miny-pad||my>bb.maxy+pad)continue;
+    if(pointInPoly(x,my,bb.p))return true;
+  }
+  return false;
+}
+function segmentBlocked(ax,az,bx,bz){
+  var len=Math.hypot(bx-ax,bz-az),steps=Math.max(1,Math.ceil(len/4));
+  for(var i=1;i<steps;i++){
+    var t=i/steps;
+    if(pointBlocked(ax+(bx-ax)*t,az+(bz-az)*t,1.2))return true;
+  }
+  return false;
+}
+function nearestRoadPoint(x,z){
+  var g=buildRoadGraph(),best=null,bd=1e18;
+  g.segments.forEach(function(seg){
+    var dx=seg.bx-seg.ax,dz=seg.bz-seg.az,L2=dx*dx+dz*dz;
+    var t=L2?Math.max(0,Math.min(1,((x-seg.ax)*dx+(z-seg.az)*dz)/L2)):0;
+    var px=seg.ax+dx*t,pz=seg.az+dz*t,d=Math.hypot(x-px,z-pz);
+    if(d<bd){bd=d;best={x:px,z:pz,dist:d};}
+  });
+  return best||{x:x,z:z,dist:0};
+}
+function nearestRoadNode(x,z){
+  var g=buildRoadGraph(),best=-1,bd=1e18;
+  g.nodes.forEach(function(n,i){
+    var d=Math.hypot(n.x-x,n.z-z);
+    if(d<bd){bd=d;best=i;}
+  });
+  return best;
+}
+function planAutoPath(fromX,fromZ,toX,toZ){
+  /* clear straight line: go direct (park / open ground) */
+  if(!segmentBlocked(fromX,fromZ,toX,toZ))return [{x:toX,z:toZ}];
+  var g=buildRoadGraph();
+  if(!g.nodes.length)return [{x:toX,z:toZ}];
+  var start=nearestRoadNode(fromX,fromZ),goal=nearestRoadNode(toX,toZ);
+  if(start<0||goal<0)return [{x:toX,z:toZ}];
+  var open=[start],came={},gscore={},fscore={},closed={};
+  gscore[start]=Math.hypot(g.nodes[start].x-fromX,g.nodes[start].z-fromZ);
+  fscore[start]=gscore[start]+Math.hypot(g.nodes[start].x-toX,g.nodes[start].z-toZ);
+  var guard=0;
+  while(open.length&&guard++<20000){
+    var bi=0;
+    for(var i=1;i<open.length;i++)if((fscore[open[i]]||1e18)<(fscore[open[bi]]||1e18))bi=i;
+    var cur=open.splice(bi,1)[0];
+    if(cur===goal){
+      var path=[],c=cur;
+      while(c!=null){path.unshift({x:g.nodes[c].x,z:g.nodes[c].z});c=came[c];}
+      path.push({x:toX,z:toZ});
+      /* shortcut smoothing where line of sight is clear */
+      var smooth=[],anchor={x:fromX,z:fromZ};
+      for(var j=0;j<path.length;j++){
+        var nxt=path[j+1];
+        if(!nxt||segmentBlocked(anchor.x,anchor.z,nxt.x,nxt.z)){
+          smooth.push(path[j]);anchor=path[j];
+        }
+      }
+      return smooth;
+    }
+    if(closed[cur])continue;closed[cur]=true;
+    g.adj[cur].forEach(function(e){
+      var tent=(gscore[cur]||1e18)+e.cost;
+      if(tent<(gscore[e.to]==null?1e18:gscore[e.to])){
+        came[e.to]=cur;gscore[e.to]=tent;
+        fscore[e.to]=tent+Math.hypot(g.nodes[e.to].x-toX,g.nodes[e.to].z-toZ);
+        if(open.indexOf(e.to)<0)open.push(e.to);
+      }
+    });
+  }
+  /* no road route (disconnected): head to nearest road point first */
+  var rp=nearestRoadPoint(fromX,fromZ);
+  return [{x:rp.x,z:rp.z},{x:toX,z:toZ}];
+}
+function nearestAliveMonster(){
+  var nearest=null,nd=1e18;
+  monsters.forEach(function(m){if(!m.alive)return;
+    var d=Math.hypot(m.pos.x-player.pos.x,m.pos.z-player.pos.z);
+    if(d<nd){nd=d;nearest=m;}});
+  return nearest?{m:nearest,d:nd}:null;
+}
+function stopAutoNav(){
+  state.autoNav=false;state.autoPath=null;state.autoPathIdx=0;state.autoTarget=null;
+  var b=$('navBtn');if(b)b.style.background='rgba(90,40,25,.82)';
+}
+function startAutoNav(){
+  var found=nearestAliveMonster();
+  if(!found)return false;
+  state.autoNav=true;state.autoTarget=found.m;
+  state.autoPath=planAutoPath(player.pos.x,player.pos.z,found.m.pos.x,found.m.pos.z);
+  state.autoPathIdx=0;state.autoStuckT=0;state.autoAvoidT=0;state.autoRepathT=0;
+  state.autoLastX=player.pos.x;state.autoLastZ=player.pos.z;
+  $('navBtn').style.background='rgba(226,84,62,.95)';
+  return true;
+}
+function updateAutoNav(dt){
+  var found=nearestAliveMonster();
+  if(!found){stopAutoNav();return false;}
+  var target=found.m,nd=found.d;
+  if(nd<=46){stopAutoNav();openBattle(target);return false;}
+  if(state.autoTarget!==target||!state.autoPath){
+    state.autoTarget=target;
+    state.autoPath=planAutoPath(player.pos.x,player.pos.z,target.pos.x,target.pos.z);
+    state.autoPathIdx=0;state.autoStuckT=0;
+    state.autoLastX=player.pos.x;state.autoLastZ=player.pos.z;
+  }
+  /* advance waypoints */
+  while(state.autoPathIdx<state.autoPath.length){
+    var wp=state.autoPath[state.autoPathIdx];
+    if(Math.hypot(wp.x-player.pos.x,wp.z-player.pos.z)<7)state.autoPathIdx++;
+    else break;
+  }
+  var dest=state.autoPathIdx<state.autoPath.length
+    ?state.autoPath[state.autoPathIdx]:{x:target.pos.x,z:target.pos.z};
+  var dx=dest.x-player.pos.x,dz=dest.z-player.pos.z,dl=Math.hypot(dx,dz)||1;
+  dx/=dl;dz/=dl;
+  /* obstacle probe: wall ahead -> slide sideways toward clearer side */
+  if(state.autoAvoidT>0){
+    state.autoAvoidT-=dt;
+    var px=-dz*state.autoAvoidDir,pz=dx*state.autoAvoidDir;
+    dx=dx*0.35+px*0.94;dz=dz*0.35+pz*0.94;
+    var al=Math.hypot(dx,dz)||1;dx/=al;dz/=al;
+  }else if(pointBlocked(player.pos.x+dx*11,player.pos.z+dz*11,1.6)){
+    var leftClear=!pointBlocked(player.pos.x-dz*13,player.pos.z+dx*13,1.6);
+    var rightClear=!pointBlocked(player.pos.x+dz*13,player.pos.z-dx*13,1.6);
+    state.autoAvoidDir=leftClear&&!rightClear?1:(rightClear&&!leftClear?-1:(state.autoAvoidDir||1)*-1);
+    state.autoAvoidT=0.8;
+  }
+  var speed=34*speedFactor();
+  player.pos.x+=dx*speed*dt;player.pos.z+=dz*speed*dt;
+  collideBuildings(player.pos);
+  player.angle=Math.atan2(dx,dz);
+  state.yaw=player.angle+Math.PI;
+  player.speed=speed;
+  /* stuck detection: little displacement while trying -> snap to road + replan */
+  state.autoStuckT=(state.autoStuckT||0)+dt;
+  if(state.autoStuckT>=1.2){
+    var moved=Math.hypot(player.pos.x-(state.autoLastX||player.pos.x),
+                         player.pos.z-(state.autoLastZ||player.pos.z));
+    if(moved<4){
+      var rp=nearestRoadPoint(player.pos.x,player.pos.z);
+      player.pos.x=rp.x;player.pos.z=rp.z;
+      collideBuildings(player.pos);
+      state.autoPath=planAutoPath(player.pos.x,player.pos.z,target.pos.x,target.pos.z);
+      state.autoPathIdx=0;state.autoAvoidT=0;
+      state.autoStuckRecoveries=(state.autoStuckRecoveries||0)+1;
+      toast('繞開建築，沿道路繼續前往怪物…');
+    }
+    state.autoStuckT=0;state.autoLastX=player.pos.x;state.autoLastZ=player.pos.z;
+  }
+  return true;
+}
+
 /* ---------- movement & collision ---------- */
 function collideBuildings(pos){
   var px=pos.x,py=-pos.z;
@@ -10579,21 +10935,10 @@ function animate(){
     if(keys['a']||keys['arrowleft'])ix-=1;
     if(keys['d']||keys['arrowright'])ix+=1;
     var mag=Math.hypot(ix,iy);
-    if(mag>0.12&&state.autoNav){state.autoNav=false;$('navBtn').style.background='rgba(90,40,25,.82)';}
+    if(mag>0.12&&state.autoNav)stopAutoNav();
     var moving=state.started&&!state.over&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&mag>0.12;
     if(state.started&&!state.over&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&state.autoNav){
-      var nearest=null,nd=1e18;
-      monsters.forEach(function(m){if(!m.alive)return;
-        var d=Math.hypot(m.pos.x-player.pos.x,m.pos.z-player.pos.z);
-        if(d<nd){nd=d;nearest=m;}});
-      if(nearest&&nd>29){
-        var adx=(nearest.pos.x-player.pos.x)/nd,adz=(nearest.pos.z-player.pos.z)/nd;
-        player.pos.x+=adx*32*speedFactor()*dt;player.pos.z+=adz*32*speedFactor()*dt;
-        collideBuildings(player.pos);
-        player.angle=Math.atan2(adx,adz);
-        state.yaw=player.angle+Math.PI;
-        moving=true;player.speed=32*speedFactor();
-      }else{state.autoNav=false;$('navBtn').style.background='rgba(90,40,25,.82)';}
+      if(updateAutoNav(dt))moving=true;
     }
     if(moving&&mag>0.12){
       if(mag>1){ix/=mag;iy/=mag;mag=1;}
@@ -10632,10 +10977,16 @@ function animate(){
       m.body.scale.set(sc,sc,sc);
       if(m.flash>0)m.flash=Math.max(0,m.flash-dt*2.6);
       m.ring.scale.setScalar(1+Math.sin(elapsed*3+m.phase)*0.08);
+      if(m.boss&&m.mesh.userData.bossRings){
+        m.mesh.userData.bossRings[0].rotation.z=elapsed*0.9;
+        m.mesh.userData.bossRings[1].rotation.z=-elapsed*1.3;
+        var brs=1+Math.sin(elapsed*3.4+m.phase)*0.07;
+        m.mesh.userData.bossRings[0].scale.set(brs,brs,1);
+      }
       var dx=player.pos.x-m.pos.x,dz=player.pos.z-m.pos.z;
       var dist=Math.hypot(dx,dz);
       if(dist<90)m.mesh.rotation.y=Math.atan2(dx,dz);
-      if(state.started&&!state.over&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&state.fleeCooldown<=0&&dist<36){
+      if(state.started&&!state.over&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&state.fleeCooldown<=0&&dist<(state.autoNav?46:36)){
         openBattle(m);
       }
     });
@@ -10826,7 +11177,7 @@ if(/[?&]ylqtest=1(?:&|$)/.test(location.search)){
     getHolidaySession:function(){return holidaySession;},
     dailyGoalPct:dailyGoalPct,openDialogue:openDialogue,openBattle:openBattle,
     openShop:openShop,closeShop:closeShop,speakShopGreet:speakShopGreet,
-    getShopList:function(){return shopList;},
+    getShopList:function(){return shopList;},bossPhaseForHp:bossPhaseForHp,bossPhaseMode:bossPhaseMode,bossMaybePhaseTransition:bossMaybePhaseTransition,bossDropReward:bossDropReward,bossRewardOnCooldown:bossRewardOnCooldown,bossRecord:bossRecord,startAutoNav:startAutoNav,stopAutoNav:stopAutoNav,updateAutoNav:updateAutoNav,planAutoPath:planAutoPath,nearestRoadPoint:nearestRoadPoint,getAutoNavState:function(){return {autoNav:state.autoNav,path:state.autoPath,idx:state.autoPathIdx,target:state.autoTarget,stuckRecoveries:state.autoStuckRecoveries||0};},setPlayerPos:function(x,z){player.pos.set(x,0,z);},getPlayerPos:function(){return {x:player.pos.x,z:player.pos.z};},
     buyOrEquipOutfit:buyOrEquipOutfit,OUTFIT_CATS:OUTFIT_CATS,
     OUTFIT_SETS:OUTFIT_SETS,equippedSetTitle:equippedSetTitle,
     outfitSummaryText:outfitSummaryText,drawShareCard:drawShareCard,
