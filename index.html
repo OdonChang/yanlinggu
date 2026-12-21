@@ -446,6 +446,7 @@
     <div id="statusMini">狀態：正常</div>
     <div id="hudBtns">
       <button class="hudBtn" id="questBtn">📜 修行</button>
+      <button class="hudBtn" id="holidayBtn">🌴 休假日</button>
       <button class="hudBtn" id="listenBtn">🎧 聽力</button>
       <button class="hudBtn" id="codexBtn">🃏 圖鑑</button>
       <button class="hudBtn" id="shopBtn">🛒 商店</button>
@@ -597,7 +598,7 @@
    <div id="startScroll">
     <h2>言靈谷・台中街區</h2>
     <div class="tag">真實街區 3D 地圖 — 用你熟悉的街廓冒險</div>
-    <p>每個街區都是真實街廓（OpenStreetMap 即時生成，約 500 公尺範圍）。<b>8 隻怪物</b>（含公園 Boss）靠<b>開口唸你選的語言</b>淨化，也能跟街坊用生活會話互動。街區依序解鎖：前一街區探索達 50% 開下一區；也可以直接用「我家附近」生成你最熟悉的街道。</p>
+    <p>每個街區都是真實街廓（OpenStreetMap 即時生成，約 500 公尺範圍）。<b>8 隻怪物</b>（含公園 Boss）靠<b>開口唸你選的語言</b>淨化，也能跟街坊用生活會話互動。街區依序解鎖：前一街區探索達 50% 開下一區；人到當地開啟遊戲也會自動解鎖該街區（定位座標不上傳、不保存）；也可以直接用「我家附近」生成你最熟悉的街道。</p>
     <ul>
       <li><b>移動</b>：手機左下搖桿／桌機 WASD；拖動畫面轉視角；右下「找怪物」自動前往</li>
       <li><b>戰鬥</b>：元素綁句子類型 — 火＝勇氣句、冰＝冷靜句、雷＝行動句、光＝希望句。選對弱點傷害加倍，連續唸對有連擊加成；題型不只照字唸，還有聽力選意思、影子跟讀、遮字回想（唸過的句子只給中文自己想，獎勵加倍）與造句題</li>
@@ -1762,7 +1763,7 @@ var state={started:false,over:false,hp:100,maxHp:100,coins:0,exp:0,purified:0,
   profile:{type:'adult',level:2,lang:'en',wordMode:true},codexLang:'en',districtId:'songzhu',districtProgress:{},packPreview:{},packOwned:{},sessionSpoken:[],chestPuzzle:null,chestArmed:true,
   practice:null,listeningMission:null,listeningStats:{attempts:0,correct:0,byType:{}},
   nearVocab:null,vocabPoint:null,recallHint:0,chainRewarded:[],chainFlags:{},chainInit:false,shopRecallReveal:false,
-  nextBattleBonus:1,chestHint:false,
+  nextBattleBonus:1,chestHint:false,geoUnlocked:{},myDistrictId:'',holiday:null,
   eventCount:0,explore:{chests:0,landmarks:{},milestones:{},listeningTypes:{}},dailyPack:null,
   playerName:'',friends:[],
   outfit:{hatStyle:0,robe:0,bottoms:0,back:0,staff:0,aura:0,hairStyle:0,hairColor:0,skin:1},
@@ -1909,13 +1910,82 @@ function districtUnlocked(id){
   if(id==='home')return true;
   var idx=DISTRICTS.findIndex(function(d){return d.id===id;});
   if(idx<=0)return true;
+  /* 雙軌解鎖：探索軌（前一區 50%）或定位軌（人到當地自動解鎖） */
+  if(state.geoUnlocked&&state.geoUnlocked[id])return true;
   return districtPct(DISTRICTS[idx-1].id)>=50;
 }
 function districtLockText(id){
   var idx=DISTRICTS.findIndex(function(d){return d.id===id;});
   if(idx<=0)return '';
   var prev=DISTRICTS[idx-1];
-  return '🔒 先把「'+prev.short+'」探索到 50% 解鎖（目前 '+Math.round(districtPct(prev.id))+'%）';
+  return '🔒 把「'+prev.short+'」探索到 50% 解鎖（目前 '+Math.round(districtPct(prev.id))+'%），或人到當地開啟遊戲自動解鎖';
+}
+
+/* ---------- 定位雙軌解鎖 ----------
+   GPS 落在哪個已建街區範圍，該區直接解鎖為「我的街區」，不受探索順序限制。
+   座標只在本機記憶體判斷：不上傳、不寫入存檔；存檔只記解鎖結果
+   （geoUnlocked / myDistrictId）。定位被拒或失敗時靜默照舊依序解鎖。 */
+var GEO_DISTRICT_RADIUS_M=900;
+function haversineM(lat1,lon1,lat2,lon2){
+  var R=6371000,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180;
+  var a=Math.sin(dLat/2)*Math.sin(dLat/2)+
+    Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*
+    Math.sin(dLon/2)*Math.sin(dLon/2);
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(a)));
+}
+function nearestDistrictForCoords(lat,lon){
+  var best=null,bd=1e18;
+  DISTRICTS.forEach(function(d){
+    var dist=haversineM(lat,lon,d.lat,d.lon);
+    if(dist<bd){bd=dist;best=d;}
+  });
+  return (best&&bd<=GEO_DISTRICT_RADIUS_M)?{district:best,distM:Math.round(bd)}:null;
+}
+function applyGeoUnlock(district,opts){
+  opts=opts||{};
+  if(!state.geoUnlocked)state.geoUnlocked={};
+  var wasLocked=!districtUnlocked(district.id);
+  state.geoUnlocked[district.id]=true;
+  state.myDistrictId=district.id;
+  if(typeof scheduleAutoSave==='function')scheduleAutoSave();
+  if(opts.toast!==false)
+    toast('📍 你人就在「'+district.name+'」附近，已解鎖為你的街區！');
+  var dOpts=document.getElementById('districtOpts');
+  if(dOpts)dOpts.innerHTML=districtOptionsHtml();
+  return wasLocked;
+}
+/* 明確按鈕觸發：定位解鎖我的街區（不在已建街區就提示改用我家附近） */
+function locateMyDistrict(statusEl){
+  function note(msg){if(statusEl)statusEl.textContent=msg;
+    var st=document.getElementById('districtStatus');
+    if(st&&st!==statusEl)st.textContent=msg;}
+  if(!navigator.geolocation){note('⚠️ 這個瀏覽器不支援定位，照舊依序探索解鎖也可以。');return;}
+  note('📍 定位中…（座標只在本機判斷，不上傳、不保存）');
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var hit=nearestDistrictForCoords(pos.coords.latitude,pos.coords.longitude);
+    if(hit){
+      applyGeoUnlock(hit.district);
+      note('📍 已解鎖「'+hit.district.name+'」為你的街區，點上方街區即可前往。');
+    }else{
+      note('📍 你不在已建街區範圍內——可以用「🏠 用我家附近」生成你熟悉的街廓。');
+    }
+  },function(){
+    note('定位未授權或失敗，沒關係——照舊把前一街區探索到 50% 一樣能解鎖。');
+  },{timeout:12000,maximumAge:60000});
+}
+/* 開機靜默檢查：只有瀏覽器已授權定位時才查，絕不主動跳授權框；
+   被拒/失敗完全不打擾。 */
+function checkGeoDistrictUnlockSilent(){
+  try{
+    if(!navigator.geolocation||!navigator.permissions||!navigator.permissions.query)return;
+    navigator.permissions.query({name:'geolocation'}).then(function(st){
+      if(st.state!=='granted')return;
+      navigator.geolocation.getCurrentPosition(function(pos){
+        var hit=nearestDistrictForCoords(pos.coords.latitude,pos.coords.longitude);
+        if(hit)applyGeoUnlock(hit.district,{toast:false});
+      },function(){/* 靜默：照舊依序解鎖 */},{timeout:8000,maximumAge:300000});
+    }).catch(function(){});
+  }catch(e){}
 }
 function snapshotDistrict(){
   if(!state.districtId)return;
@@ -2223,6 +2293,13 @@ function useHomeDistrict(statusEl){
   if(statusEl)statusEl.textContent='📍 定位中…（座標只用來生成你家附近街區，不上傳、不保存）';
   navigator.geolocation.getCurrentPosition(function(pos){
     var lat=pos.coords.latitude,lon=pos.coords.longitude;
+    /* 人就在已建街區：直接解鎖該區為我的街區，不另生成我家附近 */
+    var hit=nearestDistrictForCoords(lat,lon);
+    if(hit){
+      applyGeoUnlock(hit.district);
+      switchDistrict(hit.district.id,{force:state.districtId===hit.district.id});
+      return;
+    }
     HOME_DISTRICT={id:'home',name:'我家附近',short:'我家附近',landmark:'我家附近',
       lat:lat,lon:lon,
       seed:Math.abs(Math.round(lat*10000)*31+Math.round(lon*10000))%2147483647,
@@ -2240,11 +2317,14 @@ function districtOptionsHtml(){
   var html='<div class="langRow">';
   DISTRICTS.forEach(function(d){
     var open=districtUnlocked(d.id),cur=state.districtId===d.id;
+    var mine=state.myDistrictId===d.id;
+    var geoOpen=!!(state.geoUnlocked&&state.geoUnlocked[d.id]);
     html+='<button class="optBtn'+(cur?' sel':'')+'" data-act="setDistrict" data-val="'+d.id+'"'+
-      (open?'':' disabled')+'>'+(open?'📍':'🔒')+' '+d.name+
-      '<small>'+(cur?'目前街區・':'')+d.desc+'・探索 '+Math.round(districtPct(d.id))+'%'+
+      (open?'':' disabled')+'>'+(open?'📍':'🔒')+' '+d.name+(mine?' 🏠 我的街區':'')+
+      '<small>'+(cur?'目前街區・':'')+(geoOpen&&!mine?'定位解鎖・':'')+d.desc+'・探索 '+Math.round(districtPct(d.id))+'%'+
       (open?'':'<br>'+districtLockText(d.id))+'</small></button>';
   });
+  html+='<button class="optBtn" data-act="geoDistrict">📍 定位解鎖我的街區<small>人在已建街區附近就直接解鎖（座標不上傳、不保存）</small></button>';
   html+='<button class="optBtn'+(state.districtId==='home'?' sel':'')+
     '" data-act="homeDistrict">🏠 用我家附近<small>定位生成你熟悉的街廓（座標不上傳、不保存）'+
     (state.districtProgress.home?'・探索 '+Math.round(districtPct('home'))+'%':'')+'</small></button>';
@@ -7150,6 +7230,12 @@ function showQuests(){
       '<span style="font-size:12.5px;color:#b9cdd4">進度 '+prog+' / '+q.target+
       '・獎勵 '+q.coins+' 金幣 + '+q.exp+' 經驗'+(done?'・已領取':'')+'</span></div>';
   });
+  var hol=ensureHoliday(),holDone=holidayDoneCount();
+  html+='<div class="qrow taskRow"><span class="qt">🌴 休假日行程</span> — 模擬休假一天：早餐店→超商→市場→咖啡店/公園→夜市→倒垃圾回家，每站聽→跟讀→遮字回想，時間跟著推進'+
+    '<div class="qbar"><i style="width:'+(holDone/6*100)+'%"></i></div>'+
+    '<span style="font-size:12.5px;color:#b9cdd4">今日進度 '+holDone+' / 6 站・現在'+HOLIDAY_TIMES[holidayPhase()].icon+' '+HOLIDAY_TIMES[holidayPhase()].label+
+    (hol.rewarded?'・今日已結算':'・全完成 +80 金幣・徽章「休假日生活家」')+'</span>'+
+    '<div style="margin-top:8px"><button class="miniBtn" data-act="openHoliday">🌴 打開今日行程</button></div></div>';
   html+='<div class="qrow taskRow"><span class="qt">🗓️ 14 天旅程</span>'+
     '<div class="journeyTrack">'+journeyMilestones().map(function(m){
       var cls=p.milestones[m.id]?'done':(next&&next.id===m.id?'next':'');
@@ -7567,6 +7653,8 @@ document.getElementById('districtOpts').addEventListener('click',function(e){
     switchDistrict(btn.dataset.val).then(function(){refreshProfileUI();});
   }else if(btn.dataset.act==='homeDistrict'){
     useHomeDistrict(document.getElementById('districtStatus'));
+  }else if(btn.dataset.act==='geoDistrict'){
+    locateMyDistrict(document.getElementById('districtStatus'));
   }
 });
 Array.prototype.forEach.call(document.querySelectorAll('[data-plevel]'),function(b){
@@ -7611,6 +7699,7 @@ visited:state.visited,monsterCodex:state.monsterCodex,streak:p.streak,
 lastDate:p.lastPlayDate||todayKey(),questDate:p.daily.date,practice:p,
 listeningStats:state.listeningStats,nextBattleBonus:state.nextBattleBonus,
 chainRewarded:state.chainRewarded||[],chainFlags:state.chainFlags||{},
+geoUnlocked:state.geoUnlocked||{},myDistrictId:state.myDistrictId||'',holiday:state.holiday||null,
 chestHint:state.chestHint,
 questsDone:state.quests.filter(function(q){return q.prog()>=q.target;})
 .map(function(q){return q.id;}),
@@ -7653,6 +7742,9 @@ state.nextBattleBonus=data.nextBattleBonus||1;
 state.chainRewarded=Array.isArray(data.chainRewarded)?data.chainRewarded:[];
 state.chainFlags=(data.chainFlags&&typeof data.chainFlags==='object')?data.chainFlags:{};
 state.chainInit=false;
+state.geoUnlocked=(data.geoUnlocked&&typeof data.geoUnlocked==='object')?data.geoUnlocked:{};
+state.myDistrictId=data.myDistrictId||'';
+state.holiday=(data.holiday&&typeof data.holiday==='object')?data.holiday:null;
 state.chestHint=!!data.chestHint;
 state.listeningMission=null;
 Object.keys(state.cards).forEach(function(k){
@@ -8263,6 +8355,270 @@ textOnly();
 }
 
 var resetArmed=false,clearSaveArmed=false;
+/* ---------- 休假日生活行程：一天的生活就是課程 ----------
+   每日從場景池抽 6 站，依時間順序排列（早上→睡前）；每站沿用
+   聽→跟讀→遮字回想三段式，句子從現有句庫依場景歸類挑選，
+   有對應 NPC 的站直接複用 POI 對話句。完成一站，遊戲內時間
+   往前推進，光影接現有日夜系統（setDusk）。進度存檔、跨日重置。
+   場景限定紙娃娃掉落下一步再接，結算處已預留接口註解。 */
+var HOLIDAY_TIMES=[
+  {label:'早上',icon:'🌅'},{label:'中午',icon:'☀️'},{label:'下午',icon:'🌤️'},
+  {label:'傍晚',icon:'🌇'},{label:'夜晚',icon:'🌙'},{label:'睡前',icon:'🛏️'}];
+var HOLIDAY_STOP_POOL=[
+  {id:'breakfast',slot:0,icon:'🍳',name:'早餐店',npc:'阿姨老闆娘',poiId:'breakfast',
+   cats:['food'],scenes:['早餐','餐廳','用餐'],desc:'蛋餅豆漿，開啟休假日',
+   npcLine:'Morning! What would you like today?',npcZh:'早安！今天想吃什麼？'},
+  {id:'convenience',slot:1,icon:'🏪',name:'便利商店',npc:'店員小安',poiId:'store',
+   cats:['shop'],scenes:['便利商店','付款','結帳'],desc:'繳費、領包裹、買飲料',
+   npcLine:'Welcome! Do you need a bag?',npcZh:'歡迎光臨！需要袋子嗎？'},
+  {id:'market',slot:2,icon:'🧺',name:'市場',npc:'攤販大哥',
+   cats:['shop'],scenes:['詢價','特價','購買','推薦','購物'],desc:'問價格、挑好貨',
+   npcLine:'These are fresh today! Take a look!',npcZh:'今天的很新鮮喔！看看嘛！'},
+  {id:'cafepark',slot:3,icon:'☕',name:'咖啡店／公園',npc:'運動的阿伯',poiId:'park',
+   cats:['daily','chat'],scenes:['公園','散步','放鬆','邀約','早晨'],desc:'咖啡、散步、閒聊',
+   npcLine:'Nice afternoon for a walk, right?',npcZh:'下午散步很舒服，對吧？'},
+  {id:'nightmarket',slot:4,icon:'🏮',name:'夜市',npc:'夜市攤主',
+   cats:['food','travel'],scenes:['夜市','口味','用餐','推薦'],desc:'排隊、推薦、打包',
+   npcLine:'Try our best seller! It is very popular!',npcZh:'試試我們的主打！很受歡迎喔！'},
+  {id:'trashhome',slot:5,icon:'🗑️',name:'倒垃圾・回家',npc:'隔壁鄰居',poiId:'neighbor',
+   cats:['daily','chat'],scenes:['睡前','作息','鄰居','日常','收拾'],desc:'倒垃圾、打招呼、準備睡覺',
+   npcLine:'Good evening! Heading home?',npcZh:'晚安！要回家了嗎？'}
+];
+var holidaySession=null;
+function holidayHash(str){
+  var h=2166136261;
+  for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
+  return h>>>0;
+}
+/* 從場景池抽 n 站（不重複），再依時間槽排序；seed 固定當日行程 */
+function drawHolidayStops(seedStr,n){
+  n=n||6;
+  var pool=HOLIDAY_STOP_POOL.slice();
+  var seed=holidayHash(seedStr||todayKey());
+  function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
+  for(var i=pool.length-1;i>0;i--){
+    var j=Math.floor(rnd()*(i+1)),t=pool[i];pool[i]=pool[j];pool[j]=t;
+  }
+  return pool.slice(0,Math.min(n,pool.length))
+    .sort(function(a,b){return a.slot-b.slot;})
+    .map(function(st){return st.id;});
+}
+function holidayStopById(id){
+  for(var i=0;i<HOLIDAY_STOP_POOL.length;i++)
+    if(HOLIDAY_STOP_POOL[i].id===id)return HOLIDAY_STOP_POOL[i];
+  return null;
+}
+function ensureHoliday(){
+  var today=todayKey(),h=state.holiday;
+  if(!h||typeof h!=='object'||h.date!==today||!Array.isArray(h.stops)||!h.stops.length){
+    h={date:today,stops:drawHolidayStops(today,6),done:{},rewarded:false};
+    state.holiday=h;
+  }
+  if(!h.done||typeof h.done!=='object')h.done={};
+  h.stops=h.stops.filter(function(id){return !!holidayStopById(id);});
+  if(!h.stops.length)h.stops=drawHolidayStops(today,6);
+  return h;
+}
+function holidayDoneCount(){
+  var h=ensureHoliday();
+  return h.stops.filter(function(id){return !!h.done[id];}).length;
+}
+/* 時間階段 = 已完成站數（0 早上 … 5 睡前）；全完成停在睡前 */
+function holidayPhase(){return Math.min(holidayDoneCount(),HOLIDAY_TIMES.length-1);}
+/* 時間推進接日夜系統：早上/中午/下午白天，傍晚黃昏，夜晚/睡前更暗 */
+function applyHolidaySky(){
+  var phase=holidayPhase();
+  if(phase<=2){setDusk(false);}
+  else{
+    setDusk(true);
+    if(phase>=4){
+      renderer.toneMappingExposure=phase>=5?0.85:0.92;
+      scene.fog.color.set(0x4a4460);
+    }
+  }
+  return phase;
+}
+/* 每站挑一句：有 NPC 的站複用 POI 對話句，其餘從句庫依場景歸類挑，
+   當日固定（同日重開同一句），優先已解鎖冊別與適合程度 */
+function holidaySentenceFor(stop){
+  var h=ensureHoliday(),lang=curLang();
+  var seed=holidayHash(h.date+'|'+stop.id+'|'+lang);
+  if(stop.poiId){
+    var def=null;
+    POI_DEFS.forEach(function(d){if(d.id===stop.poiId)def=d;});
+    if(def&&def.lines&&def.lines.length){
+      var li=seed%def.lines.length,base=def.lines[li],line=base;
+      if(lang!=='en'&&POI_I18N[lang]&&POI_I18N[lang][def.id]){
+        var t=POI_I18N[lang][def.id][li];
+        line={npc:t[0],npcZh:base.npcZh,en:t[1],zh:base.zh,cat:base.cat,reading:t[2]};
+      }
+      return {
+        sentence:effectiveSentence({en:line.en,zh:line.zh,cat:line.cat,
+          scene:stop.name,elem:'ice',diff:1,lang:lang,
+          reading:line.reading||'',book:1}),
+        npcLine:{npc:line.npc,npcZh:line.npcZh}};
+    }
+  }
+  var maxDiff=state.profile.level===1?2:3;
+  var pool=SENTENCES.filter(function(s){
+    return stop.cats.indexOf(s.cat)>=0&&s.diff<=maxDiff;});
+  var scenePool=pool.filter(function(s){return stop.scenes.indexOf(s.scene)>=0;});
+  if(scenePool.length)pool=scenePool;
+  var unlocked=pool.filter(function(s){return sentenceUnlocked(s);});
+  if(unlocked.length)pool=unlocked;
+  if(!pool.length)pool=SENTENCES.filter(function(s){return s.diff<=2;});
+  var sent=pool[seed%pool.length];
+  return {sentence:effectiveSentence(sent),
+    npcLine:{npc:stop.npcLine,npcZh:stop.npcZh}};
+}
+function showHoliday(){
+  touchPracticeDay();
+  var h=ensureHoliday(),done=holidayDoneCount(),phase=applyHolidaySky();
+  var curIdx=-1;
+  h.stops.forEach(function(id,i){if(curIdx<0&&!h.done[id])curIdx=i;});
+  var html='<div class="practiceSummary">'+
+    '<div class="practiceStat"><b>'+done+' / '+h.stops.length+' 站</b><span>今日行程進度</span></div>'+
+    '<div class="practiceStat"><b>'+HOLIDAY_TIMES[phase].icon+' '+HOLIDAY_TIMES[phase].label+'</b><span>遊戲內時間</span></div>'+
+    '<div class="practiceStat"><b>'+(h.rewarded?'已結算':'全完成 +80 金幣')+'</b><span>徽章「休假日生活家」</span></div></div>';
+  html+='<p style="font-size:13px;color:#b9cdd4;line-height:1.6">模擬休假一天的生活：每站先<b>聽</b>對方說、<b>跟讀</b>一句、再<b>遮字回想</b>自己唸出來。完成一站，時間就往前走，天色跟著變。</p>';
+  h.stops.forEach(function(id,i){
+    var st=holidayStopById(id),isDone=!!h.done[id],isCur=i===curIdx;
+    var time=HOLIDAY_TIMES[Math.min(i,HOLIDAY_TIMES.length-1)];
+    html+='<div class="qrow taskRow"><span class="qt">'+(isDone?'✅':(isCur?'▶️':'🔒'))+' '+
+      time.icon+' '+time.label+'・'+st.icon+' '+st.name+'</span> — '+st.desc+
+      '<div style="margin-top:8px">'+
+      (isDone?'<button class="miniBtn" data-act="holidayStop" data-idx="'+i+'">再練一次</button>'
+        :isCur?'<button class="miniBtn" data-act="holidayStop" data-idx="'+i+'">開始這一站</button>'
+        :'<span style="font-size:12.5px;color:#9db4bd">先完成前一站，時間才會走到這裡</span>')+
+      '</div></div>';
+  });
+  if(done>=h.stops.length)
+    html+='<div class="qrow taskRow"><span class="qt">🌙 休假日圓滿結束</span> — 一天生活自理完成，明天會抽新的行程。</div>';
+  openPanel('🌴 休假日行程',html);
+}
+function startHolidayStop(idx){
+  var h=ensureHoliday(),id=h.stops[idx];
+  if(!id)return;
+  var stop=holidayStopById(id),picked=holidaySentenceFor(stop);
+  holidaySession={idx:idx,stop:stop,stage:0,hint:0,log:'',
+    sentence:picked.sentence,npcLine:picked.npcLine,
+    replay:!!h.done[id]};
+  applyHolidaySky();
+  renderHolidayStage();
+  setTimeout(function(){
+    if(holidaySession&&holidaySession.stage===0)
+      speak(holidaySession.npcLine.npc,0.85,curLang());
+  },350);
+}
+function renderHolidayStage(){
+  var s=holidaySession;if(!s)return;
+  var h=ensureHoliday();
+  var time=HOLIDAY_TIMES[Math.min(s.idx,HOLIDAY_TIMES.length-1)];
+  var stages=['🎧 聽','🗣️ 跟讀','🧠 遮字回想'];
+  var html='<div class="practiceSummary">'+stages.map(function(t,i){
+      return '<div class="practiceStat"><b>'+(i<s.stage?'✅ ':i===s.stage?'▶️ ':'')+t+'</b><span>第 '+(i+1)+' 步</span></div>';
+    }).join('')+'</div>';
+  html+='<p style="font-size:13px;color:#b9cdd4">'+time.icon+' '+time.label+'・'+
+    s.stop.icon+' '+s.stop.name+'・'+s.stop.npc+'（今日 '+holidayDoneCount()+' / '+h.stops.length+' 站）</p>';
+  if(s.stage===0){
+    html+='<div class="qrow taskRow"><span class="qt">🎧 先用耳朵聽</span>'+
+      '<p style="line-height:1.7">'+s.stop.npc+'開口了，先聽懂他在說什麼（文字先不顯示）。</p>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+      '<button class="miniBtn" data-act="holidayNpcTts">🔊 聽對方說</button>'+
+      '<button class="miniBtn" data-act="holidayNext">我聽完了，下一步</button></div></div>';
+  }else if(s.stage===1){
+    html+='<div class="qrow taskRow"><span class="qt">🗣️ 跟讀這一句</span>'+
+      '<p style="font-size:17px;line-height:1.6">「'+s.npcLine.npc+'」<br>'+
+      '<span style="font-size:12.5px;color:#b9cdd4">'+s.npcLine.npcZh+'</span></p>'+
+      '<p style="font-size:19px;line-height:1.6">“'+s.sentence.en+'”'+
+      (s.sentence.wordMode?' 🔤單字模式':'')+'<br>'+
+      '<span style="font-size:13px;color:#b9cdd4">'+s.sentence.zh+
+      (s.sentence.reading?'　🔤 '+s.sentence.reading:'')+'</span></p>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+      '<button class="miniBtn" data-act="holidayTts">🔊 聽示範</button>'+
+      '<button class="miniBtn" data-act="holidayMic">🎙 跟讀唸出</button></div>'+
+      '<div style="display:flex;gap:7px;margin-top:10px">'+
+      '<input id="holidayTypeInput" type="text" placeholder="不能用麥克風？打字跟讀" autocomplete="off" autocapitalize="off" '+
+      'style="flex:1;min-width:0;min-height:44px;border-radius:10px;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;padding:0 12px;font-size:15px">'+
+      '<button class="miniBtn" data-act="holidayType">送出</button></div></div>';
+  }else{
+    html+='<div class="qrow taskRow"><span class="qt">🧠 遮字回想：自己想出這一句</span>'+
+      '<p style="font-size:19px;line-height:1.7;letter-spacing:1px">'+
+      recallBlanks(s.sentence,s.hint)+'</p>'+
+      '<p style="font-size:13px;color:#b9cdd4">意思：「'+s.sentence.zh+'」'+
+      (s.hint>=3?'':'・卡住按提示，提示越多越完整')+'</p>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+      (s.hint<3?'<button class="miniBtn" data-act="holidayHint">💡 提示（'+s.hint+'/3）</button>':'')+
+      '<button class="miniBtn" data-act="holidayMic">🎙 回想唸出</button></div>'+
+      '<div style="display:flex;gap:7px;margin-top:10px">'+
+      '<input id="holidayTypeInput" type="text" placeholder="不能用麥克風？打字回想" autocomplete="off" autocapitalize="off" '+
+      'style="flex:1;min-width:0;min-height:44px;border-radius:10px;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;padding:0 12px;font-size:15px">'+
+      '<button class="miniBtn" data-act="holidayType">送出</button></div></div>';
+  }
+  html+='<div id="holidayLog" style="margin-top:10px;line-height:1.7">'+(s.log||'')+'</div>';
+  html+='<div style="margin-top:12px"><button class="miniBtn" data-act="holidayBack">← 回行程表</button></div>';
+  openPanel('🌴 休假日・'+s.stop.icon+' '+s.stop.name,html);
+}
+function holidayJudge(heard){
+  var s=holidaySession;if(!s)return;
+  var score=adjustedScore(heard,s.sentence);
+  var threshold=passThreshold(s.stage===1?'shadow':'dialogue')*(s.stage===2?0.85:1);
+  var log=document.getElementById('holidayLog');
+  if(score<threshold){
+    s.log='<span class="bad">還差一點（'+Math.round(score*100)+'%）</span>，再試一次。'+
+      '<br>'+wordDiffHtml(heard,s.sentence);
+    if(log)log.innerHTML=s.log;
+    return;
+  }
+  var grade=gradeOf(score);
+  if(s.stage===1){
+    s.stage=2;s.hint=0;
+    s.log='<span class="good">'+grade.icon+' 跟讀成功 '+Math.round(score*100)+'%</span>，現在遮住文字，靠自己想出來！';
+    renderHolidayStage();
+    return;
+  }
+  completeHolidayStop(score);
+}
+function completeHolidayStop(score){
+  var s=holidaySession;if(!s)return;
+  var h=ensureHoliday(),first=!h.done[s.stop.id];
+  h.done[s.stop.id]=true;
+  var coins=first?15:5;
+  state.coins+=coins;
+  var res=collectCard(s.sentence,score,{context:'holiday',success:true});
+  state.stats.life++;state.stats.speak++;
+  if(score>=PERFECT_SCORE)state.stats.perfect++;
+  rememberSpoken(s.sentence);
+  var done=holidayDoneCount(),phase=applyHolidaySky();
+  var settled=false;
+  if(done>=h.stops.length&&!h.rewarded){
+    h.rewarded=true;settled=true;
+    state.coins+=80;
+    addBadge('休假日生活家');
+    gainExp(50);
+    /* 接口預留（下一步）：場景限定紙娃娃掉落 holidayDropFor(stopId)
+       例：早餐店圍裙、夜市燈籠、超商制服，稀有度綁場景熟練度 */
+  }
+  gainExp(first?15:8);
+  checkQuests();updateHUD();
+  if(typeof scheduleAutoSave==='function')scheduleAutoSave();
+  sndWin();
+  var grade=gradeOf(score);
+  var html='<div class="qrow taskRow"><span class="qt">✅ '+s.stop.icon+' '+s.stop.name+' 完成</span>'+
+    '<p style="line-height:1.8">'+grade.icon+' '+grade.name+' '+Math.round(score*100)+'%・+'+coins+' 金幣'+
+    (res.isNew?'・🃏 新卡！':'')+'<br>'+res.note+'<br>'+
+    '“'+s.sentence.en+'”<br><span style="color:#b9cdd4">'+s.sentence.zh+'</span></p>'+
+    '<p>🕐 時間推進到 '+HOLIDAY_TIMES[phase].icon+' '+HOLIDAY_TIMES[phase].label+
+    '（今日 '+done+' / '+h.stops.length+' 站）</p>'+
+    (settled?'<p><b>🌙 休假日全完成！+80 金幣・徽章「休假日生活家」・+50 經驗</b></p>':'')+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+
+    '<button class="miniBtn" data-act="holidayBack">回行程表</button></div></div>';
+  holidaySession=null;
+  openPanel('🌴 休假日・'+s.stop.name+' 完成',html);
+  toast(settled?'🌙 休假日行程全完成！徽章「休假日生活家」'
+    :'🌴 '+s.stop.name+' 完成，時間走到'+HOLIDAY_TIMES[phase].label);
+}
+
 $('panelBody').addEventListener('click',function(e){
   var btn=e.target.closest?e.target.closest('[data-act]'):null;
   if(!btn)return;
@@ -8306,6 +8662,25 @@ $('panelBody').addEventListener('click',function(e){
   }
   else if(act==='homeDistrict'){
     useHomeDistrict(document.getElementById('districtStatus'));
+  }
+  else if(act==='geoDistrict'){
+    locateMyDistrict(document.getElementById('districtStatus'));
+  }
+  else if(act==='openHoliday'){showHoliday();}
+  else if(act==='holidayStop'){startHolidayStop(+btn.dataset.idx);}
+  else if(act==='holidayBack'){showHoliday();}
+  else if(act==='holidayNpcTts'){if(holidaySession)speak(holidaySession.npcLine.npc,0.85,curLang());}
+  else if(act==='holidayTts'){if(holidaySession)speak(holidaySession.sentence.en,0.8,curLang());}
+  else if(act==='holidayNext'){if(holidaySession){holidaySession.stage=1;holidaySession.log='';renderHolidayStage();}}
+  else if(act==='holidayHint'){if(holidaySession){holidaySession.hint=Math.min(3,(holidaySession.hint||0)+1);renderHolidayStage();}}
+  else if(act==='holidayMic'){
+    var hlog=$('holidayLog');
+    if(hlog&&holidaySession)startListening(btn,hlog,function(heard){holidayJudge(heard);},curLang());
+  }
+  else if(act==='holidayType'){
+    var hinp=$('holidayTypeInput'),hv=hinp?hinp.value.trim():'';
+    if(!hv){var hl=$('holidayLog');if(hl)hl.textContent='先打上這句，再按送出。';return;}
+    holidayJudge(hv);
   }
   else if(act==='setType'){setProfile(btn.dataset.val,state.profile.level);showSettings();
     toast(PROFILES[state.profile.type].icon+' 已切換為「'+PROFILES[state.profile.type].name+'」，下一句就生效');}
@@ -8498,6 +8873,7 @@ function resetProgress(){
   state.chapterCleared=false;state.usedSentences={};
   state.explore={chests:0,landmarks:{},milestones:{},listeningTypes:{}};
   state.districtProgress={};state.packPreview={};state.packOwned={};
+  state.geoUnlocked={};state.myDistrictId='';state.holiday=null;
   DISTRICTS.forEach(function(d){delete state['districtUnlockNotified_'+d.id];});
   state.dailyPack=null;state.sessionSpoken=[];state.currentSentence=null;
   state.playerName='';state.friends=[];lastFriendCompare=null;
@@ -8530,6 +8906,7 @@ Array.prototype.forEach.call(document.querySelectorAll('#hudBtns .hudBtn'),funct
 });
 $('panelClose').addEventListener('click',closePanel);
 $('questBtn').addEventListener('click',showQuests);
+$('holidayBtn').addEventListener('click',showHoliday);
 $('listenBtn').addEventListener('click',showListening);
 $('codexBtn').addEventListener('click',showCodex);
 $('listenReplayBtn').addEventListener('click',function(){
@@ -10384,6 +10761,15 @@ if(/[?&]ylqtest=1(?:&|$)/.test(location.search)){
     nextTurn:nextTurn,showSpell:showSpell,castSpell:castSpell,
     learnedSentences:learnedSentences,drawForMode:drawForMode,
     chainSteps:chainSteps,chainCurrent:chainCurrent,checkChain:checkChain,
+    districtUnlocked:districtUnlocked,districtLockText:districtLockText,
+    nearestDistrictForCoords:nearestDistrictForCoords,applyGeoUnlock:applyGeoUnlock,
+    haversineM:haversineM,districtOptionsHtml:districtOptionsHtml,
+    ensureHoliday:ensureHoliday,drawHolidayStops:drawHolidayStops,
+    holidayDoneCount:holidayDoneCount,holidayPhase:holidayPhase,
+    holidaySentenceFor:holidaySentenceFor,showHoliday:showHoliday,
+    startHolidayStop:startHolidayStop,holidayJudge:holidayJudge,
+    completeHolidayStop:completeHolidayStop,
+    getHolidaySession:function(){return holidaySession;},
     dailyGoalPct:dailyGoalPct,openDialogue:openDialogue,openBattle:openBattle,
     buyOrEquipOutfit:buyOrEquipOutfit,OUTFIT_CATS:OUTFIT_CATS,
     OUTFIT_SETS:OUTFIT_SETS,equippedSetTitle:equippedSetTitle,
@@ -10427,6 +10813,7 @@ if(/[?&]ylqtest=1(?:&|$)/.test(location.search)){
     autoSaveReady=true;
     refreshProfileUI();
     updateHUD();drawMinimap();
+    checkGeoDistrictUnlockSilent();
     if(autoLoaded){
       var p0=ensurePracticeShape();
       var hasProgress=state.exp>0||learnedTotal()>0||p0.playDays>1||state.coins>0||bestExplorePct()>0||p0.streak>1;
