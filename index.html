@@ -382,6 +382,15 @@
     border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#f4efe4;font-size:13px}
   .outfitItem small{display:block;font-size:11px;color:#b9cdd4;margin-top:2px}
   .outfitItem.equipped{border-color:#ffd97a;background:rgba(242,201,92,.24);color:#ffd97a;font-weight:800}
+  .outfitItem.rarity-common{border-left:5px solid #9aa5ad}
+  .outfitItem.rarity-rare{border-left:5px solid #4aa8d8}
+  .outfitItem.rarity-epic{border-left:5px solid #9a7fe0}
+  .outfitItem.rarity-legendary{border-left:5px solid #f2c95c;box-shadow:inset 0 0 0 1px rgba(242,201,92,.45)}
+  .rarityTag{font-size:10px;font-weight:800;letter-spacing:.04em}
+  .rarity-common .rarityTag{color:#b9c4cb}.rarity-rare .rarityTag{color:#7cc4ee}
+  .rarity-epic .rarityTag{color:#c3aef5}.rarity-legendary .rarityTag{color:#ffd97a}
+  .slotNav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 2px}
+  .slotNav a{color:#d8e6dd;text-decoration:none;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 10px;font-size:12px}
   .outfitItem:active{background:rgba(242,201,92,.25)}
   .setRow{margin:7px 0;padding:9px 11px;border:1px solid rgba(240,214,150,.3);border-radius:11px;
     background:rgba(255,255,255,.05);font-size:13px;line-height:1.55}
@@ -1756,8 +1765,8 @@ var state={started:false,over:false,hp:100,maxHp:100,coins:0,exp:0,purified:0,
   nextBattleBonus:1,chestHint:false,
   eventCount:0,explore:{chests:0,landmarks:{},milestones:{},listeningTypes:{}},dailyPack:null,
   playerName:'',friends:[],
-  outfit:{hatStyle:0,robe:0,back:0,staff:0,hairStyle:0,hairColor:0,skin:1},
-  wardrobe:{hatStyle:[0,8],robe:[0],back:[0],staff:[0],hairStyle:[0],hairColor:[0,1],skin:[0,1,2,3]}};
+  outfit:{hatStyle:0,robe:0,bottoms:0,back:0,staff:0,aura:0,hairStyle:0,hairColor:0,skin:1},
+  wardrobe:{hatStyle:[0,8],robe:[0],bottoms:[0],back:[0],staff:[0],aura:[0],hairStyle:[0],hairColor:[0,1],skin:[0,1,2,3]}};
 var DAILY_NEW_TARGET=6,DAILY_ACCURATE_TARGET=8,PERFECT_SCORE=0.90,VERY_GOOD_SCORE=0.72;
 var player={pos:new THREE.Vector3(6,0,10),angle:Math.PI,speed:0};
 var monsters=[];
@@ -3612,6 +3621,15 @@ var OUTFIT_CATS=[
   {id:'convenience',name:'便利商店制服風',price:120,color:0xeef1ec,css:'#dfe8e2',set:'convenience'},
   {id:'breakfast',name:'早餐店圍裙',price:110,color:0x7a9e5f,css:'#7a9e5f',set:'breakfast'},
   {id:'herbalist',name:'中藥房小藥師袍',price:140,color:0x6b4f35,css:'#6b4f35',set:'herbalist'}]},
+ {key:'bottoms',name:'下身',icon:'👖',items:[
+  {id:'pantsDefault',name:'深灰長褲（初始）',price:0,color:0x3a3f4a,css:'#3a3f4a'},
+  {id:'jeans',name:'牛仔褲',price:70,color:0x3a5f9e,css:'#3a5f9e'},
+  {id:'shorts',name:'夏日短褲',price:70,color:0x2fae8c,css:'#2fae8c'},
+  {id:'skirtPink',name:'櫻花裙',price:110,color:0xd86a8a,css:'#d86a8a'},
+  {id:'hakama',name:'藥師袴裙',price:130,color:0x6b4f35,css:'#6b4f35',set:'herbalist'},
+  {id:'bobaPants',name:'珍珠波點褲',price:120,color:0x8a6d4f,css:'#8a6d4f',set:'boba'},
+  {id:'nightShorts',name:'夜市霓虹短褲',price:120,color:0x3a2e5c,css:'#3a2e5c',set:'night'},
+  {id:'goldPants',name:'黃金燈籠褲',price:300,color:0xf2c95c,css:'#f2c95c',rarity:'legendary'}]},
  {key:'back',name:'背後・披風背包',icon:'🎒',items:[
   {id:'none',name:'無',price:0},
   {id:'capeBlue',name:'藍披風',price:90,color:0x3a5f9e,css:'#3a5f9e'},
@@ -3631,6 +3649,15 @@ var OUTFIT_CATS=[
   {id:'sakura',name:'櫻花杖',price:90,color:0xf2a8c0,css:'#d86a8a'},
   {id:'lantern',name:'夜市燈籠杖',price:150,color:0xffb59d,css:'#e2543e',set:'night'},
   {id:'straw',name:'珍奶吸管杖',price:130,color:0xf28ab2,css:'#f28ab2',set:'boba'}]},
+ {key:'aura',name:'光環',icon:'✨',items:[
+  {id:'none',name:'無光環',price:0},
+  {id:'sparkle',name:'星星微光',price:90,color:0xffd97a,css:'#ffd97a'},
+  {id:'fireRing',name:'火焰光環',price:140,color:0xf2994a,css:'#f2994a',set:'fire'},
+  {id:'iceRing',name:'冰晶光環',price:140,color:0x9fd4f0,css:'#9fd4f0',set:'ice'},
+  {id:'thunderRing',name:'雷電光環',price:140,color:0xffd97a,css:'#ffd97a',set:'thunder'},
+  {id:'lanternGlow',name:'夜市燈火光環',price:150,color:0xe2543e,css:'#e2543e',set:'night'},
+  {id:'sakuraAura',name:'櫻花光環',price:160,color:0xf2a8c0,css:'#f2a8c0'},
+  {id:'goldenHalo',name:'傳說金色光環',price:320,color:0xf2c95c,css:'#f2c95c',rarity:'legendary'}]},
  {key:'hairStyle',name:'髮型',icon:'💇',items:[
   {id:'short',name:'短髮',price:0},
   {id:'long',name:'長髮',price:60},
@@ -3687,10 +3714,40 @@ function outfitItem(key,idx){
   idx=(idx==null?state.outfit[key]:idx);
   return c.items[Math.max(0,Math.min(c.items.length-1,+idx||0))];
 }
+var RARITY_INFO={common:{name:'普通',css:'#9aa5ad'},rare:{name:'稀有',css:'#4aa8d8'},
+ epic:{name:'史詩',css:'#9a7fe0'},legendary:{name:'傳說',css:'#f2c95c'}};
+function outfitRarity(it){
+  if(!it)return 'common';
+  if(it.rarity)return it.rarity;
+  if(it.id==='crown')return 'legendary';
+  if(it.season||it.price>=150)return 'epic';
+  if(it.set)return 'rare';
+  return 'common';
+}
+function comboTitle(){
+  ensureOutfitShape();
+  var hat=outfitItem('hatStyle').id,robe=outfitItem('robe').id,
+      back=outfitItem('back').id,bottoms=outfitItem('bottoms').id;
+  if(hat==='helmet'&&robe==='herbalist')return '夜市藥師';
+  if(hat==='boba'&&robe==='herbalist')return '珍奶藥師';
+  if(hat==='helmet'&&robe==='convenience')return '超商騎士';
+  if(hat==='boba'&&robe==='convenience')return '珍奶店員法師';
+  if(hat==='tangyuan'&&robe==='breakfast')return '早餐湯圓使者';
+  if(back==='lantern'&&robe==='herbalist')return '提燈抓藥人';
+  if(bottoms==='goldPants')return '黃金燈籠褲傳說';
+  var sets={};
+  ['hatStyle','robe','bottoms','back','staff','aura'].forEach(function(k){
+    var it=outfitItem(k);if(it&&it.set)sets[it.set]=1;
+  });
+  if(Object.keys(sets).length>=3)return '混搭小法師';
+  return '';
+}
 function ensureOutfitShape(){
   if(!state.outfit||typeof state.outfit!=='object')state.outfit={};
   if(!state.wardrobe||typeof state.wardrobe!=='object')state.wardrobe={};
-  var defaults={hatStyle:0,robe:0,back:0,staff:0,hairStyle:0,hairColor:0,skin:1};
+  /* save migration: pre-combo saves lack bottoms/aura; defaults fill in,
+     every previously owned set piece stays owned in its own slot */
+  var defaults={hatStyle:0,robe:0,bottoms:0,back:0,staff:0,aura:0,hairStyle:0,hairColor:0,skin:1};
   OUTFIT_CATS.forEach(function(c){
     var k=c.key;
     if(!Array.isArray(state.wardrobe[k]))state.wardrobe[k]=[];
@@ -3751,11 +3808,13 @@ function checkOutfitSets(){
 function outfitSummaryText(){
   ensureOutfitShape();
   var hat=outfitItem('hatStyle'),robe=outfitItem('robe'),
-      back=outfitItem('back'),staff=outfitItem('staff');
-  var parts=[hat.name,robe.name];
+      back=outfitItem('back'),staff=outfitItem('staff'),
+      bottoms=outfitItem('bottoms'),aura=outfitItem('aura');
+  var parts=[hat.name,robe.name,bottoms.name];
   if(back.id!=='none')parts.push(back.name);
   parts.push(staff.name);
-  var t=equippedSetTitle();
+  if(aura.id!=='none')parts.push(aura.name);
+  var t=equippedSetTitle()||comboTitle();
   return (t?'「'+t+'」・':'')+parts.join('・');
 }
 
@@ -3833,6 +3892,8 @@ function buildPlayer(){
   var torso=new THREE.Mesh(new THREE.LatheGeometry(profile,26),robeMat);
   torso.castShadow=true;addOutline(torso,1.03);body.add(torso);
   var robeExtra=new THREE.Group();body.add(robeExtra);
+  var bottomGroup=new THREE.Group();body.add(bottomGroup);
+  var auraGroup=new THREE.Group();body.add(auraGroup);
   /* hem trim + belt + buckle */
   var hem=new THREE.Mesh(new THREE.TorusGeometry(1.68,0.14,10,30),trimMat);
   hem.rotation.x=Math.PI/2;hem.position.y=2.02;body.add(hem);
@@ -4009,7 +4070,8 @@ function buildPlayer(){
     brows:brows,lids:lids,eyeSparks:eyeSparks,
     mouthWave:mouthWave,mouthOpen:mouthOpen,
     armL:armL,armR:armR,legL:legL,legR:legR,
-    robeExtra:robeExtra,hairGroup:hairGroup,hatGroup:hatGroup,
+    robeExtra:robeExtra,bottomGroup:bottomGroup,auraGroup:auraGroup,
+    hairGroup:hairGroup,hatGroup:hatGroup,
     backGroup:backGroup,staffTipGroup:staffTipGroup,staff:staff};
   capeMesh=null;
   applyOutfit();
@@ -4094,6 +4156,7 @@ function applyOutfit(){
   var robe=outfitItem('robe'),skin=outfitItem('skin'),
       hairC=outfitItem('hairColor'),staffIt=outfitItem('staff'),
       hatStyle=outfitItem('hatStyle'),back=outfitItem('back'),
+      bottoms=outfitItem('bottoms'),aura=outfitItem('aura'),
       hairStyle=outfitItem('hairStyle');
   P.robeMat.color.set(robe.color);
   P.skinMat.color.set(skin.color);
@@ -4119,7 +4182,7 @@ function applyOutfit(){
   var theme=THEME[robe.id]||THEME.teal;
   P.trimMat.color.set(theme.trim);
   P.scarfMat.color.set(theme.scarf||theme.trim);
-  P.pantsMat.color.set(theme.pants);
+  P.pantsMat.color.set(bottoms.color||theme.pants);
   P.shoeMat.color.set(theme.shoe);
   P.irisMat.color.set(theme.iris);
   var gold=outfitMat(0xffd97a,{emissive:0xf2c95c,emissiveIntensity:0.55,roughness:0.4});
@@ -4628,6 +4691,73 @@ function applyOutfit(){
     var gring=addTip(new THREE.Mesh(new THREE.TorusGeometry(0.95,0.1,8,24),gold),0,0.15,0);
     gring.rotation.x=Math.PI/2.6;
   }
+
+  /* ---- bottoms slot: skirt / hakama / shorts silhouettes over legs ---- */
+  clearGroup(P.bottomGroup);
+  function addBottom(mesh,x,y,z,rx,ry,rz){
+    mesh.position.set(x,y,z);
+    if(rx)mesh.rotation.x=rx;if(ry)mesh.rotation.y=ry;if(rz)mesh.rotation.z=rz;
+    mesh.castShadow=true;addOutline(mesh,1.04);P.bottomGroup.add(mesh);return mesh;
+  }
+  var bottomMat=outfitMat(bottoms.color||0x3a3f4a,{roughness:0.75});
+  if(bottoms.id==='skirtPink'||bottoms.id==='hakama'){
+    var skirt=addBottom(new THREE.Mesh(
+      new THREE.CylinderGeometry(1.35,2.05,1.55,22,1,true),
+      outfitMat(bottoms.color,{double:true,roughness:0.75})),0,1.72,0);
+    addBottom(new THREE.Mesh(new THREE.TorusGeometry(1.98,0.13,8,26),
+      outfitMat(bottoms.id==='skirtPink'?0xffffff:0xe8dcc0,{})),0,0.98,0,Math.PI/2);
+    if(bottoms.id==='skirtPink')
+      for(var fi=0;fi<6;fi++){
+        var fa=fi/6*Math.PI*2;
+        addBottom(new THREE.Mesh(new THREE.OctahedronGeometry(0.24),
+          outfitMat(0xffffff,{})),Math.cos(fa)*1.86,1.35,Math.sin(fa)*1.86);
+      }
+  }else if(bottoms.id==='shorts'||bottoms.id==='nightShorts'){
+    [-1,1].forEach(function(s){
+      addBottom(new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.68,0.85,14),bottomMat),
+        s*0.58,1.62,0);
+      addBottom(new THREE.Mesh(new THREE.TorusGeometry(0.64,0.1,8,18),
+        outfitMat(bottoms.id==='nightShorts'?0xffd97a:0xffffff,{})),s*0.58,1.22,0,Math.PI/2);
+    });
+  }else if(bottoms.id==='goldPants'){
+    [-1,1].forEach(function(s){
+      var puff=addBottom(new THREE.Mesh(new THREE.SphereGeometry(0.78,16,12),
+        outfitMat(0xf2c95c,{emissive:0xb8862e,emissiveIntensity:0.35,roughness:0.5})),
+        s*0.58,1.35,0);
+      puff.scale.set(1,1.25,1);
+      addBottom(new THREE.Mesh(new THREE.TorusGeometry(0.5,0.12,8,18),
+        outfitMat(0xc73e2e,{})),s*0.58,0.62,0,Math.PI/2);
+    });
+  }else if(bottoms.id==='bobaPants'){
+    for(var di=0;di<8;di++){
+      var da=di/8*Math.PI*2;
+      addBottom(new THREE.Mesh(new THREE.SphereGeometry(0.2,10,8),dark),
+        Math.cos(da)*0.95,1.45+(di%2)*0.5,Math.sin(da)*0.95);
+    }
+  }
+
+  /* ---- aura slot: ground ring + orbiting gems, never covers the face ---- */
+  clearGroup(P.auraGroup);
+  if(aura.id!=='none'){
+    var auraMat=new THREE.MeshBasicMaterial({color:aura.color,transparent:true,opacity:0.85});
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(2.55,0.13,10,44),auraMat);
+    ring.rotation.x=Math.PI/2;ring.position.y=0.16;P.auraGroup.add(ring);
+    var ring2=new THREE.Mesh(new THREE.TorusGeometry(2.15,0.07,8,40),
+      new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.55}));
+    ring2.rotation.x=Math.PI/2;ring2.position.y=0.2;P.auraGroup.add(ring2);
+    for(var ai=0;ai<6;ai++){
+      var aa=ai/6*Math.PI*2;
+      var gem2=new THREE.Mesh(new THREE.OctahedronGeometry(0.3),
+        outfitMat(aura.color,{emissive:aura.color,emissiveIntensity:0.9,roughness:0.35}));
+      gem2.position.set(Math.cos(aa)*2.55,0.75+(ai%2)*0.55,Math.sin(aa)*2.55);
+      gem2.scale.y=1.5;P.auraGroup.add(gem2);
+    }
+    if(aura.id==='goldenHalo'){
+      var halo=new THREE.Mesh(new THREE.TorusGeometry(1.55,0.11,10,36),
+        outfitMat(0xf2c95c,{emissive:0xf2c95c,emissiveIntensity:0.95,roughness:0.3}));
+      halo.rotation.x=Math.PI/2.25;halo.position.y=8.15;P.auraGroup.add(halo);
+    }
+  }
 }
 /* 2D paper-doll drawing for wardrobe preview + share card.
    Mirrors the 3D chibi: big head, short arms/legs, shoes, scarf,
@@ -4638,6 +4768,7 @@ function drawAvatar2D(g,cx,feetY,h){
   var robe=outfitItem('robe'),skin=outfitItem('skin'),
       hairC=outfitItem('hairColor'),staffIt=outfitItem('staff'),
       hatStyle=outfitItem('hatStyle'),back=outfitItem('back'),
+      bottoms=outfitItem('bottoms'),aura=outfitItem('aura'),
       hairStyle=outfitItem('hairStyle');
   var hatCss=(typeof HATS!=='undefined'&&HATS[state.hatColor])
     ?HATS[state.hatColor].css:'#274b63';
@@ -4716,13 +4847,25 @@ function drawAvatar2D(g,cx,feetY,h){
   }
   /* legs + shoes */
   [-1,1].forEach(function(s){
-    rr(s*0.58-0.4,0.85,0.8,1.25,0.32,theme.pants);
+    rr(s*0.58-0.4,0.85,0.8,1.25,0.32,bottoms.css||theme.pants);
     rr(s*0.58-0.34,0.52,0.68,0.5,0.2,'#f7ead2');
     ell(s*0.62,0.3,0.62,0.36,theme.shoe);
     ell(s*0.62+0.34,0.24,0.4,0.26,'#f7ead2');
     rr(s*0.62-0.58,0.0,1.25,0.2,0.09,'#4a3423');
     line(s*0.62-0.4,0.62,s*0.62+0.42,0.5,0.2,theme.trim);
   });
+  if(aura.id!=='none'){
+    g.strokeStyle=aura.css;g.lineWidth=0.2*u;
+    g.beginPath();g.ellipse(X(0),Y(0.16),2.55*u,0.62*u,0,0,Math.PI*2);g.stroke();
+    for(var ai2=0;ai2<6;ai2++){
+      var aa2=ai2/6*Math.PI*2;
+      circ(Math.cos(aa2)*2.55,0.75+(ai2%2)*0.55,0.24,aura.css);
+    }
+  }
+  if(bottoms.id==='skirtPink'||bottoms.id==='hakama'){
+    poly([[-1.35,2.45],[1.35,2.45],[2.0,0.95],[-2.0,0.95]],bottoms.css);
+    line(-2.0,0.98,2.0,0.98,0.2,bottoms.id==='skirtPink'?'#ffffff':'#e8dcc0');
+  }
   /* arms (sleeves + hands) behind staff, in front of cape */
   [-1,1].forEach(function(s){
     poly([[s*1.05,4.45],[s*1.85,4.25],[s*2.25,2.55],[s*1.35,2.35]],robe.css);
@@ -7497,7 +7640,7 @@ state.cards=data.cards||{};state.vocabCards=data.vocabCards||{};
 state.badges=data.badges||[];
 state.potions=data.potions||0;
 state.hatOwned=data.hatOwned||[0];state.hatColor=data.hatColor||0;
-state.outfit=data.outfit||{hatStyle:0,robe:0,back:0,staff:0,
+state.outfit=data.outfit||{hatStyle:0,robe:0,bottoms:0,back:0,staff:0,aura:0,
 hairStyle:0,hairColor:0,skin:1};
 state.wardrobe=data.wardrobe||{};
 state.playerName=(data.playerName||'').slice(0,16);
@@ -7892,7 +8035,7 @@ drawAvatar2D(g,cv.width/2,cv.height-26,318);
 function showWardrobe(){
 ensureOutfitShape();
 var scroll=panelScrollTop();
-var title=equippedSetTitle();
+var title=equippedSetTitle()||comboTitle();
 var html='<div class="wardrobeTop">'+
 '<canvas id="avatarPreview" width="300" height="380" '+
 'aria-label="目前造型預覽"></canvas>'+
@@ -7900,10 +8043,12 @@ var html='<div class="wardrobeTop">'+
 '目前造型：<b>'+escHtmlMic(outfitSummaryText())+'</b><br>'+
 (title?'已穿上套裝稱號「<b>'+escHtmlMic(title)+'</b>」，會出現在戰績分享卡上。<br>'
 :'集齊主題套裝（買齊部件）可獲得稱號，整套穿上會顯示在戰績卡。<br>')+
-'換裝即時呈現在 3D 角色身上，也會自動存檔。部件是不同剪影（珍奶杯、安全帽、燈籠、平安符…），不只是換顏色。'+
+'換裝即時呈現在 3D 角色身上，也會自動存檔。帽子／上衣／下身／背飾／法杖／光環每槽獨立穿脫，自由混搭出搞笑造型；部件有普通／稀有／史詩／傳說稀有度。'+
 '<div class="panelActions">'+
 '<button class="miniBtn" data-act="outfitRandom">🎲 隨機搭配（已擁有）</button>'+
 '<button class="miniBtn" data-act="openSocial">🏆 看戰績卡</button></div></div></div>';
+html+='<div class="slotNav">'+OUTFIT_CATS.map(function(c){
+return '<a href="#slot-'+c.key+'">'+c.icon+' '+c.name+'</a>';}).join('')+'</div>';
 html+='<h3 style="color:#ffd97a;margin:16px 0 4px">👗 主題套裝（集齊得稱號）</h3>';
 OUTFIT_SETS.forEach(function(set){
 var owned=setOwnedCount(set),done=owned===set.parts.length;
@@ -7928,7 +8073,7 @@ html+='<button class="outfitItem'+(equipped?' equipped':'')+
 });
 html+='</div>';
 OUTFIT_CATS.forEach(function(cat){
-html+='<h3 style="color:#ffd97a;margin:16px 0 4px">'+cat.icon+' '+cat.name+
+html+='<h3 id="slot-'+cat.key+'" style="color:#ffd97a;margin:16px 0 4px">'+cat.icon+' '+cat.name+
 '</h3><div class="outfitGrid">';
 cat.items.forEach(function(it,i){
 var owned=outfitOwned(cat.key,i),equipped=state.outfit[cat.key]===i;
@@ -7937,9 +8082,11 @@ if(it.set){
 var set=OUTFIT_SETS.filter(function(x){return x.id===it.set;})[0];
 if(set)setName='・'+set.name;
 }
-html+='<button class="outfitItem'+(equipped?' equipped':'')+
+var rarity=outfitRarity(it);
+html+='<button class="outfitItem rarity-'+rarity+(equipped?' equipped':'')+
 '" data-act="outfit" data-cat="'+cat.key+'" data-idx="'+i+'">'+
 (it.css?'<span class="swatch" style="background:'+it.css+'"></span>':'')+
+'<span class="rarityTag">'+RARITY_INFO[rarity].name+'</span> '+
 escHtmlMic(it.name)+
 '<small>'+(equipped?'穿戴中':(owned?'已擁有・點我換上':it.price+' 金幣'))+
 (it.season?'・'+it.season:'')+setName+'</small></button>';
