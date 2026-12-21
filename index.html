@@ -591,7 +591,10 @@
   <div id="shopBanner" class="hidden"></div>
   <div id="shopClerk"></div>
   <div id="shopItems"></div>
-  <button class="miniBtn" id="shopVocabBtn" style="align-self:flex-start">🔤 商品單字點讀</button>
+  <div style="display:flex;gap:7px;flex-wrap:wrap">
+    <button class="miniBtn" id="shopClerkTtsBtn">🔊 聽店員說話</button>
+    <button class="miniBtn" id="shopVocabBtn">🔤 商品單字點讀</button>
+  </div>
   <div>
     <div style="font-size:11.5px;color:#9fd8c9;line-height:1.2" id="shopOrderHint">選好商品，唸點餐句（唸越準折扣越多）：</div>
     <div id="shopOrderEn"></div>
@@ -6674,6 +6677,7 @@ function speak(text,rate,lang){
     return true;
   }catch(e){return false;}
 }
+function stopSpeech(){try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
 var recognition=null,listening=false,activeMicBtn=null;
 /* micStatus: unknown | granted | denied | unsupported | typing.
    Anti-loop rule (friend's iPhone report, 2026-12-18): hard mic
@@ -7243,6 +7247,7 @@ function openPanel(title,html){
 function closePanel(){
   state.panelOpen=false;
   $('panel').classList.add('hidden');
+  stopSpeech();
   stopMic();
 }
 function showQuests(){
@@ -8699,10 +8704,10 @@ $('panelBody').addEventListener('click',function(e){
   }
   else if(act==='openHoliday'){showHoliday();}
   else if(act==='holidayStop'){startHolidayStop(+btn.dataset.idx);}
-  else if(act==='holidayBack'){showHoliday();}
+  else if(act==='holidayBack'){stopSpeech();showHoliday();}
   else if(act==='holidayNpcTts'){if(holidaySession)speak(holidaySession.npcLine.npc,0.85,curLang());}
   else if(act==='holidayTts'){if(holidaySession)speak(holidaySession.sentence.en,0.8,curLang());}
-  else if(act==='holidayNext'){if(holidaySession){holidaySession.stage=1;holidaySession.log='';renderHolidayStage();}}
+  else if(act==='holidayNext'){stopSpeech();if(holidaySession){holidaySession.stage=1;holidaySession.log='';renderHolidayStage();}}
   else if(act==='holidayHint'){if(holidaySession){holidaySession.hint=Math.min(3,(holidaySession.hint||0)+1);renderHolidayStage();}}
   else if(act==='holidayMic'){
     var hlog=$('holidayLog');
@@ -9373,6 +9378,7 @@ function openDialogue(poi){
   },250);
 }
 function closeDialogue(){
+  stopSpeech();
   state.dialogue=null;
   $('dialogue').classList.add('hidden');
   if(!state.battle)document.body.classList.remove('focused');
@@ -9431,7 +9437,7 @@ $('dlgTtsBtn').addEventListener('click',function(){
   speak(line.response.en,0.8);
 });
 $('dlgNpcTtsBtn').addEventListener('click',function(){
-  if(state.dialogue)speak(state.dialogue.currentLine.npc,0.85);
+  if(state.dialogue&&!listening)speak(state.dialogue.currentLine.npc,0.85,curLang());
 });
 $('dlgTypeBtn').addEventListener('click',function(){
   var v=$('dlgTypeInput').value.trim();
@@ -9502,7 +9508,15 @@ function renderShop(){
     :sent.zh+'　— 唸對成交，'+Math.round(PERFECT_SCORE*100)+'% 以上八折、'+
       Math.round(VERY_GOOD_SCORE*100)+'% 以上九折');
 }
+function shopGreetText(shop){
+  return curLang()==='en'?shop.def.greet:SHOP_I18N[curLang()].greet;
+}
+function speakShopGreet(){
+  if(!state.shop||listening)return false;
+  return speak(shopGreetText(state.shop),0.85,curLang());
+}
 function openShop(shop){
+  stopSpeech();
   state.shop=shop;
   var featured=shop.def.items.findIndex(function(x){return x.featured;});
   state.shopItem=featured>=0?featured:0;
@@ -9517,8 +9531,12 @@ function openShop(shop){
   $('shopLog').textContent=(shop.def.sponsored?'⭐ 贊助據點：':'')+
     '選商品，唸'+langName()+'點餐句，唸越準折扣越多！';
   beep(784,0.14,'triangle',0.09);
+  /* clerk greeting: entering the shop is a user gesture, so TTS may play;
+     previously the greeting was only rendered as text, never spoken */
+  setTimeout(function(){if(state.shop===shop)speakShopGreet();},250);
 }
 function closeShop(){
+  stopSpeech();
   state.shop=null;
   $('shopPanel').classList.add('hidden');
   if(!state.battle&&!state.dialogue&&!state.chestPuzzle){
@@ -9575,7 +9593,12 @@ $('shopMicBtn').addEventListener('click',function(){
 $('shopTtsBtn').addEventListener('click',function(){
   if(!state.shop)return;
   state.shopRecallReveal=true;renderShop();
-  speak(shopOrderSentence(state.shop.def.items[state.shopItem]).en,0.8);
+  if(!listening)speak(shopOrderSentence(state.shop.def.items[state.shopItem]).en,0.8,curLang());
+});
+$('shopClerkTtsBtn').addEventListener('click',function(){
+  if(!state.shop)return;
+  if(listening){$('shopLog').textContent='麥克風聆聽中，先唸完再聽店員說話。';return;}
+  speakShopGreet();
 });
 $('shopTypeBtn').addEventListener('click',function(){
   var v=$('shopTypeInput').value.trim();
@@ -10802,6 +10825,8 @@ if(/[?&]ylqtest=1(?:&|$)/.test(location.search)){
     completeHolidayStop:completeHolidayStop,
     getHolidaySession:function(){return holidaySession;},
     dailyGoalPct:dailyGoalPct,openDialogue:openDialogue,openBattle:openBattle,
+    openShop:openShop,closeShop:closeShop,speakShopGreet:speakShopGreet,
+    getShopList:function(){return shopList;},
     buyOrEquipOutfit:buyOrEquipOutfit,OUTFIT_CATS:OUTFIT_CATS,
     OUTFIT_SETS:OUTFIT_SETS,equippedSetTitle:equippedSetTitle,
     outfitSummaryText:outfitSummaryText,drawShareCard:drawShareCard,
