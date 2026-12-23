@@ -175,7 +175,8 @@
     bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 92px);
     min-height:52px;padding:10px 20px;border:0;border-radius:999px;font-size:15.5px;font-weight:800;
     background:linear-gradient(180deg,#7ee0c3,#2fae8c);color:#06231c;box-shadow:0 8px 24px rgba(0,0,0,.4);
-    max-width:92vw;white-space:normal;line-height:1.3}
+    max-width:92vw;white-space:normal;line-height:1.3;animation:interactPulse 1.6s ease-in-out infinite}
+  @keyframes interactPulse{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.4),0 0 0 0 rgba(126,224,195,.55)}50%{box-shadow:0 8px 24px rgba(0,0,0,.4),0 0 0 12px rgba(126,224,195,0)}}
   #panelCard{max-width:560px}
   #panelBody{font-size:14px;line-height:1.6;color:#ece5d2}
   .practiceSummary{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0}
@@ -736,7 +737,7 @@
       <li><b>移動</b>：手機左下搖桿／桌機 WASD；拖動畫面轉視角；右下「找怪物」自動前往</li>
       <li><b>戰鬥</b>：元素綁句子類型 — 火＝勇氣句、冰＝冷靜句、雷＝行動句、光＝希望句。選對弱點傷害加倍，連續唸對有連擊加成；題型不只照字唸，還有聽力選意思、影子跟讀、遮字回想（唸過的句子只給中文自己想，獎勵加倍）與造句題</li>
       <li><b>載具</b>：走近路邊滑板車／腳踏車／機車，唸指令（例如 “Ride the scooter”）上車，唸越準速度越快；<b>下車按畫面下方「下車」按鈕，或唸 “Stop here”</b>，騎乘中 HUD 也會常駐提示，遇怪物自動下車戰鬥。滑板車免費，腳踏車／機車解鎖後可在設定隨處召喚</li>
-      <li><b>進店</b>：走近早餐店／便利商店／珍珠奶茶店（松竹路還有蒔補門市），唸 “Come in” 或按「直接進入」走進店內，在櫃台唸點餐句；<b>離開按畫面下方「離開」按鈕，或唸 “Goodbye”</b>，店內 HUD 也會常駐提示</li>
+      <li><b>進店</b>：走近有「🚪可進入」標籤、地面綠色發光門墊的店家（松竹路還有蒔補門市），點畫面下方提示泡泡，唸 “Come in” 或按「直接進入」走進店內，在櫃台唸點餐句；<b>離開按畫面下方「離開」按鈕，或唸 “Goodbye”</b>，店內 HUD 也會常駐提示</li>
       <li><b>生活互動</b>：小地圖青色點是互動點（便利商店、早餐店、公車站…），走近按提示，用所選語言完成對話可回血、賺金幣、收集單字卡</li>
       <li><b>探索度</b>：靠淨化怪物、完成互動、到達地標、開寶箱推進，25／50／75／100% 有獎勵；探索達 50% 解鎖下一街區（松竹路→台中車站→逢甲夜市→西門町）；金點寶箱要解謎（考你唸過的句子），答對獎勵加倍</li>
       <li><b>日常據點</b>：小地圖橘點是商店（珍奶／漢堡／超商／藥局／服飾／早餐），進店唸所選語言點餐，商品可回血、加速、治異常、加護盾與裝備；金色招牌的珍奶店是<b>贊助據點示範</b>（未來商家合作廣告位）</li>
@@ -3595,9 +3596,18 @@ function buildStorefront(){
   });
   addBox(solid,4.4,2.0,2.0,-5.6,1.0,6.2,0.1,0xc9a06a);
   addBox(solid,4.4,2.0,2.0,5.6,1.0,6.2,-0.1,0xc9a06a);
+  /* glowing entrance mat + chevron arrows: walk here, tap the prompt */
+  addBox(glow,7.6,0.32,5.6,0,0.24,10.6,0,0x2fae8c);
+  addBox(glow,6.6,0.36,4.6,0,0.3,10.6,0,0x7ee0c3);
+  [14.6,17.4,20.2].forEach(function(z,i){
+    addBox(glow,3.4,0.34,1.05,-1.45,0.34,z,0.72,i===1?0xffd97a:0x3ec6a7);
+    addBox(glow,3.4,0.34,1.05,1.45,0.34,z,-0.72,i===1?0xffd97a:0x3ec6a7);
+  });
   mergedMesh(solid,solidMat,true);
   mergedMesh(glow,glowMat,false);
   mergedMesh(glass,glassMat,false);
+  var enterTag=textSprite('🚪 可進入・走近點提示唸 Come in',{height:3.1,fontSize:38,color:'#06231c',bg:'rgba(126,224,195,.95)',border:'#1f8a70'});
+  enterTag.position.set(0,7.4,8.6);scene.add(enterTag);
   var sign=textSprite('蒔 補',{height:3.6,fontSize:52,color:'#ffe9b8',bg:'rgba(90,58,32,.0)',border:'rgba(0,0,0,0)'});
   sign.position.set(0,9.9,4.6);scene.add(sign);
 }
@@ -3761,6 +3771,13 @@ function buildShops(){
     addBox(solid,3.2,4.6,0.4,-2.8,2.3,2.35,0,0x3a3230);         /* 門 */
     addBox(glow,4.6,3.0,0.35,2.9,2.6,2.35,0,0xd8f2f8);          /* 櫥窗 */
     addBox(solid,5.5,1.1,1.6,0,0.55,4.4,0,0xd8c8a8);            /* 櫃台 */
+    /* glowing entrance mat + chevrons in front of the door */
+    addBox(glow,6.8,0.3,5.2,-2.8,0.22,6.4,0,0x2fae8c);
+    addBox(glow,5.8,0.34,4.2,-2.8,0.28,6.4,0,0x7ee0c3);
+    [9.8,12.3,14.8].forEach(function(z,i){
+      addBox(glow,3.0,0.32,0.95,-4.05,0.32,z,0.72,i===1?0xffd97a:0x3ec6a7);
+      addBox(glow,3.0,0.32,0.95,-1.55,0.32,z,-0.72,i===1?0xffd97a:0x3ec6a7);
+    });
     if(def.sponsored){
       addBox(glow,12.4,0.5,0.8,0,6.85,2.45,0,0xffd97a);
       addBall(glow,0.9,-5.4,7.6,2.4,0xffd97a,1);
@@ -3783,10 +3800,12 @@ function buildShops(){
     cap.position.y=5.65;npc.add(cap);
     npc.position.set(0,0,6.2);
     group.add(npc);
-    var ring=new THREE.Mesh(new THREE.TorusGeometry(5.4,0.34,8,36),
-      new THREE.MeshBasicMaterial({color:def.sponsored?0xffd97a:0xf28c3c,transparent:true,opacity:0.9}));
-    ring.rotation.x=Math.PI/2;ring.position.y=0.45;ring.position.z=4.5;group.add(ring);
-    var label=textSprite(def.icon+' '+def.name+(def.sponsored?' ⭐贊助據點':''),
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(7.4,0.42,8,40),
+      new THREE.MeshBasicMaterial({color:0x3ec6a7,transparent:true,opacity:0.95}));
+    ring.rotation.x=Math.PI/2;ring.position.y=0.5;ring.position.z=6.4;group.add(ring);
+    var enterTag=textSprite('🚪 可進入',{height:2.9,fontSize:40,color:'#06231c',bg:'rgba(126,224,195,.95)',border:'#1f8a70'});
+    enterTag.position.set(-2.8,8.6,5.2);group.add(enterTag);
+    var label=textSprite(def.icon+' '+def.name+' 🚪可進入'+(def.sponsored?' ⭐贊助據點':''),
       {height:3.8,fontSize:40,color:def.sponsored?'#3a2703':'#fff2e0',
        bg:def.sponsored?'rgba(255,217,122,.94)':'rgba(90,45,20,.8)',
        border:def.sponsored?'#8a6d2f':'rgba(242,140,60,.85)'});
@@ -6503,22 +6522,32 @@ function drawMinimap(){
     mm.fillStyle='#7ee0c3';mm.strokeStyle='#06231c';mm.lineWidth=1;
     mm.beginPath();mm.arc(x,y,2.6,0,7);mm.fill();mm.stroke();
   });
-  /* daily-life shops: orange squares, sponsored = gold star */
+  /* enterable shops: teal door badge 「入」 (sponsored keeps gold star) */
   shopList.forEach(function(shop){
     var x=C+shop.pos.x*scale,y=C+shop.pos.z*scale;
+    mm.strokeStyle='rgba(126,224,195,.9)';mm.lineWidth=2;
+    mm.beginPath();mm.arc(x,y,9,0,7);mm.stroke();
     if(shop.def.sponsored){
       mm.fillStyle='#ffd97a';mm.strokeStyle='#8a6d2f';mm.lineWidth=1.6;
       mm.beginPath();mm.arc(x,y,6.5,0,7);mm.fill();mm.stroke();
       mm.fillStyle='#3a2703';mm.font='bold 10px sans-serif';mm.textAlign='center';
       mm.fillText('★',x,y+3.5);
     }else{
-      mm.fillStyle='#f28c3c';mm.strokeStyle='#5c2e0e';mm.lineWidth=1.3;
-      mm.fillRect(x-4,y-4,8,8);mm.strokeRect(x-4,y-4,8,8);
+      mm.fillStyle='#2fae8c';mm.strokeStyle='#06231c';mm.lineWidth=1.4;
+      mm.beginPath();mm.arc(x,y,6.5,0,7);mm.fill();mm.stroke();
+      mm.fillStyle='#ffffff';mm.font='bold 9px sans-serif';mm.textAlign='center';
+      mm.fillText('入',x,y+3.2);
     }
   });
-  /* store */
-  mm.fillStyle='#ffd97a';mm.beginPath();mm.arc(C,C,4.5,0,7);mm.fill();
-  mm.strokeStyle='#8a6d2f';mm.lineWidth=1.5;mm.stroke();
+  /* store (enterable) */
+  if(state.districtId==='songzhu'){
+    mm.strokeStyle='rgba(126,224,195,.95)';mm.lineWidth=2.2;
+    mm.beginPath();mm.arc(C,C+12*scale,10.5,0,7);mm.stroke();
+    mm.fillStyle='#8a5f3a';mm.beginPath();mm.arc(C,C+12*scale,7,0,7);mm.fill();
+    mm.strokeStyle='#ffd97a';mm.lineWidth=1.6;mm.stroke();
+    mm.fillStyle='#ffe9b8';mm.font='bold 9px sans-serif';mm.textAlign='center';
+    mm.fillText('蒔',C,C+12*scale+3.2);
+  }
   /* monsters */
   monsters.forEach(function(m){
     if(!m.alive)return;
@@ -10776,7 +10805,7 @@ function interiorExitCommand(){
 function interiorHelpHtml(){
   var enter=interiorEnterCommand(),exit=interiorExitCommand();
   return '<b>🏠 店內操作說明</b><br>'+
-    '・走近早餐店／便利商店／珍珠奶茶店（松竹路另有蒔補門市），按提示唸「'+enter.en+'」（或打字、或按「直接進入」）進店。<br>'+
+    '・看到地面<b>綠色發光門墊＋箭頭</b>和「🚪可進入」標籤就是入口：走近店家（不用站精準位置），畫面下方會跳提示泡泡，點它唸「'+enter.en+'」（或打字、或按「直接進入」）進店。小地圖上的「入」徽章也是可進店家。<br>'+
     '・店內用搖桿／WASD 走動，走到櫃台前按「🧾 到櫃台點餐」，唸點餐句（聽示範跟讀、學過的句子遮字回想），唸越準折扣越多。<br>'+
     '・<b>離開店內：按畫面下方「離開」按鈕，或點「🎙 唸 '+exit.en+'」說「'+exit.en+'」</b>，回到進店前的位置。店內 HUD 會常駐提示，不用怕忘記怎麼出去。';
 }
@@ -10808,17 +10837,43 @@ function disposeInterior(){
   });
   interiorSprites=[];
 }
-function interiorClerkMesh(color){
+function interiorClerkMesh(color,tpl,isCustomer){
   var npc=new THREE.Group();
-  var robe=new THREE.Mesh(new THREE.ConeGeometry(1.8,4.6,12),
-    new THREE.MeshStandardMaterial({color:color,roughness:0.8,flatShading:true}));
-  robe.position.y=2.3;robe.castShadow=true;npc.add(robe);
-  var head=new THREE.Mesh(new THREE.SphereGeometry(1.2,16,12),
-    new THREE.MeshStandardMaterial({color:0xf2c9a0,roughness:0.65}));
-  head.position.y=5.4;npc.add(head);
-  var cap=new THREE.Mesh(new THREE.SphereGeometry(1.28,16,8,0,Math.PI*2,0,Math.PI*0.45),
-    new THREE.MeshStandardMaterial({color:color,roughness:0.85}));
-  cap.position.y=5.65;npc.add(cap);
+  function part(geo,col,x,y,z,rz){
+    var m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:col,roughness:0.8,flatShading:true}));
+    m.position.set(x,y,z);if(rz)m.rotation.z=rz;m.castShadow=true;npc.add(m);return m;
+  }
+  part(new THREE.ConeGeometry(1.8,4.6,12),color,0,2.3,0);                 /* robe */
+  part(new THREE.BoxGeometry(1.9,2.6,0.35),isCustomer?color:(tpl==='shibu'?0xf2e4c8:(tpl==='tea'?0xffffff:0xf6efe0)),0,2.9,1.28); /* apron */
+  part(new THREE.BoxGeometry(1.95,0.42,0.4),isCustomer?0xffffff:color,0,4.05,1.3); /* apron strap */
+  [-1,1].forEach(function(sgn){
+    part(new THREE.ConeGeometry(0.48,2.7,8),color,sgn*1.85,3.35,0.35,sgn*0.85); /* arms */
+    part(new THREE.SphereGeometry(0.42,10,8),0xf2c9a0,sgn*2.75,2.35,0.55);      /* hands */
+  });
+  part(new THREE.SphereGeometry(1.2,16,12),0xf2c9a0,0,5.4,0);               /* head */
+  [-1,1].forEach(function(sgn){
+    var eye=new THREE.Mesh(new THREE.SphereGeometry(0.15,8,8),
+      new THREE.MeshBasicMaterial({color:0x22303a}));
+    eye.position.set(sgn*0.44,5.58,1.1);npc.add(eye);
+    part(new THREE.SphereGeometry(0.3,8,6),0xf2a0a0,sgn*0.78,5.22,0.98);     /* blush */
+  });
+  if(isCustomer){
+    part(new THREE.SphereGeometry(1.28,16,8,0,Math.PI*2,0,Math.PI*0.45),0x3a3230,0,5.65,0);
+  }else if(tpl==='shibu'){
+    part(new THREE.SphereGeometry(1.3,16,8,0,Math.PI*2,0,Math.PI*0.5),0x2e2622,0,5.68,-0.08); /* hair */
+    part(new THREE.SphereGeometry(0.55,10,8),0x2e2622,0,6.75,-0.55);          /* bun */
+    part(new THREE.CylinderGeometry(0.16,0.16,1.7,6),0xc96a3c,0,6.85,-0.55,1.2); /* hairpin */
+  }else if(tpl==='tea'){
+    part(new THREE.SphereGeometry(1.3,16,8,0,Math.PI*2,0,Math.PI*0.5),0x5a4030,0,5.68,-0.08);
+    part(new THREE.TorusGeometry(1.12,0.22,8,18),0xd86a8a,0,6.05,0).rotation.x=Math.PI/2.4; /* headband */
+  }else if(tpl==='breakfast'){
+    part(new THREE.CylinderGeometry(1.05,1.18,0.85,14),0xffffff,0,6.35,0);    /* chef cap */
+    part(new THREE.SphereGeometry(1.05,14,10),0xffffff,0,6.85,0);
+  }else{
+    part(new THREE.SphereGeometry(1.28,16,8,0,Math.PI*2,0,Math.PI*0.45),color,0,5.65,0);
+    part(new THREE.BoxGeometry(1.7,0.28,1.1),color,0,5.95,1.25);              /* cap brim */
+    part(new THREE.BoxGeometry(0.55,0.75,0.12),0xffd97a,0.62,3.55,1.52);      /* name badge */
+  }
   return npc;
 }
 function buildInterior(shop){
@@ -10855,6 +10910,44 @@ function buildInterior(shop){
   addBox(glow,3.4,1.7,0.35,-5.5,4.4,-13.75,0,0xfff2c4);   /* menu board */
   addBox(glow,3.4,1.7,0.35,0,4.4,-13.75,0,0xffffff);
   addBox(glow,3.4,1.7,0.35,5.5,4.4,-13.75,0,0xffe9b8);
+  /* --- shared decor: trim, posters, clock, menu text, window street view --- */
+  addBox(solid,36,2.2,0.35,0,1.1,-13.95,0,accent);                 /* wainscot back */
+  addBox(solid,0.35,2.2,30,-17.55,1.1,0,0,accent);
+  addBox(solid,0.35,2.2,30,17.55,1.1,0,0,accent);
+  addBox(glow,36,0.32,0.4,0,2.35,-13.9,0,0xffd97a);                /* gold trim line */
+  [-14.5,14.5].forEach(function(x){                                /* framed posters */
+    addBox(solid,4.4,5.6,0.3,x,6.6,-13.9,0,0x6a4a30);
+    addBox(glow,3.7,4.9,0.34,x,6.6,-13.88,0,x<0?0xf6d98a:0xbfe6d8);
+    addBall(glow,1.05,x,7.5,-13.7,x<0?0xc96a3c:0x2fae8c,0.9);
+    addBox(glow,2.6,0.5,0.36,x,5.2,-13.7,0,0xffffff);
+  });
+  addCyl(solid,1.55,1.55,0.35,20,11.8,8.6,-13.85,0,0x6a4a30,Math.PI/2); /* wall clock */
+  addCyl(glow,1.32,1.32,0.4,20,11.8,8.6,-13.82,0,0xffffff,Math.PI/2);
+  addBox(solid,0.16,1.0,0.14,11.8,8.95,-13.55,0,0x22303a,0,0.5);
+  addBox(solid,0.16,0.8,0.14,12.15,8.6,-13.55,0,0x22303a,0,-1.1);
+  [-11,0,11].forEach(function(x){                                  /* lamp shades + floor glow */
+    addCone(solid,1.55,1.15,14,x,8.65,-2,0,accent);
+    addCyl(glow,3.1,3.1,0.1,20,x,0.32,-2,0,0xffe2ae);
+  });
+  [-17.5,17.5].forEach(function(x){                                /* window frames + street view */
+    [-8,0,8].forEach(function(z,wi){
+      addBox(solid,0.45,5.2,0.5,x,6.2,z-2.85,0,0x8a6a4a);
+      addBox(solid,0.45,5.2,0.5,x,6.2,z+2.85,0,0x8a6a4a);
+      addBox(solid,0.45,0.5,6.2,x,8.75,z,0,0x8a6a4a);
+      addBox(glow,0.3,2.6,1.7,x+(x<0?-1.5:1.5),4.6,z-1.4,0,[0xe8b48a,0xa8c8e0,0xf2d8a0][wi]);
+      addBall(glow,1.15,x+(x<0?-1.5:1.5),5.6,z+1.6,0x6fae5c,0.95);
+    });
+  });
+  addBox(solid,7.5,0.16,15,0,0.3,3.5,0,accent);                    /* entry runner carpet */
+  addBox(glow,6.3,0.2,13.8,0,0.34,3.5,0,tpl==='shibu'?0xd9b98a:0xf6efe0);
+  [-6,0,6].forEach(function(z){addBox(solid,36,0.7,0.9,0,10.55,z,0,0x8a6a4a);}); /* ceiling beams */
+  /* counter front panels + register + bell + plant */
+  for(var cp=-3;cp<=3;cp++)addBox(solid,2.0,1.9,0.22,cp*2.35,1.35,-8.22,0,cp%2?accent:0xc9a06a);
+  addBox(solid,2.6,1.5,2.0,7.3,3.85,-9.8,0,0x33383f);
+  addBox(glow,1.9,1.1,0.25,7.3,4.95,-10.55,0,0x9fe8c9);
+  addBall(glow,0.5,-7.3,3.35,-8.9,0xffd97a,0.75);
+  addCyl(solid,0.75,0.95,1.0,10,-8.6,3.6,-10.2,0,0xa86a4a);
+  addBall(solid,1.05,-8.6,4.75,-10.2,0x4e8f42,0.95);
   if(tpl==='breakfast'){
     /* griddle with steam-coloured top + ingredient boxes + tables/chairs */
     addBox(solid,7.5,1.1,3.4,-9.5,3.1,-11.8,0,0x4a545c);
@@ -10862,6 +10955,9 @@ function buildInterior(shop){
     [-13,-10.5,-8].forEach(function(x,i){
       addBall(glow,0.75,x,4.35,-11.8,[0xffffff,0xf6d98a,0xe8a87c][i],0.55);});
     addCyl(solid,1.5,1.5,3.4,12,10.5,1.7,-11.8,0,0xb8bcc0);   /* soy-milk pot */
+    for(var eg=0;eg<8;eg++)addBall(glow,0.42,-13.6+(eg%4)*1.05,3.35,-9.0+Math.floor(eg/4)*1.0,0xfff2dc,0.85); /* egg crate */
+    addBox(solid,4.6,0.5,2.6,-12.1,2.85,-8.5,0,0xc9a06a);
+    [-4,4].forEach(function(x){addCyl(glow,0.55,0.45,1.5,10,x,3.85,-9.0,0,0xe2543e);}); /* sauce bottles */
     addCyl(glow,1.35,1.35,0.35,12,10.5,3.55,-11.8,0,0xfff6e0);
     [[-10,2],[0,4],[10,2],[-5,-3],[6,-3]].forEach(function(t){
       addBox(solid,4.6,0.4,3.4,t[0],2.2,t[1],0,0xe8dcc2);
@@ -10888,6 +10984,8 @@ function buildInterior(shop){
     addBox(solid,3.2,1.9,2.4,6.8,3.9,-9.6,0,0x33383f);       /* register */
     addBox(glow,2.2,1.4,0.3,6.8,5.35,-10.4,0,0x9fe8c9);
     addBox(glow,7.5,0.55,0.5,0,7.6,-13.8,0,0x2fae8c);
+    for(var bt=0;bt<10;bt++)addCyl(glow,0.34,0.34,1.25,8,-14.6+bt*1.35,2.1,-11.55,0,[0xe2543e,0x4a7fb8,0x3c9e6e,0xf2c95c][bt%4]); /* fridge drinks */
+    [-10.5,0,10.5].forEach(function(x){addBox(glow,3.4,0.5,0.3,x,6.15,4.6,0,0xffd97a);}); /* shelf price tags */
   }else if(tpl==='tea'){
     /* bar counter, sealing machine, cup stacks, waiting seats */
     addBox(solid,4.6,2.6,2.6,-6.2,4.2,-10.2,0,0x8a9296);     /* sealing machine */
@@ -10908,6 +11006,8 @@ function buildInterior(shop){
         addBox(solid,0.4,1.15,0.4,t[0]+dx,0.58,t[1],0,0x6a5a52);});
     });
     addBox(glow,10,0.55,0.5,0,7.6,-13.8,0,0xd86a8a);
+    [-9.5,-8.2,8.6,9.9].forEach(function(x,i){addCyl(glow,0.62,0.62,1.7,10,x,3.95,-10.3,0,[0xf2c95c,0xd86a8a,0x8a5a2e,0x7cc7ee][i]);}); /* flavor jars */
+    for(var st=0;st<6;st++)addCyl(glow,0.11,0.11,2.2,6,3.9+st*0.34,4.15,-8.85,0,st%2?0xd86a8a:0x7cc7ee,0,0.18); /* straws */
   }else{ /* shibu: herb cabinets, soup-pack display, warm wood */
     [-12.5,-6.5,6.5,12.5].forEach(function(x){
       addBox(solid,5.2,8.6,1.8,x,4.3,-13.0,0,0x7a5230);
@@ -10932,20 +11032,38 @@ function buildInterior(shop){
         addBox(solid,0.4,1.2,0.4,t[0]+dx,0.6,t[1],0,0x5a4030);});
     });
     addBox(glow,12,0.55,0.5,0,7.6,-13.8,0,0xc96a3c);
+    [-12.5,-6.5,6.5,12.5].forEach(function(x){ /* drawer labels + herb jars on cabinets */
+      for(var r2=0;r2<4;r2++)for(var c2=0;c2<3;c2++)
+        addBox(glow,0.72,0.5,0.36,x-1.65+c2*1.65,1.85+r2*1.95,-11.82,0,0xfff2dc);
+      addCyl(glow,0.62,0.62,1.35,10,x-1.2,9.55,-13.0,0,0xd9b98a);
+      addCyl(glow,0.62,0.62,1.35,10,x+1.2,9.55,-13.0,0,0x9c6b42);
+    });
+    [-12,-9.5,-7,7,9.5,12].forEach(function(x){addBox(glow,1.25,0.85,0.92,x,4.7,-4.5,0,0xc96a3c);}); /* soup-pack labels */
+    for(var nn=0;nn<7;nn++)addBox(solid,3.4,3.6,0.28,-10.2+nn*3.4,8.9,13.9,0,nn%2?0x8a5f3a:0xf2e4c8); /* noren curtain */
   }
   var sm=new THREE.Mesh(mergeGeos(solid),solidMat);
   sm.castShadow=true;sm.receiveShadow=true;g.add(sm);
   if(glow.length)g.add(new THREE.Mesh(mergeGeos(glow),glowMat));
-  interiorClerk=interiorClerkMesh(accent);
+  interiorClerk=interiorClerkMesh(accent,tpl,false);
   interiorClerk.position.set(0,0,-12.2);
   g.add(interiorClerk);
   /* one waiting customer for life */
-  var cust=interiorClerkMesh(tpl==='shibu'?0x7a9e6e:0x4a7fb8);
+  var cust=interiorClerkMesh(tpl==='shibu'?0x7a9e6e:0x4a7fb8,tpl,true);
   cust.scale.setScalar(0.92);cust.position.set(-6.5,0,-5.6);cust.rotation.y=Math.PI;
   g.add(cust);
   var ring=new THREE.Mesh(new THREE.TorusGeometry(4.6,0.32,8,36),
     new THREE.MeshBasicMaterial({color:0x3ec6a7,transparent:true,opacity:0.9}));
   ring.rotation.x=Math.PI/2;ring.position.set(0,0.45,-6.2);g.add(ring);
+  /* readable menu board with real item names/prices */
+  var menuText=(def.items||[]).map(function(it){return it.name+' $'+it.price;}).join('　');
+  if(menuText){
+    var menu=textSprite('📋 '+menuText,{height:2.7,fontSize:36,color:'#3a2703',
+      bg:'rgba(255,246,220,.96)',border:'#c9a06a'});
+    menu.position.set(0,6.9,-13.4);g.add(menu);interiorSprites.push(menu);
+  }
+  var openSign=textSprite(tpl==='shibu'?'🍵 慢慢來・好好照顧自己':'✨ 歡迎光臨 Welcome!',
+    {height:2.5,fontSize:36,color:'#fff7e0',bg:'rgba(90,45,20,.85)',border:'rgba(255,217,122,.9)'});
+  openSign.position.set(-11.5,8.7,-13.4);g.add(openSign);interiorSprites.push(openSign);
   var label=textSprite(def.icon+' '+def.name+'・店內',
     {height:3.6,fontSize:40,color:'#fff2e0',bg:'rgba(90,45,20,.82)',
      border:'rgba(242,201,92,.9)'});
@@ -19868,8 +19986,8 @@ function animate(){
     state.nearVehicle=(!state.interior&&!ensureVehicles().riding&&nearestVehicleD<24)?nearestVehicle:null;
     state.nearVocab=(!state.interior&&!state.nearVehicle&&nearestVocabD<24&&nearestVocabD<=Math.min(nearestPoiD,nearestShopD)+4)
       ?nearestVocab:null;
-    state.nearShop=(!state.interior&&!state.nearVehicle&&!state.nearVocab&&nearestShopD<30&&nearestShopD<=nearestPoiD)?nearestShop:null;
-    state.nearStore=!state.interior&&!state.nearVehicle&&!state.nearVocab&&!state.nearShop&&storeD<24;
+    state.nearShop=(!state.interior&&!state.nearVehicle&&!state.nearVocab&&nearestShopD<54&&nearestShopD<=nearestPoiD+20)?nearestShop:null;
+    state.nearStore=!state.interior&&!state.nearVehicle&&!state.nearVocab&&!state.nearShop&&storeD<50;
     state.nearPoi=(!state.interior&&!state.nearVehicle&&!state.nearVocab&&!state.nearShop&&!state.nearStore&&nearestPoiD<27)?nearestPoi:null;
     if(interiorClerk)interiorClerk.position.y=reduced?0:Math.abs(Math.sin(elapsed*2.2))*0.3;
     var ib=$('interactBtn');
@@ -19881,10 +19999,10 @@ function animate(){
         :state.nearVocab
         ?'🔤 '+state.nearVocab.source+'單字牌：點讀「'+state.nearVocab.zh+'」'
         :state.nearShop
-        ?state.nearShop.def.icon+' '+state.nearShop.def.name+'：唸「'+interiorEnterCommand().en+'」進店點餐'+
+        ?'🚪 '+state.nearShop.def.icon+' '+state.nearShop.def.name+' 可進入：點我唸「'+interiorEnterCommand().en+'」進店點餐'+
           (state.nearShop.def.sponsored?' ⭐贊助據點':'')
         :state.nearStore
-        ?'🍵 蒔補門市：唸「'+interiorEnterCommand().en+'」進店'
+        ?'🚪 🍵 蒔補門市 可進入：點我唸「'+interiorEnterCommand().en+'」進店'
         :state.nearPoi.def.icon+' '+state.nearPoi.def.name+'：唸'+langName()+'互動'+
           (state.nearPoi.done?'（已完成）':'');
       ib.classList.remove('hidden');
