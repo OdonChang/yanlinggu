@@ -1804,7 +1804,7 @@ var state={started:false,over:false,hp:100,maxHp:100,coins:0,exp:0,purified:0,
   practice:null,listeningMission:null,listeningStats:{attempts:0,correct:0,byType:{}},
   nearVocab:null,vocabPoint:null,recallHint:0,chainRewarded:[],chainFlags:{},chainInit:false,shopRecallReveal:false,
   nextBattleBonus:1,chestHint:false,geoUnlocked:{},myDistrictId:'',holiday:null,bossRecords:{},
-  eventCount:0,npcDaily:null,explore:{chests:0,landmarks:{},milestones:{},listeningTypes:{}},dailyPack:null,
+  eventCount:0,npcDaily:null,npcBond:{},npcMemory:null,explore:{chests:0,landmarks:{},milestones:{},listeningTypes:{}},dailyPack:null,
   playerName:'',friends:[],
   outfit:{hatStyle:0,robe:0,bottoms:0,back:0,staff:0,aura:0,hairStyle:0,hairColor:0,skin:1},
   wardrobe:{hatStyle:[0,8],robe:[0],bottoms:[0],back:[0],staff:[0],aura:[0],hairStyle:[0],hairColor:[0,1],skin:[0,1,2,3]}};
@@ -3434,7 +3434,8 @@ function buildPOIs(){
     var ring=new THREE.Mesh(new THREE.TorusGeometry(4.6,0.32,8,36),
       new THREE.MeshBasicMaterial({color:0x3ec6a7,transparent:true,opacity:0.85}));
     ring.rotation.x=Math.PI/2;ring.position.y=0.45;group.add(ring);
-    var label=textSprite(def.icon+' '+def.name,
+    var _bond=(def.bondId&&state.npcBond)?state.npcBond[def.bondId]:null;
+  var label=textSprite(def.icon+' '+def.name+(_bond&&_bond.points>0?' '+bondHearts(bondLevel(_bond.points)):''),
       {height:3.6,fontSize:40,color:'#eafff6',bg:'rgba(14,60,50,.78)',border:'rgba(126,224,195,.8)'});
     label.position.y=10.6;group.add(label);
     /* prop by type (merged into group-local collectors) */
@@ -3711,6 +3712,101 @@ function npcDailyState(){
   if(!state.npcDaily.done)state.npcDaily.done={};
   return state.npcDaily;
 }
+/* ---------- NPC 記憶＋親密度難度階梯 ----------
+   親密度 points：成功 +1、完美 +2；Lv1(0)短句慢速全提示、Lv2(3)中句提示減少、
+   Lv3(7)遮字回想語速加快、Lv4(12)情境追問長句。卡住永遠可按聽示範降提示，不懲罰新手。 */
+function npcBondState(){
+  if(!state.npcBond||typeof state.npcBond!=='object')state.npcBond={};
+  if(!state.npcMemory||typeof state.npcMemory!=='object')
+    state.npcMemory={weak:null,reviewDate:''};
+  return state.npcBond;
+}
+function bondRecord(id){
+  var all=npcBondState();
+  if(!all[id])all[id]={points:0,visits:0,lastDate:'',lastScore:0,lastSentence:''};
+  return all[id];
+}
+function bondIdOf(poi){return (poi.def&&poi.def.bondId)||(poi.def&&poi.def.id)||poi.dailyKey||(poi.def&&poi.def.name)||'npc';}
+function bondLevel(points){return points>=12?4:points>=7?3:points>=3?2:1;}
+function bondHearts(lv){var h='';for(var i=0;i<lv;i++)h+='💗';return h;}
+function weakestSentence(){
+  npcBondState();
+  var mem=state.npcMemory;
+  if(mem.reviewDate===todayKey())return null;
+  if(mem.weak&&mem.weak.en&&(mem.weak.count||0)>=1)
+    return {en:mem.weak.en,zh:mem.weak.zh||''};
+  var best=null;
+  Object.keys(state.cards||{}).forEach(function(k){
+    var c=state.cards[k];
+    if(!c||(c.lang||'en')!=='en'||(c.stars||0)<1||(c.stars||0)>=3)return;
+    if((c.best||0)>=0.8&&(c.times||0)<3)return;
+    var score=(c.best||0)-Math.min(0.2,(c.times||0)*0.02);
+    if(!best||score<best._s)best={en:k,zh:c.zh||'',_s:score};
+  });
+  return best?{en:best.en,zh:best.zh}:null;
+}
+function npcMemoryNote(poi,bond,lv){
+  var parts=[];
+  if((state.streak||1)>=2)parts.push('你連續來第 '+state.streak+' 天了');
+  if(bond.visits>=2)parts.push('這是你第 '+(bond.visits+1)+' 次來找我');
+  else if(bond.visits===1)parts.push('上次見過你，今天又來了');
+  var yest=bond.lastDate&&dateDiffDays(todayKey(),bond.lastDate)===1;
+  if(yest&&bond.lastScore>=0.72)parts.push('昨天那句你唸得很順');
+  else if(yest)parts.push('昨天聊過，今天繼續');
+  if(lv>=4)parts.push('你已經是熟客了，今天聊難一點的');
+  else if(lv===3)parts.push('我們熟了，今天試遮字回想');
+  else if(lv===2)parts.push('提示會少一點，你可以的');
+  if(levelOf()>=3&&bond.visits===0)parts.push('聽說你已經 Lv.'+levelOf()+' 了');
+  return parts.length?('💭 '+poi.def.npc+'記得你：'+parts.join('・')+' '):'';
+}
+function applyBondDifficulty(line,lv){
+  line.bondLevel=lv;
+  line.ttsRate=[0,0.75,0.9,1.0,1.05][lv];
+  line.hideZh=lv>=2;
+  line.forceRecall=lv>=3&&!line.quiz;
+  if(lv>=4&&!line.quiz&&curLang()==='en'){
+    line.npc=line.npc+' And what do you think?';
+    line.npcZh=(line.npcZh||'')+' 你覺得呢？';
+    line.en=String(line.en||'').replace(/\.+$/,'')+'. I think it is a good choice.';
+    line.zh=(line.zh||'')+' 我覺得這是很好的選擇。';
+  }
+  return line;
+}
+function refreshNpcLabel(poi){
+  if(!poi.label||!poi.group)return;
+  var bond=bondRecord(bondIdOf(poi)),lv=bondLevel(bond.points);
+  var text=poi.def.icon+' '+poi.def.name+(bond.points>0?' '+bondHearts(lv):'');
+  var nl=textSprite(text,{height:3.2,fontSize:38,color:'#fff7e0',
+    bg:'rgba(40,50,60,.78)',border:'rgba(255,217,122,.8)'});
+  nl.position.copy(poi.label.position);
+  poi.group.remove(poi.label);
+  if(poi.label.material){if(poi.label.material.map)poi.label.material.map.dispose();poi.label.material.dispose();}
+  poi.label=nl;poi.group.add(nl);
+}
+function awardBond(poi,score){
+  var bond=bondRecord(bondIdOf(poi));
+  var before=bondLevel(bond.points);
+  bond.visits++;
+  bond.points+=(score>=PERFECT_SCORE?2:1);
+  bond.lastDate=todayKey();bond.lastScore=score;
+  if(poi.currentLine&&poi.currentLine.response)bond.lastSentence=poi.currentLine.response.en||'';
+  var after=bondLevel(bond.points),bonus=0;
+  if(after>before){
+    bonus=after*10;state.coins+=bonus;
+    addBadge('熟客・'+poi.def.name);
+    burst(poi.pos,0xff8fb3,44);sndWin();
+    toast('💗 '+poi.def.npc+'把你當熟客了！親密度 Lv.'+after+' 新難度解鎖 +'+bonus+' 金幣');
+  }
+  refreshNpcLabel(poi);
+  return {level:after,leveled:after>before,bonus:bonus,points:bond.points};
+}
+function recordWeakSentence(sentence){
+  if(!sentence||!sentence.en||(sentence.lang&&sentence.lang!=='en'))return;
+  npcBondState();
+  var w=state.npcMemory.weak;
+  if(w&&w.en===sentence.en)w.count=(w.count||0)+1;
+  else state.npcMemory.weak={en:sentence.en,zh:sentence.zh||'',count:1};
+}
 var STALL_DIALOGUES={
   '鹹酥雞':{npc:'鹹酥雞老闆',icon:'🍗',lines:[
     {npc:'Welcome! Crispy chicken, spicy or not spicy?',npcZh:'歡迎！鹹酥雞要辣還是不辣？',
@@ -3816,11 +3912,11 @@ function buildInteractiveNPCs(){
     var sd=STALL_DIALOGUES[key];
     var suffix=seenType[key]?'（夜市）':'';
     seenType[key]=true;
-    makeNpcEntry({id:'stall-'+key+'-'+i,icon:sd.icon,name:key+'攤'+suffix,npc:sd.npc,lines:sd.lines},
+    makeNpcEntry({id:'stall-'+key+'-'+i,bondId:'stall:'+key,icon:sd.icon,name:key+'攤'+suffix,npc:sd.npc,lines:sd.lines},
       sp.front[0],sp.front[1],'stall','stall:'+key+':'+i,false);
     made.stall++;
     var chat=QUEUE_CHATS[i%QUEUE_CHATS.length];
-    makeNpcEntry({id:'queue-'+i,icon:'💬',name:key+'排隊客人',npc:'排隊的客人',lines:[chat]},
+    makeNpcEntry({id:'queue-'+i,bondId:'queue:'+key,icon:'💬',name:key+'排隊客人',npc:'排隊的客人',lines:[chat]},
       sp.queue[0]+3.5,sp.queue[1]+2.5,'queue','queue:'+i,false);
     made.queue++;
   });
@@ -3832,7 +3928,7 @@ function buildInteractiveNPCs(){
     var tx=ev.target[0]+Math.round((rng()-0.5)*90);
     var ty=ev.target[1]+Math.round((rng()-0.5)*90);
     var spot=findRoadsideSpot(tx,ty)||ev.target;
-    makeNpcEntry({id:'event-'+ev.id,icon:ev.icon,name:ev.name,npc:ev.npc,color:ev.color,lines:ev.lines},
+    makeNpcEntry({id:'event-'+ev.id,bondId:'event:'+ev.id,icon:ev.icon,name:ev.name,npc:ev.npc,color:ev.color,lines:ev.lines},
       spot[0],-spot[1],'event','event:'+ev.id,true);
     made.event++;
   });
@@ -3855,8 +3951,11 @@ function completeQuiz(poi,correct){
   var res=collectCard(sentence,0.85,{context:'dialogue',success:true,dailyContext:'dialogue'});
   rememberSpoken(sentence);markDailyPackDone(sentence);
   burst(poi.pos,0xf2c95c,28);sndWin();
+  var bondRes=awardBond(poi,0.85);
   log.innerHTML='<span class="good">🎧 聽懂了！</span>「'+line.npc+'」<br>'+line.npcZh+
-    '<br>+'+coins+' 金幣'+(res.isNew?'・🃏 新卡！':'')+'<br>'+res.note;
+    '<br>+'+coins+' 金幣'+(res.isNew?'・🃏 新卡！':'')+
+    '<br>💗 與'+poi.def.npc+'親密度 Lv.'+bondRes.level+
+    (bondRes.leveled?'・🎉 新難度解鎖 +'+bondRes.bonus+' 金幣':'')+'<br>'+res.note;
   gainExp(first?12:6);checkQuests();updateHUD();
   setTimeout(function(){if(state.dialogue===poi)closeDialogue();},3200);
 }
@@ -8394,7 +8493,7 @@ lastDate:p.lastPlayDate||todayKey(),questDate:p.daily.date,practice:p,
 listeningStats:state.listeningStats,nextBattleBonus:state.nextBattleBonus,
 chainRewarded:state.chainRewarded||[],chainFlags:state.chainFlags||{},
 geoUnlocked:state.geoUnlocked||{},myDistrictId:state.myDistrictId||'',holiday:state.holiday||null,bossRecords:state.bossRecords||{},
-chestHint:state.chestHint,npcDaily:state.npcDaily||null,
+chestHint:state.chestHint,npcDaily:state.npcDaily||null,npcBond:state.npcBond||{},npcMemory:state.npcMemory||null,
 questsDone:state.quests.filter(function(q){return q.prog()>=q.target;})
 .map(function(q){return q.id;}),
 stats:state.stats,chapterCleared:state.chapterCleared,
@@ -8442,6 +8541,8 @@ state.holiday=(data.holiday&&typeof data.holiday==='object')?data.holiday:null;
 state.bossRecords=(data.bossRecords&&typeof data.bossRecords==='object')?data.bossRecords:{};
 state.chestHint=!!data.chestHint;
 state.npcDaily=(data.npcDaily&&typeof data.npcDaily==='object')?data.npcDaily:null;
+state.npcBond=(data.npcBond&&typeof data.npcBond==='object')?data.npcBond:{};
+state.npcMemory=(data.npcMemory&&typeof data.npcMemory==='object')?data.npcMemory:null;
 state.listeningMission=null;
 Object.keys(state.cards).forEach(function(k){
 normalizeMasteryRecord(state.cards[k],state.cards[k].lang||'en');
@@ -9570,7 +9671,7 @@ function resetProgress(){
   state.chapterCleared=false;state.usedSentences={};
   state.explore={chests:0,landmarks:{},milestones:{},listeningTypes:{}};
   state.districtProgress={};state.packPreview={};state.packOwned={};
-  state.geoUnlocked={};state.myDistrictId='';state.holiday=null;
+  state.geoUnlocked={};state.myDistrictId='';state.holiday=null;state.npcBond={};state.npcMemory=null;state.npcDaily=null;
   DISTRICTS.forEach(function(d){delete state['districtUnlockNotified_'+d.id];});
   state.dailyPack=null;state.sessionSpoken=[];state.currentSentence=null;
   state.playerName='';state.friends=[];lastFriendCompare=null;
@@ -10001,17 +10102,28 @@ function openDialogue(poi){
   if(poi.kind&&topicActive()&&TODAY_TOPIC.lines[poi.kind]&&curLang()==='en'){
     baseLine=TODAY_TOPIC.lines[poi.kind];topicUsed=true;
   }
-  var line=baseLine;
+  var bond=bondRecord(bondIdOf(poi));
+  var bondLv=bondLevel(bond.points);
+  if((poi.kind==='stall'||poi.kind==='event')&&curLang()==='en'){
+    var weak=weakestSentence();
+    if(weak&&bond.visits>=1){
+      baseLine={npc:'Last time, this sentence was tricky. Let us try it again today!',
+        npcZh:'上次這句有點卡，今天再挑戰一次！',en:weak.en,zh:weak.zh,cat:'chat',review:true};
+      topicUsed=false;
+    }
+  }
+  var line=Object.assign({},baseLine);
   if(curLang()!=='en'&&POI_I18N[curLang()][poi.def.id]){
     var t=POI_I18N[curLang()][poi.def.id][lineIdx];
     line={npc:t[0],npcZh:baseLine.npcZh,en:t[1],zh:baseLine.zh,cat:baseLine.cat,reading:t[2]};
   }
+  applyBondDifficulty(line,bondLv);
   line.response=effectiveSentence({en:line.en,zh:line.zh,cat:line.cat,scene:poi.def.name,
-    elem:'ice',diff:1,lang:curLang(),reading:line.reading||'',book:1});
-  line.recall=isLearnedSentence(line.response);
+    elem:'ice',diff:bondLv,lang:curLang(),reading:line.reading||'',book:1});
+  line.recall=!!line.forceRecall||isLearnedSentence(line.response);
   line.revealed=false;
   poi.currentLine=line;
-  $('dlgTitle').textContent=poi.def.icon+' '+poi.def.name+'・'+poi.def.npc+'　'+LANGUAGES[curLang()].flag+' '+langName();
+  $('dlgTitle').textContent=poi.def.icon+' '+poi.def.name+'・'+poi.def.npc+(bond.points>0?' '+bondHearts(bondLv)+' Lv.'+bondLv:'')+'　'+LANGUAGES[curLang()].flag+' '+langName();
   var listenFirst=state.profile.type!=='family';
   $('dlgNpc').textContent=listenFirst?'🎧 對方開口了，先用耳朵聽…':'「'+line.npc+'」';
   $('dlgNpcZh').textContent=listenFirst?'（聽完會顯示文字；也可以按「聽對方說」重聽）':line.npcZh;
@@ -10019,7 +10131,7 @@ function openDialogue(poi){
   $('dlgZh').textContent=line.recall
     ?'意思：「'+line.zh+'」— 卡住按「🔊 聽示範」看原句（回想成功獎勵更高）'
     :'聽懂了再唸回應（文字稍後顯示）';
-  $('dlgLog').textContent=(topicUsed?((TODAY_TOPIC.weatherKinds&&TODAY_TOPIC.weatherKinds[poi.kind])
+  $('dlgLog').textContent=npcMemoryNote(poi,bond,bondLv)+(line.review?'🧠 今日錯題複習：答對 +15 金幣。 ':'')+(topicUsed?((TODAY_TOPIC.weatherKinds&&TODAY_TOPIC.weatherKinds[poi.kind])
     ?'🌦️ 即時天氣「'+TODAY_TOPIC.weatherLabel+'」（Open-Meteo・街區座標） '
     :'🗞️ 今日話題「'+TODAY_TOPIC.topic+'」（'+TODAY_TOPIC.source+'） '):'')+
     (line.quiz?'🎧 聽對方說一句，選出正確的中文意思。':
@@ -10030,14 +10142,14 @@ function openDialogue(poi){
   beep(880,0.12,'sine',0.07);
   setTimeout(function(){
     if(state.dialogue!==poi)return;
-    speak(line.npc,0.85,curLang());
+    speak(line.npc,line.ttsRate||0.85,curLang());
     /* text appears only after the NPC has had time to be heard */
     var wait=Math.min(4200,1800+line.npc.length*55);
     setTimeout(function(){
       if(state.dialogue!==poi||line.revealed)return;
       line.revealed=true;
       $('dlgNpc').textContent='「'+line.npc+'」';
-      $('dlgNpcZh').textContent=line.npcZh;
+      $('dlgNpcZh').textContent=line.hideZh?'（親密度 Lv.'+line.bondLevel+'：中文提示減少，卡住按「🔊 聽示範」）':line.npcZh;
       if(line.quiz){
         $('dlgEn').textContent='🎧 他說了什麼意思？選一個：';
         $('dlgZh').textContent='（選對得金幣，選錯可以重聽）';
@@ -10074,6 +10186,7 @@ function completeDialogue(heard){
   if(line.recall)score=Math.min(1,score+0.05);
   var log=$('dlgLog');
   if(score<passThreshold('dialogue')*(line.recall?0.75:1)){
+    recordWeakSentence(sentence);
     log.innerHTML='<span class="bad">對方沒聽懂（'+Math.round(score*100)+'%）</span>，再試一次。'+
       wordDiffHtml(heard,sentence)+'<br>'+(curLang()==='en'?'紅字是沒唸到的字，':'')+'按「🔊 聽示範」跟唸。';
     return;
@@ -10095,9 +10208,19 @@ function completeDialogue(heard){
   burst(poi.pos,0x3ec6a7,36);
   playerCastAnim(0.8);
   sndWin();
+  var bondRes=awardBond(poi,score);
+  var reviewBonus=0;
+  if(line.review){
+    npcBondState();state.npcMemory.reviewDate=todayKey();
+    if(state.npcMemory.weak&&state.npcMemory.weak.en===sentence.en)state.npcMemory.weak=null;
+    reviewBonus=15;state.coins+=reviewBonus;
+  }
   log.innerHTML='<span class="good">'+grade.icon+' '+grade.name+' '+Math.round(score*100)+'%</span> '+
     '+'+coins+' 金幣'+(line.recall?'（含🧠回想獎勵）':'')+'・+'+exp+' 經驗・生命 +'+healAmt+
-    (res.isNew?'・🃏 新卡！':'')+'<br>'+res.note+
+    (res.isNew?'・🃏 新卡！':'')+
+    '<br>💗 與'+poi.def.npc+'親密度 Lv.'+bondRes.level+
+    (bondRes.leveled?'・🎉 熟客升級！新難度解鎖 +'+bondRes.bonus+' 金幣':'・親密度提升')+
+    (reviewBonus?'<br>🧠 錯題複習完成 +'+reviewBonus+' 金幣，這句征服了！':'')+'<br>'+res.note+
     '<br>'+wordDiffHtml(heard,sentence);
   gainExp(exp);
   checkQuests();
@@ -10118,7 +10241,7 @@ $('dlgTtsBtn').addEventListener('click',function(){
   speak(line.response.en,0.8);
 });
 $('dlgNpcTtsBtn').addEventListener('click',function(){
-  if(state.dialogue&&!listening)speak(state.dialogue.currentLine.npc,0.85,curLang());
+  if(state.dialogue&&!listening)speak(state.dialogue.currentLine.npc,state.dialogue.currentLine.ttsRate||0.85,curLang());
 });
 $('dlgTypeBtn').addEventListener('click',function(){
   var v=$('dlgTypeInput').value.trim();
@@ -18808,7 +18931,7 @@ if(/[?&]ylqtest=1(?:&|$)/.test(location.search)){
     startHolidayStop:startHolidayStop,holidayJudge:holidayJudge,
     completeHolidayStop:completeHolidayStop,
     getHolidaySession:function(){return holidaySession;},
-    dailyGoalPct:dailyGoalPct,openDialogue:openDialogue,openBattle:openBattle,pickDailyTopic:pickDailyTopic,classifyWeather:classifyWeather,composeTopicWithWeather:composeTopicWithWeather,getTodayTopic:function(){return TODAY_TOPIC;},TOPIC_PACK:TOPIC_PACK,
+    dailyGoalPct:dailyGoalPct,openDialogue:openDialogue,openBattle:openBattle,pickDailyTopic:pickDailyTopic,classifyWeather:classifyWeather,composeTopicWithWeather:composeTopicWithWeather,getTodayTopic:function(){return TODAY_TOPIC;},TOPIC_PACK:TOPIC_PACK,bondLevel:bondLevel,applyBondDifficulty:applyBondDifficulty,weakestSentence:weakestSentence,npcMemoryNote:npcMemoryNote,awardBond:awardBond,bondRecord:bondRecord,
     openShop:openShop,closeShop:closeShop,speakShopGreet:speakShopGreet,
     getShopList:function(){return shopList;},bossPhaseForHp:bossPhaseForHp,bossPhaseMode:bossPhaseMode,bossMaybePhaseTransition:bossMaybePhaseTransition,bossDropReward:bossDropReward,bossRewardOnCooldown:bossRewardOnCooldown,bossRecord:bossRecord,startAutoNav:startAutoNav,stopAutoNav:stopAutoNav,updateAutoNav:updateAutoNav,planAutoPath:planAutoPath,nearestRoadPoint:nearestRoadPoint,getAutoNavState:function(){return {autoNav:state.autoNav,path:state.autoPath,idx:state.autoPathIdx,target:state.autoTarget,stuckRecoveries:state.autoStuckRecoveries||0};},setPlayerPos:function(x,z){player.pos.set(x,0,z);},getPlayerPos:function(){return {x:player.pos.x,z:player.pos.z};},
     buyOrEquipOutfit:buyOrEquipOutfit,OUTFIT_CATS:OUTFIT_CATS,
