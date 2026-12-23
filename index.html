@@ -1880,11 +1880,13 @@ function drawSky(dusk){
   if(!skyCanvas)return;
   var g=skyCanvas.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);
   if(dusk){
-    gr.addColorStop(0,'#35406e');gr.addColorStop(0.40,'#8a5f83');
-    gr.addColorStop(0.66,'#f0935a');gr.addColorStop(1,'#ffd27d');
+    gr.addColorStop(0,'#1f2a5e');gr.addColorStop(0.34,'#5b3f7d');
+    gr.addColorStop(0.58,'#c65d63');gr.addColorStop(0.80,'#ff8f4d');
+    gr.addColorStop(1,'#ffc46b');
   }else{
-    gr.addColorStop(0,'#6fb0d4');gr.addColorStop(0.42,'#b8d9dd');
-    gr.addColorStop(0.72,'#f4e3b2');gr.addColorStop(1,'#ffe3ac');
+    gr.addColorStop(0,'#1f6fb8');gr.addColorStop(0.38,'#4aa3dd');
+    gr.addColorStop(0.68,'#8fd0ee');gr.addColorStop(0.88,'#cfeef2');
+    gr.addColorStop(1,'#ffe0a8');
   }
   g.fillStyle=gr;g.fillRect(0,0,16,256);
   if(dusk){g.fillStyle='rgba(255,255,255,.85)';
@@ -1895,15 +1897,17 @@ function setDusk(on){
   state.dusk=on;
   drawSky(on);
   if(on){
-    sun.color.set(0xff8f4d);sun.intensity=1.35;
-    hemi.color.set(0xa894cc);hemi.groundColor.set(0x6a4c38);hemi.intensity=0.82;
-    scene.fog.color.set(0xb0806a);
-    renderer.toneMappingExposure=1.12;
+    sun.color.set(0xff7a33);sun.intensity=1.65;
+    hemi.color.set(0x8a76c4);hemi.groundColor.set(0x54382a);hemi.intensity=0.62;
+    if(typeof fillLight!=='undefined')fillLight.intensity=0.28;
+    scene.fog.color.set(0x9a6470);scene.fog.near=680;scene.fog.far=2450;
+    renderer.toneMappingExposure=1.18;
   }else{
-    sun.color.set(0xffd9a0);sun.intensity=2.35;
-    hemi.color.set(0xd8ecf4);hemi.groundColor.set(0x8a7a52);hemi.intensity=1.08;
-    scene.fog.color.set(0xd9e4d2);
-    renderer.toneMappingExposure=1.13;
+    sun.color.set(0xffd28a);sun.intensity=2.65;
+    hemi.color.set(0xbfe3f7);hemi.groundColor.set(0x6f6242);hemi.intensity=0.86;
+    if(typeof fillLight!=='undefined')fillLight.intensity=0.42;
+    scene.fog.color.set(0xa9cfe4);scene.fog.near=720;scene.fog.far=2600;
+    renderer.toneMappingExposure=1.16;
   }
   buildingMats.forEach(function(m){m.emissiveIntensity=on?0.9:0.10;});
   if(lampBulbMat)lampBulbMat.emissiveIntensity=on?2.6:0.15;
@@ -2405,15 +2409,15 @@ renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.13;
+renderer.toneMappingExposure=1.16;
 container.appendChild(renderer.domElement);
 
 var scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xd9e4d2,460,1600);
+scene.fog=new THREE.Fog(0xa9cfe4,720,2600);
 var camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.5,3200);
 
-var hemi=new THREE.HemisphereLight(0xd8ecf4,0x8a7a52,1.08);scene.add(hemi);
-var sun=new THREE.DirectionalLight(0xffd9a0,2.35);
+var hemi=new THREE.HemisphereLight(0xbfe3f7,0x6f6242,0.86);scene.add(hemi);
+var sun=new THREE.DirectionalLight(0xffd28a,2.65);
 sun.position.set(-260,380,180);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-190;sun.shadow.camera.right=190;
@@ -2421,7 +2425,7 @@ sun.shadow.camera.top=190;sun.shadow.camera.bottom=-190;
 sun.shadow.camera.far=1100;sun.shadow.bias=-0.0006;
 scene.add(sun);scene.add(sun.target);
 sun.shadow.radius=7;
-var fillLight=new THREE.DirectionalLight(0xffe0bc,0.62);
+var fillLight=new THREE.DirectionalLight(0xffe0bc,0.42);
 fillLight.position.set(240,180,-260);scene.add(fillLight);scene.add(fillLight.target);
 
 /* sky dome gradient */
@@ -2429,8 +2433,9 @@ fillLight.position.set(240,180,-260);scene.add(fillLight);scene.add(fillLight.ta
   var cv=document.createElement('canvas');cv.width=16;cv.height=256;
   skyCanvas=cv;
   var g=cv.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);
-  gr.addColorStop(0,'#6fb0d4');gr.addColorStop(0.42,'#b8d9dd');
-  gr.addColorStop(0.72,'#f4e3b2');gr.addColorStop(1,'#ffe3ac');
+  gr.addColorStop(0,'#1f6fb8');gr.addColorStop(0.38,'#4aa3dd');
+  gr.addColorStop(0.68,'#8fd0ee');gr.addColorStop(0.88,'#cfeef2');
+  gr.addColorStop(1,'#ffe0a8');
   g.fillStyle=gr;g.fillRect(0,0,16,256);
   var tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
   skyMat=new THREE.MeshBasicMaterial({map:tex,side:THREE.BackSide,fog:false});
@@ -3450,7 +3455,7 @@ function updateMovingCars(dt){
   });
 }
 function buildClouds(){
-  var mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:0.82,flatShading:true});
+  var mat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.88,fog:false});
   for(var i=0;i<11;i++){
     var g=new THREE.Group();
     var n=3+Math.floor(rnd()*3);
@@ -3762,13 +3767,13 @@ function composeTopicWithWeather(base,kind,seed){
 function applyWeatherAtmosphere(kind){
   try{
     if(typeof scene==='undefined'||!scene||!scene.fog||state.dusk)return;
-    if(kind==='rain'){scene.fog.color.set(0xaebbb2);scene.fog.near=320;scene.fog.far=1150;
-      if(typeof sun!=='undefined')sun.intensity=1.35;}
-    else if(kind==='clear'){scene.fog.color.set(0xd9e4d2);scene.fog.near=460;scene.fog.far=1600;
-      if(typeof sun!=='undefined')sun.intensity=2.35;}
-    else if(kind==='cloudy'){scene.fog.color.set(0xcdd8c8);scene.fog.near=400;scene.fog.far=1400;
-      if(typeof sun!=='undefined')sun.intensity=1.85;}
-    else{scene.fog.near=420;scene.fog.far=1500;}
+    if(kind==='rain'){scene.fog.color.set(0x8fa8b4);scene.fog.near=430;scene.fog.far=1550;
+      if(typeof sun!=='undefined')sun.intensity=1.55;}
+    else if(kind==='clear'){scene.fog.color.set(0xa9cfe4);scene.fog.near=720;scene.fog.far=2600;
+      if(typeof sun!=='undefined')sun.intensity=2.65;}
+    else if(kind==='cloudy'){scene.fog.color.set(0xaec6d2);scene.fog.near=610;scene.fog.far=2200;
+      if(typeof sun!=='undefined')sun.intensity=2.05;}
+    else{scene.fog.color.set(0xa9cfe4);scene.fog.near=660;scene.fog.far=2350;}
   }catch(e){}
 }
 var weatherFetchAt=0,weatherFetchDistrict='';
@@ -4582,18 +4587,35 @@ function buildLabels(){
 }
 
 function buildMountains(){
-  var geos=[];
-  for(var i=0;i<26;i++){
-    var a=i/26*Math.PI*2+rnd()*0.15,rad=980+rnd()*260;
-    var h=130+rnd()*190,w=260+rnd()*300;
-    var cone=new THREE.ConeGeometry(w,h,5);
-    cone.translate(Math.cos(a)*rad,h/2-14,Math.sin(a)*rad);
-    addVertexColor(cone,i%2?0x5d7d84:0x4d6e78);
-    geos.push(cone);
-  }
-  var mesh=new THREE.Mesh(THREE.BufferGeometryUtils.mergeGeometries(geos),
-    new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true}));
-  scene.add(mesh);
+  /* 淡藍剪影山巒：三層山脊（遠淡近深），取代灰色錐體。
+     台中街區山較明顯，台北西門町盆地感、山更淡更遠。 */
+  var taipei=(state.districtId==='ximending');
+  var layers=taipei?[
+    {rad:1500,h:120,col:0x9db8cc,n:30},
+    {rad:1320,h:86,col:0x87a8c0,n:28}
+  ]:[
+    {rad:1480,h:210,col:0x8fb0c8,n:32},
+    {rad:1280,h:150,col:0x6f96b4,n:30},
+    {rad:1120,h:96,col:0x527f9e,n:28}
+  ];
+  layers.forEach(function(L,li){
+    var geos=[];
+    for(var i=0;i<L.n;i++){
+      var a=i/L.n*Math.PI*2+(li*0.11)+rnd()*0.10;
+      var rad=L.rad+rnd()*140;
+      var h=L.h*(0.62+rnd()*0.75),w=300+rnd()*320;
+      var cone=new THREE.ConeGeometry(w,h,7);
+      cone.scale(1,1,0.55+rnd()*0.3);
+      cone.rotateY(rnd()*Math.PI);
+      cone.translate(Math.cos(a)*rad,h/2-18,Math.sin(a)*rad);
+      addVertexColor(cone,L.col);
+      geos.push(cone);
+    }
+    var mesh=new THREE.Mesh(THREE.BufferGeometryUtils.mergeGeometries(geos),
+      new THREE.MeshBasicMaterial({vertexColors:true,fog:true}));
+    mesh.renderOrder=-1;
+    scene.add(mesh);
+  });
 }
 
 var beacon;
