@@ -1871,7 +1871,7 @@ var solidMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.88});
 var glowMat=new THREE.MeshBasicMaterial({vertexColors:true});
 var paintMat=new THREE.MeshBasicMaterial({vertexColors:true});
 var glassMat=new THREE.MeshStandardMaterial({color:0x9fd4e0,roughness:0.15,metalness:0.35,transparent:true,opacity:0.75});
-var buildingMats=[],lampBulbMat=null,headlightMat=null,skyMat=null,skyCanvas=null;
+var buildingMats=[],lampBulbMat=null,lampGlowMat=null,headlightMat=null,skyMat=null,skyCanvas=null;
 var trafficLights=[],movingCars=[],clouds=[],pigeons=[],poiList=[],shopList=[];
 
 function drawSky(dusk){
@@ -1904,7 +1904,8 @@ function setDusk(on){
     renderer.toneMappingExposure=1.08;
   }
   buildingMats.forEach(function(m){m.emissiveIntensity=on?0.85:0.06;});
-  if(lampBulbMat)lampBulbMat.emissiveIntensity=on?2.4:0.7;
+  if(lampBulbMat)lampBulbMat.emissiveIntensity=on?2.6:0.15;
+  if(lampGlowMat)lampGlowMat.opacity=on?0.16:0.0;
   if(headlightMat)headlightMat.emissiveIntensity=on?2.2:0.25;
   glowMat.color.setScalar(on?1.35:1.0);
   var b=document.getElementById('duskBtn');
@@ -2253,7 +2254,7 @@ function clearWorld(){
   });
   trafficLights=[];movingCars=[];clouds=[];pigeons=[];poiList=[];shopList=[];vocabPoints=[];
   buildingPolys=[];buildingBoxes=[];LABEL_SPRITES=[];monsters=[];particles=[];buildingMats=[];
-  lampBulbMat=null;headlightMat=null;beacon=null;playerMesh=null;
+  lampBulbMat=null;lampGlowMat=null;headlightMat=null;beacon=null;playerMesh=null;
   hatMats=[];capeMesh=null;staffTip=null;playerParts=null;
   ROAD_CELLS=null;lastMarkX=1e9;lastMarkZ=1e9;
   state.chest=null;state.battle=null;state.dialogue=null;state.shop=null;
@@ -2534,22 +2535,53 @@ async function buildWorld(){
   if(waterGeos.length){var wm=new THREE.Mesh(THREE.BufferGeometryUtils.mergeGeometries(waterGeos),
     new THREE.MeshStandardMaterial({color:0x4a90b8,roughness:0.25,metalness:0.1}));scene.add(wm);}
 
-  /* roads: sidewalk underlay + asphalt + dashes */
-  var walkGeos=[],roadGeos=[],dashGeos=[];
+  /* roads: sidewalk underlay + asphalt + Taiwan road markings
+     (generic rules by road width, not traced from street view):
+     w>=10 double yellow centre lines; w>=15 white lane dashes;
+     w>=7 white edge lines; narrow alleys left unpainted. */
+  var walkGeos=[],roadGeos=[],dashGeos=[],yellowGeos=[],edgeGeos=[];
+  function offsetPts(pts,off){
+    return pts.map(function(pt,i){
+      var q=pts[Math.min(i+1,pts.length-1)],o=pts[Math.max(i-1,0)];
+      var dx=q[0]-o[0],dy=q[1]-o[1],len=Math.hypot(dx,dy)||1;
+      return [pt[0]-dy/len*off,pt[1]+dx/len*off];
+    });
+  }
   MAP.roads.forEach(function(r){
     if(r.p.length<2)return;
     if(r.w>=5)walkGeos.push(ribbon(r.p,r.w+3.4,0.05));
     roadGeos.push(ribbon(r.p,r.w,0.09));
-    if(r.w>=10){
+    if(r.w>=10){ /* double yellow centre lines */
+      yellowGeos.push(ribbon(offsetPts(r.p,0.55),0.32,0.12));
+      yellowGeos.push(ribbon(offsetPts(r.p,-0.55),0.32,0.12));
+    }else if(r.w>=7){ /* single dashed yellow on mid streets */
       for(var i=0;i<r.p.length-1;i++){
         var a=r.p[i],b=r.p[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
-        var steps=Math.floor(len/9);
+        var steps=Math.floor(len/10);
         for(var s=0;s<steps;s++){
-          var t0=(s*9+1.5)/len,t1=(s*9+4.5)/len;
-          dashGeos.push(ribbon([[a[0]+(b[0]-a[0])*t0,a[1]+(b[1]-a[1])*t0],
-                                 [a[0]+(b[0]-a[0])*t1,a[1]+(b[1]-a[1])*t1]],0.35,0.12));
+          var t0=(s*10+1.5)/len,t1=Math.min((s*10+5)/len,1);
+          yellowGeos.push(ribbon([[a[0]+(b[0]-a[0])*t0,a[1]+(b[1]-a[1])*t0],
+                                 [a[0]+(b[0]-a[0])*t1,a[1]+(b[1]-a[1])*t1]],0.3,0.12));
         }
       }
+    }
+    if(r.w>=7){ /* white edge lines */
+      edgeGeos.push(ribbon(offsetPts(r.p,r.w/2-0.55),0.3,0.115));
+      edgeGeos.push(ribbon(offsetPts(r.p,-(r.w/2-0.55)),0.3,0.115));
+    }
+    if(r.w>=15){ /* white lane dashes either side of centre */
+      [r.w/4,-r.w/4].forEach(function(off){
+        var op=offsetPts(r.p,off);
+        for(var i=0;i<op.length-1;i++){
+          var a=op[i],b=op[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+          var steps=Math.floor(len/9);
+          for(var s=0;s<steps;s++){
+            var t0=(s*9+1.5)/len,t1=Math.min((s*9+4.5)/len,1);
+            dashGeos.push(ribbon([[a[0]+(b[0]-a[0])*t0,a[1]+(b[1]-a[1])*t0],
+                                   [a[0]+(b[0]-a[0])*t1,a[1]+(b[1]-a[1])*t1]],0.32,0.12));
+          }
+        }
+      });
     }
   });
   var walk=new THREE.Mesh(THREE.BufferGeometryUtils.mergeGeometries(walkGeos),
@@ -2559,7 +2591,11 @@ async function buildWorld(){
     new THREE.MeshStandardMaterial({color:0x3d454e,roughness:0.95}));
   roadsMesh.receiveShadow=true;scene.add(roadsMesh);
   if(dashGeos.length){var dash=new THREE.Mesh(THREE.BufferGeometryUtils.mergeGeometries(dashGeos),
-    new THREE.MeshBasicMaterial({color:0xf2e6b8}));scene.add(dash);}
+    new THREE.MeshBasicMaterial({color:0xf4f0e2}));scene.add(dash);}
+  if(yellowGeos.length){var yel=new THREE.Mesh(THREE.BufferGeometryUtils.mergeGeometries(yellowGeos),
+    new THREE.MeshBasicMaterial({color:0xf2c93c}));scene.add(yel);}
+  if(edgeGeos.length){var edg=new THREE.Mesh(THREE.BufferGeometryUtils.mergeGeometries(edgeGeos),
+    new THREE.MeshBasicMaterial({color:0xe8e4da}));scene.add(edg);}
 
   setLoad(72,'擠出建築（'+MAP.buildings.length+' 棟真實輪廓）…');await nextFrame();
 
@@ -3641,21 +3677,32 @@ function buildTreesAndLamps(){
         var t=(k+0.5)/Math.max(steps,1);
         var nx=-(b[1]-a[1])/(len||1),ny=(b[0]-a[0])/(len||1),side=(k%2?1:-1);
         lampPts.push([a[0]+(b[0]-a[0])*t+nx*side*(r.w/2+1.6),
-                      a[1]+(b[1]-a[1])*t+ny*side*(r.w/2+1.6)]);
+                      a[1]+(b[1]-a[1])*t+ny*side*(r.w/2+1.6),-nx*side,-ny*side]);
       }
     }
   });
   if(lampPts.length){
     var poleGeo=new THREE.CylinderGeometry(0.14,0.18,7,6);
+    var armGeo=new THREE.BoxGeometry(2.6,0.16,0.16);
     var bulbGeo=new THREE.SphereGeometry(0.55,10,8);
-    var poles=new THREE.InstancedMesh(poleGeo,new THREE.MeshStandardMaterial({color:0x4a545c,roughness:0.6,metalness:0.5}),lampPts.length);
-    lampBulbMat=new THREE.MeshStandardMaterial({color:0xfff2c4,emissive:0xffd97a,emissiveIntensity:0.7});
+    var poleMat=new THREE.MeshStandardMaterial({color:0x4a545c,roughness:0.6,metalness:0.5});
+    var poles=new THREE.InstancedMesh(poleGeo,poleMat,lampPts.length);
+    var arms=new THREE.InstancedMesh(armGeo,poleMat,lampPts.length);
+    lampBulbMat=new THREE.MeshStandardMaterial({color:0xfff2c4,emissive:0xffd97a,emissiveIntensity:0.15});
     var bulbs=new THREE.InstancedMesh(bulbGeo,lampBulbMat,lampPts.length);
+    lampGlowMat=new THREE.MeshBasicMaterial({color:0xffd97a,transparent:true,opacity:0.0,depthWrite:false});
+    var glows=new THREE.InstancedMesh(new THREE.CircleGeometry(4.6,18),lampGlowMat,lampPts.length);
     lampPts.forEach(function(p,i){
+      var ax=p[2]||0,ay=p[3]||0; /* arm direction toward road centre */
+      var yaw=Math.atan2(-ay,ax);
       m.compose(v.set(p[0],3.5,-p[1]),q.identity(),s.set(1,1,1));poles.setMatrixAt(i,m);
-      m.compose(v.set(p[0],7.1,-p[1]),q,s.set(1,1,1));bulbs.setMatrixAt(i,m);
+      e.set(0,yaw,0);q.setFromEuler(e);
+      m.compose(v.set(p[0]+ax*1.3,6.95,-(p[1]+ay*1.3)),q,s.set(1,1,1));arms.setMatrixAt(i,m);
+      m.compose(v.set(p[0]+ax*2.5,6.8,-(p[1]+ay*2.5)),q.identity(),s.set(1,1,1));bulbs.setMatrixAt(i,m);
+      e.set(-Math.PI/2,0,0);q.setFromEuler(e);
+      m.compose(v.set(p[0]+ax*2.5,0.14,-(p[1]+ay*2.5)),q,s.set(1,1,1));glows.setMatrixAt(i,m);
     });
-    scene.add(poles);scene.add(bulbs);
+    scene.add(poles);scene.add(arms);scene.add(bulbs);scene.add(glows);
   }
 }
 
