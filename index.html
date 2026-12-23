@@ -429,7 +429,7 @@
   #startCard .card{overflow:hidden}
   #startScroll{overflow-y:auto;-webkit-overflow-scrolling:touch;
     overscroll-behavior:contain;touch-action:pan-y}
-  #shopPanel,#dialogue,#chestPanel,#battle,#listenBar{box-sizing:border-box;
+  #shopPanel,#dialogue,#chestPanel,#battle,#listenBar,#vehiclePanel{box-sizing:border-box;
     overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
     overscroll-behavior:contain;touch-action:pan-y;
     padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));
@@ -438,12 +438,32 @@
       - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 8px)}
   #battle{max-height:min(76dvh,calc(100dvh - env(safe-area-inset-top,0px) - 56px
       - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 8px))}
-  #shopPanel>*,#dialogue>*,#chestPanel>*,#battle>*{flex:none}
+  #shopPanel>*,#dialogue>*,#chestPanel>*,#battle>*,#vehiclePanel>*{flex:none}
   #shopLog,#dlgLog,#chestLog,#battleLog{max-height:none;overflow:visible}
   #shopLeaveBtn{position:sticky;bottom:0;min-height:40px!important;
     padding:8px 10px!important;background:rgba(13,24,32,.92);
     border-radius:10px;box-shadow:0 -8px 18px rgba(10,18,24,.55);z-index:2}
   #panelClose{bottom:calc(env(safe-area-inset-bottom,0px) * -1)}
+  /* vehicles: speak-to-ride */
+  #vehicleHud{position:fixed;left:50%;transform:translateX(-50%);z-index:29;
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 8px);
+    width:min(560px,calc(100vw - 16px));padding:7px 9px;display:flex;gap:6px;align-items:center}
+  #vehicleHud.hidden{display:none}
+  #vehicleHudText{flex:1 1 auto;font-size:12px;line-height:1.35;color:#fff2dc;font-weight:700}
+  #vehicleHud button{min-height:42px;padding:5px 12px;border-radius:10px;border:0;
+    background:#f2c95c;color:#3a2703;font-weight:800;font-size:13px;white-space:nowrap}
+  #vehicleHud #vehicleVoiceBtn{background:rgba(255,255,255,.12);color:#f6dfa8;border:1px solid rgba(240,214,150,.55)}
+  #vehiclePanel{position:fixed;left:50%;transform:translateX(-50%);z-index:30;
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 8px);
+    width:min(560px,calc(100vw - 16px));padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+  #vehiclePanel.hidden{display:none}
+  #vehicleTitle{font-size:18px;font-weight:800;color:#ffd97a}
+  #vehicleCmd{font-size:24px;font-weight:800;color:#fff7e0;line-height:1.25}
+  #vehicleZh,#vehicleStatus,#vehicleLog{font-size:13px;line-height:1.55;color:#d8e6dd}
+  #vehicleStatus{background:rgba(255,255,255,.055);border:1px solid rgba(240,214,150,.28);
+    border-radius:11px;padding:8px 10px}
+  #vehicleLog .good{color:#8fe6b0;font-weight:700}
+  #vehicleLog .bad{color:#ffab91;font-weight:700}
 </style>
 </head>
 <body>
@@ -510,6 +530,29 @@
   <button id="listenCancelBtn">取消</button>
 </div>
 <button id="interactBtn" class="hidden"></button>
+<div id="vehicleHud" class="plate hidden" aria-live="polite">
+  <span id="vehicleHudText">🛵 騎乘中｜下車：按「下車」或唸「Stop here」</span>
+  <button id="vehicleVoiceBtn">🎙 唸 Stop here</button>
+  <button id="vehicleStopBtn">下車</button>
+</div>
+<div id="vehiclePanel" class="plate hidden">
+  <div id="vehicleTitle">🛵 滑板車</div>
+  <div id="vehicleCmd">“Ride the scooter”</div>
+  <div id="vehicleZh"></div>
+  <div id="vehicleStatus"></div>
+  <div style="display:flex;gap:7px;flex-wrap:wrap">
+    <button id="vehicleMicBtn" style="flex:1.25;min-height:48px;border:0;border-radius:12px;font-size:15.5px;font-weight:800;background:linear-gradient(180deg,#3ec6a7,#1f8a70);color:#06231c">🎙 唸指令上車</button>
+    <button class="sideBtn" id="vehicleTtsBtn" style="min-height:48px">🔊 聽示範</button>
+    <button class="sideBtn hidden" id="vehicleBuyBtn" style="min-height:48px"></button>
+  </div>
+  <div style="display:flex;gap:7px">
+    <input id="vehicleTypeInput" type="text" placeholder="不能用麥克風？打字指令也可以" autocomplete="off" autocapitalize="off"
+      style="flex:1;min-width:0;min-height:42px;border-radius:10px;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;padding:0 12px;font-size:15px">
+    <button id="vehicleTypeBtn" style="min-height:42px;padding:0 18px;border-radius:10px;border:0;background:#f2c95c;color:#3a2703;font-weight:800;font-size:15px">上車</button>
+  </div>
+  <div id="vehicleLog"></div>
+  <button id="vehicleLeaveBtn" style="align-self:flex-end;background:none;border:0;color:#9db4bd;font-size:13px;min-height:32px;padding:2px 6px;text-decoration:underline">先不騎</button>
+</div>
 <div id="hint">拖動轉視角・WASD 移動・紅點打怪・青點生活互動・金點寶箱解謎・左上 ☰ 看任務/設定</div>
 <div id="attrib">地圖資料 © OpenStreetMap contributors（ODbL）<br>建築高度為估計值</div>
 
@@ -642,6 +685,7 @@
     <ul>
       <li><b>移動</b>：手機左下搖桿／桌機 WASD；拖動畫面轉視角；右下「找怪物」自動前往</li>
       <li><b>戰鬥</b>：元素綁句子類型 — 火＝勇氣句、冰＝冷靜句、雷＝行動句、光＝希望句。選對弱點傷害加倍，連續唸對有連擊加成；題型不只照字唸，還有聽力選意思、影子跟讀、遮字回想（唸過的句子只給中文自己想，獎勵加倍）與造句題</li>
+      <li><b>載具</b>：走近路邊滑板車／腳踏車／機車，唸指令（例如 “Ride the scooter”）上車，唸越準速度越快；<b>下車按畫面下方「下車」按鈕，或唸 “Stop here”</b>，騎乘中 HUD 也會常駐提示，遇怪物自動下車戰鬥。滑板車免費，腳踏車／機車解鎖後可在設定隨處召喚</li>
       <li><b>生活互動</b>：小地圖青色點是互動點（便利商店、早餐店、公車站…），走近按提示，用所選語言完成對話可回血、賺金幣、收集單字卡</li>
       <li><b>探索度</b>：靠淨化怪物、完成互動、到達地標、開寶箱推進，25／50／75／100% 有獎勵；探索達 50% 解鎖下一街區（松竹路→台中車站→逢甲夜市→西門町）；金點寶箱要解謎（考你唸過的句子），答對獎勵加倍</li>
       <li><b>日常據點</b>：小地圖橘點是商店（珍奶／漢堡／超商／藥局／服飾／早餐），進店唸所選語言點餐，商品可回血、加速、治異常、加護盾與裝備；金色招牌的珍奶店是<b>贊助據點示範</b>（未來商家合作廣告位）</li>
@@ -1804,7 +1848,7 @@ var state={started:false,over:false,hp:100,maxHp:100,coins:0,exp:0,purified:0,
   practice:null,listeningMission:null,listeningStats:{attempts:0,correct:0,byType:{}},
   nearVocab:null,vocabPoint:null,recallHint:0,chainRewarded:[],chainFlags:{},chainInit:false,shopRecallReveal:false,
   nextBattleBonus:1,chestHint:false,geoUnlocked:{},myDistrictId:'',holiday:null,bossRecords:{},
-  eventCount:0,npcDaily:null,npcBond:{},npcMemory:null,explore:{chests:0,landmarks:{},milestones:{},listeningTypes:{}},dailyPack:null,
+  eventCount:0,npcDaily:null,npcBond:{},npcMemory:null,vehicles:{owned:{scooter:true,bike:false,motor:false},riding:null},nearVehicle:null,vehiclePrompt:null,explore:{chests:0,landmarks:{},milestones:{},listeningTypes:{}},dailyPack:null,
   playerName:'',friends:[],
   outfit:{hatStyle:0,robe:0,bottoms:0,back:0,staff:0,aura:0,hairStyle:0,hairColor:0,skin:1},
   wardrobe:{hatStyle:[0,8],robe:[0],bottoms:[0],back:[0],staff:[0],aura:[0],hairStyle:[0],hairColor:[0,1],skin:[0,1,2,3]}};
@@ -2267,6 +2311,9 @@ function clearWorld(){
   ROAD_CELLS=null;lastMarkX=1e9;lastMarkZ=1e9;
   state.chest=null;state.battle=null;state.dialogue=null;state.shop=null;
   state.chestPuzzle=null;state.nearPoi=null;state.nearShop=null;state.nearVocab=null;
+  vehicleList=[];activeVehicleMesh=null;state.nearVehicle=null;state.vehiclePrompt=null;
+  if(state.vehicles)state.vehicles.riding=null;var _vh=$('vehicleHud');if(_vh)_vh.classList.add('hidden');
+  var _vp=$('vehiclePanel');if(_vp)_vp.classList.add('hidden');
   state.listeningMission=null;state.autoNav=false;
 }
 var switchingDistrict=false;
@@ -2999,7 +3046,7 @@ async function buildWorld(){
   setLoad(92,'標示路名、地標與生活互動點…');await nextFrame();
   buildLabels();buildMountains();buildStoreBeacon();
   if(state.districtId==='songzhu')buildStorefront();
-  buildPOIs();buildShops();buildVocabPoints();buildLifeDensity();buildInteractiveNPCs();
+  buildPOIs();buildShops();buildVocabPoints();buildLifeDensity();buildInteractiveNPCs();buildVehicles();
 
   setLoad(96,'召喚怪物與公園 Boss…');await nextFrame();
   buildPlayer();applyOutfit();spawnMonsters();
@@ -6860,6 +6907,7 @@ function addBadge(name){
 function vigorActive(){return (typeof elapsed!=='undefined'?elapsed:0)<state.buffs.vigorUntil;}
 function speedFactor(){
   var f=1;
+  if(typeof vehicleSpeedMult==='function')f*=vehicleSpeedMult();
   if(vigorActive())f*=1.35;
   if(state.ailment&&state.ailment.type==='fatigue')f*=0.7;
   return f;
@@ -7137,6 +7185,10 @@ function checkExplorationMilestones(){
     }
   });
   snapshotDistrict();
+  if(pct>=50&&typeof ensureVehicles==='function'&&!ensureVehicles().owned.bike){
+    ensureVehicles().owned.bike=true;addBadge('腳踏車車主');
+    setTimeout(function(){toast('🎉 探索達 50%，解鎖🚲腳踏車！可在設定隨處召喚');},900);
+  }
   if(pct>=50){
     var idx=DISTRICTS.findIndex(function(d){return d.id===state.districtId;});
     if(idx>=0&&idx<DISTRICTS.length-1){
@@ -8549,6 +8601,14 @@ function showSettings(){
     Math.round(PERFECT_SCORE*100)+'%），同音／近音辨識誤差有容錯，結果會顯示命中與漏字。'+
     (curLang()!=='en'?'日韓文忽略空格標點，打羅馬拼音也算。':'')+
     '今日新咒語達標後自主修行：未精通複習優先，新句低權重但不硬鎖。</p>';
+  ensureVehicles();
+  html+='<div class="qrow"><span class="qt">🛵 載具</span><p style="font-size:13.5px;color:#d8e6dd;margin:6px 0">'+vehicleHelpHtml()+'</p>'+
+    '<div class="panelActions">'+
+    Object.keys(VEHICLE_DEFS).map(function(t){var d=VEHICLE_DEFS[t],own=vehicleUnlocked(t);
+      return '<button class="miniBtn" data-act="summonVehicle" data-val="'+t+'"'+(own?'':' disabled')+'>'+
+        d.icon+' 召喚'+d.name+(own?'':'（未解鎖）')+'</button>';}).join('')+
+    '</div><p style="font-size:12.5px;color:#b9cdd4;margin:6px 0 2px">目前金幣 '+state.coins+
+    '・腳踏車：500 金幣或探索 50%・機車：2000 金幣或擊敗 Boss。召喚後一樣要唸指令上車。</p></div>';
   html+='<h3 style="color:#ffd97a;margin:16px 0 4px">💾 存檔・造型・戰績</h3>'+
     '<p class="saveNote" id="autoSaveStatus">'+autoSaveStatusText()+'<br>'+
     'GitHub Pages 獨立站與 Muse 分享頁是不同網址，自動存檔互不相通；'+
@@ -8675,6 +8735,7 @@ listeningStats:state.listeningStats,nextBattleBonus:state.nextBattleBonus,
 chainRewarded:state.chainRewarded||[],chainFlags:state.chainFlags||{},
 geoUnlocked:state.geoUnlocked||{},myDistrictId:state.myDistrictId||'',holiday:state.holiday||null,bossRecords:state.bossRecords||{},
 chestHint:state.chestHint,npcDaily:state.npcDaily||null,npcBond:state.npcBond||{},npcMemory:state.npcMemory||null,
+vehicles:{owned:ensureVehicles().owned},
 questsDone:state.quests.filter(function(q){return q.prog()>=q.target;})
 .map(function(q){return q.id;}),
 stats:state.stats,chapterCleared:state.chapterCleared,
@@ -8724,6 +8785,10 @@ state.chestHint=!!data.chestHint;
 state.npcDaily=(data.npcDaily&&typeof data.npcDaily==='object')?data.npcDaily:null;
 state.npcBond=(data.npcBond&&typeof data.npcBond==='object')?data.npcBond:{};
 state.npcMemory=(data.npcMemory&&typeof data.npcMemory==='object')?data.npcMemory:null;
+state.vehicles={owned:{scooter:true,
+bike:!!(data.vehicles&&data.vehicles.owned&&data.vehicles.owned.bike),
+motor:!!(data.vehicles&&data.vehicles.owned&&data.vehicles.owned.motor)},riding:null};
+ensureVehicles();
 state.listeningMission=null;
 Object.keys(state.cards).forEach(function(k){
 normalizeMasteryRecord(state.cards[k],state.cards[k].lang||'en');
@@ -9774,6 +9839,7 @@ $('panelBody').addEventListener('click',function(e){
     state.hatColor=idx;applyHat();updateHUD();
     if(btn.dataset.from==='wardrobe')showWardrobe();else showShop();
   }
+  else if(act==='summonVehicle'){summonVehicle(btn.dataset.val);}
   else if(act==='openWardrobe'){showWardrobe();}
   else if(act==='openSocial'){showSocial();}
   else if(act==='outfit'){buyOrEquipOutfit(btn.dataset.cat,+btn.dataset.idx);}
@@ -9852,7 +9918,7 @@ function resetProgress(){
   state.chapterCleared=false;state.usedSentences={};
   state.explore={chests:0,landmarks:{},milestones:{},listeningTypes:{}};
   state.districtProgress={};state.packPreview={};state.packOwned={};
-  state.geoUnlocked={};state.myDistrictId='';state.holiday=null;state.npcBond={};state.npcMemory=null;state.npcDaily=null;
+  state.geoUnlocked={};state.myDistrictId='';state.holiday=null;state.npcBond={};state.npcMemory=null;state.npcDaily=null;state.bossRecords={};state.vehicles={owned:{scooter:true,bike:false,motor:false},riding:null};
   DISTRICTS.forEach(function(d){delete state['districtUnlockNotified_'+d.id];});
   state.dailyPack=null;state.sessionSpoken=[];state.currentSentence=null;
   state.playerName='';state.friends=[];lastFriendCompare=null;
@@ -10271,6 +10337,340 @@ function handleVocabAction(act,btn){
   }
 }
 
+
+/* ---------- vehicles: speak-to-ride (2026-12-23) ----------
+   Language is the key: walk to a parked scooter / bicycle / motor
+   scooter, say the command (mic or typing) and ride. Accuracy sets
+   a speed bonus (perfect = faster). Owned vehicles can be summoned
+   anywhere by speaking. Dismount: say "Stop here", tap 下車, or run
+   into a monster (auto-dismount into battle). */
+var VEHICLE_DEFS={
+  scooter:{icon:'🛵',name:'滑板車',en:'scooter',speed:1.9,price:0,
+    commands:['Ride the scooter',"Let's ride",'Get on the scooter'],
+    zh:'騎上滑板車',unlockText:'路邊免費，隨處可騎'},
+  bike:{icon:'🚲',name:'腳踏車',en:'bike',speed:2.3,price:500,
+    commands:['Get on the bike','Ride the bike',"Let's ride"],
+    zh:'騎上腳踏車',unlockText:'500 金幣，或任一街區探索達 50%'},
+  motor:{icon:'🏍️',name:'機車',en:'motor scooter',speed:3.0,price:2000,
+    commands:['Ride the motor scooter','Start the motor scooter',"Let's ride"],
+    zh:'騎上機車',unlockText:'2000 金幣，或擊敗任一街區 Boss'}
+};
+var vehicleList=[],activeVehicleMesh=null,vehicleWheels=[];
+function ensureVehicles(){
+  if(!state.vehicles||typeof state.vehicles!=='object')state.vehicles={};
+  if(!state.vehicles.owned||typeof state.vehicles.owned!=='object')
+    state.vehicles.owned={scooter:true,bike:false,motor:false};
+  state.vehicles.owned.scooter=true;
+  if(state.vehicles.riding&&!VEHICLE_DEFS[state.vehicles.riding.type])
+    state.vehicles.riding=null;
+  return state.vehicles;
+}
+function bossDefeatedEver(){
+  var r=state.bossRecords||{};
+  return Object.keys(r).some(function(k){return r[k]&&(r[k].defeats||0)>0;});
+}
+function vehicleUnlocked(type){
+  ensureVehicles();
+  if(state.vehicles.owned[type])return true;
+  if(type==='bike'&&typeof bestExplorePct==='function'&&bestExplorePct()>=50){
+    state.vehicles.owned.bike=true;return true;
+  }
+  if(type==='motor'&&bossDefeatedEver()){
+    state.vehicles.owned.motor=true;return true;
+  }
+  return false;
+}
+function vehicleSpeedMult(){
+  var r=ensureVehicles().riding;
+  if(!r)return 1;
+  return VEHICLE_DEFS[r.type].speed*(r.bonus||1);
+}
+function vehicleCommandFor(type){
+  var def=VEHICLE_DEFS[type];
+  if(curLang()==='ja')return {en:type==='bike'?'自転車に乗ろう':(type==='motor'?'バイクに乗ろう':'スクーターに乗ろう'),
+    zh:def.zh,lang:'ja',reading:type==='bike'?'jitensha ni norou':(type==='motor'?'baiku ni norou':'sukuutaa ni norou')};
+  if(curLang()==='ko')return {en:type==='bike'?'자전거를 타자':(type==='motor'?'오토바이를 타자':'스쿠터를 타자'),
+    zh:def.zh,lang:'ko',reading:type==='bike'?'jajeongeoreul taja':(type==='motor'?'otobaireul taja':'seukuteoreul taja')};
+  return {en:def.commands[0],zh:def.zh,lang:'en',reading:''};
+}
+function vehicleStopCommand(){
+  if(curLang()==='ja')return {en:'ここで止まって',zh:'在這裡停下',lang:'ja',reading:'koko de tomatte'};
+  if(curLang()==='ko')return {en:'여기서 멈춰',zh:'在這裡停下',lang:'ko',reading:'yeogiseo meomchwo'};
+  return {en:'Stop here',zh:'在這裡停下',lang:'en',reading:''};
+}
+function vehicleHelpHtml(){
+  var stop=vehicleStopCommand();
+  return '<b>🛵 載具操作說明</b><br>'+
+    '・走近路邊載具，按提示唸指令（或打字）上車；唸越準，速度加成越高，完美更快。<br>'+
+    '・騎乘：左下搖桿／WASD 移動，拖動畫面轉視角；速度約步行 2–3 倍。<br>'+
+    '・<b>下車：按畫面下方「下車」按鈕，或點「🎙 唸 Stop here」說「'+stop.en+'」</b>（打字也可以）。<br>'+
+    '・騎乘中遇到怪物會<b>自動下車</b>進入戰鬥，不用擔心忘記下車。<br>'+
+    '・滑板車免費；腳踏車 500 金幣或探索 50% 解鎖；機車 2000 金幣或擊敗 Boss 解鎖。解鎖後可在左上 ☰「⚙️ 設定」召喚自己的載具，一樣唸指令上車。';
+}
+function makeVehicleMesh(type,color){
+  var g=new THREE.Group(),solid=[],glow=[];
+  color=color||pick([0xe2543e,0x2fae8c,0xf2c95c,0x4a7fb8,0xd86a8a,0xe8e4da]);
+  if(type==='scooter'){
+    /* kick scooter: deck, stem, handlebar, two small wheels */
+    addBox(solid,0.85,0.28,4.4,0,0.62,0,0,color);
+    addBox(solid,0.5,3.5,0.5,0,2.25,1.95,0,0x4a545c,-0.16);
+    addBox(solid,2.15,0.34,0.42,0,4.05,2.25,0,0x33383f);
+    addBall(glow,0.34,0,3.55,2.32,0xfff2c4,1);
+    [2.05,-2.05].forEach(function(o){
+      addCyl(solid,0.62,0.62,0.42,12,0,0.62,o,0,0x24282e,0,Math.PI/2);
+      addCyl(solid,0.26,0.26,0.48,10,0,0.62,o,0,0xb8bcc0,0,Math.PI/2);
+    });
+    addBox(solid,0.95,0.5,0.8,0,0.95,-1.85,0,0x33383f);
+  }else if(type==='bike'){
+    [1.9,-1.9].forEach(function(o){
+      var tire=new THREE.Mesh(new THREE.TorusGeometry(1.28,0.17,8,24),
+        new THREE.MeshStandardMaterial({color:0x24282e,roughness:0.9}));
+      tire.rotation.y=Math.PI/2;tire.position.set(0,1.28,o);tire.castShadow=true;g.add(tire);
+      addCyl(solid,0.22,0.22,0.5,8,0,1.28,o,0,0xb8bcc0,0,Math.PI/2);
+      for(var sp=0;sp<3;sp++)
+        addBox(solid,0.1,2.35,0.1,0,1.28,o,0,0xd8dcda,sp*Math.PI/3);
+    });
+    addBox(solid,0.34,0.34,3.5,0,2.15,0.15,0,color,0.28);       /* down tube */
+    addBox(solid,0.32,0.32,2.7,0,2.95,0.25,0,color,-0.08);      /* top tube */
+    addBox(solid,0.3,2.0,0.3,0,2.15,-0.85,0,color,0.42);        /* seat tube */
+    addBox(solid,0.3,2.3,0.3,0,2.35,1.65,0,0x4a545c,0.34);      /* fork */
+    addBox(solid,2.0,0.3,0.4,0,3.75,1.95,0,0x33383f);
+    addBox(solid,1.15,0.34,1.35,0,3.25,-1.25,0,0x5a4030);       /* saddle */
+    addCyl(solid,0.42,0.42,0.34,12,0,1.35,-0.25,0,0x8a9296,0,Math.PI/2);
+    addBox(solid,1.7,0.95,1.25,0,2.75,2.45,0,0xc9a06a);         /* front basket */
+    addBall(glow,0.3,0,3.35,2.35,0xfff2c4,1);
+  }else{
+    /* motor scooter: body, shield, seat, handlebar, mirror, wheels */
+    addBox(solid,1.35,0.65,4.5,0,0.95,0,0,color);
+    addBox(solid,1.55,2.25,0.72,0,2.05,1.85,0,color,0.34);
+    addBox(glow,1.05,0.62,0.34,0,2.75,2.28,0,0xfff2c4);
+    addBox(solid,1.45,0.62,2.35,0,2.35,-0.65,0,0x2e333b);
+    addBox(solid,1.25,1.15,1.15,0,1.65,-1.95,0,color);
+    addBox(glow,0.9,0.42,0.3,0,2.05,-2.58,0,0xe2543e);
+    addBox(solid,2.25,0.34,0.46,0,3.55,2.05,0,0x33383f);
+    [-1,1].forEach(function(s){
+      addCyl(solid,0.12,0.12,1.05,8,s*1.05,4.05,1.95,0,0x4a545c,0,s*0.35);
+      addBall(solid,0.42,s*1.28,4.55,1.95,0xd8f2f8,0.75);
+    });
+    [1.85,-1.8].forEach(function(o){
+      addCyl(solid,0.78,0.78,0.52,14,0,0.78,o,0,0x24282e,0,Math.PI/2);
+      addCyl(solid,0.34,0.34,0.58,10,0,0.78,o,0,0xb8bcc0,0,Math.PI/2);
+    });
+    addBox(solid,1.5,1.35,1.5,0,3.25,-2.15,0,pick([0xe2543e,0x3c9e6e,0x4a7fb8]));
+  }
+  var sm=new THREE.Mesh(mergeGeos(solid),solidMat);
+  sm.castShadow=true;sm.receiveShadow=true;g.add(sm);
+  if(glow.length)g.add(new THREE.Mesh(mergeGeos(glow),glowMat));
+  return g;
+}
+function buildVehicles(){
+  vehicleList=[];activeVehicleMesh=null;vehicleWheels=[];
+  ensureVehicles();
+  var types=['scooter','scooter','bike','scooter','motor','scooter','bike','scooter','motor','scooter'];
+  var spots=[];
+  /* one scooter near spawn so the feature is discoverable at once */
+  var home=findRoadsideSpot(18,-6);
+  if(home)spots.push({x:home[0],y:home[1],yaw:0.6});
+  roadSamples(7,72).forEach(function(smp){
+    if(spots.length>=types.length)return;
+    var side=(spots.length%2)?1:-1,nx=-smp.dy*side,ny=smp.dx*side;
+    var px=smp.x+nx*(smp.w/2+4.6),py=smp.y+ny*(smp.w/2+4.6);
+    if(Math.hypot(px,py)>515||inBuilding(px,py))return;
+    if(spots.some(function(s){return Math.hypot(s.x-px,s.y-py)<82;}))return;
+    spots.push({x:px,y:py,yaw:Math.atan2(smp.dx,-smp.dy)});
+  });
+  spots.forEach(function(spot,i){
+    var type=types[i%types.length],def=VEHICLE_DEFS[type];
+    var group=new THREE.Group();
+    group.position.set(spot.x,0,-spot.y);group.rotation.y=spot.yaw;
+    group.add(makeVehicleMesh(type));
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(4.4,0.3,8,36),
+      new THREE.MeshBasicMaterial({color:0xf2c95c,transparent:true,opacity:0.9}));
+    ring.rotation.x=Math.PI/2;ring.position.y=0.42;group.add(ring);
+    var label=textSprite(def.icon+' '+def.name+'・唸指令騎乘',
+      {height:3.2,fontSize:38,color:'#fff7e0',bg:'rgba(70,45,10,.8)',border:'rgba(255,217,122,.85)'});
+    label.position.y=8.6;group.add(label);
+    scene.add(group);
+    vehicleList.push({type:type,group:group,ring:ring,label:label,
+      pos:new THREE.Vector3(spot.x,0,-spot.y),yaw:spot.yaw,phase:i*1.37,summoned:false});
+  });
+}
+function updateVehicleHud(){
+  var hud=$('vehicleHud');if(!hud)return;
+  var r=ensureVehicles().riding;
+  if(!r){hud.classList.add('hidden');return;}
+  var def=VEHICLE_DEFS[r.type],stop=vehicleStopCommand();
+  $('vehicleVoiceBtn').textContent='🎙 唸 '+stop.en;
+  $('vehicleHudText').textContent=def.icon+' '+def.name+'・速度 x'+
+    vehicleSpeedMult().toFixed(1)+'｜下車：按「下車」或唸「'+stop.en+'」';
+  hud.classList.remove('hidden');
+}
+function openVehiclePrompt(vehicle,summoned){
+  ensureVehicles();
+  state.vehiclePrompt={vehicle:vehicle,summoned:!!summoned};
+  state.autoNav=false;
+  var b=$('navBtn');if(b)b.style.background='rgba(90,40,25,.82)';
+  $('interactBtn').classList.add('hidden');
+  $('joy').classList.add('hidden');$('camBtns').classList.add('hidden');
+  var def=VEHICLE_DEFS[vehicle.type],cmd=vehicleCommandFor(vehicle.type);
+  var owned=vehicleUnlocked(vehicle.type);
+  $('vehicleTitle').textContent=def.icon+' '+def.name+(summoned?'（你的載具）':'・路邊停放');
+  $('vehicleCmd').textContent='“'+cmd.en+'”';
+  $('vehicleZh').textContent=cmd.zh+(cmd.reading?'　🔤 '+cmd.reading:'')+
+    '　— 唸出指令上車，唸越準速度加成越高（完美更快）';
+  $('vehicleStatus').innerHTML=(owned
+    ?'✅ 已解鎖'+(vehicle.type==='scooter'?'（免費）':'，之後可在設定隨處召喚')
+    :'🔒 尚未解鎖：'+def.unlockText+'。目前金幣 '+state.coins+
+      (state.coins>=def.price?'，可以購買解鎖。':'，金幣還不夠。'))+
+    '<br>'+vehicleHelpHtml();
+  var buy=$('vehicleBuyBtn');
+  buy.classList.toggle('hidden',owned);
+  buy.textContent='🪙 '+def.price+' 金幣解鎖'+def.name;
+  $('vehicleMicBtn').disabled=!owned;
+  $('vehicleTypeBtn').disabled=!owned;
+  $('vehicleLog').textContent=owned?'按麥克風唸指令，或打字送出。唸錯可重唸，不扣分。'
+    :'先解鎖才能騎；滑板車路邊免費，可以先騎滑板車。';
+  $('vehicleTypeInput').value='';
+  $('vehiclePanel').classList.remove('hidden');
+  document.body.classList.add('focused');
+  beep(740,0.12,'sine',0.07);
+}
+function closeVehiclePrompt(){
+  state.vehiclePrompt=null;
+  $('vehiclePanel').classList.add('hidden');
+  if(!state.battle&&!state.dialogue)document.body.classList.remove('focused');
+  $('joy').classList.remove('hidden');$('camBtns').classList.remove('hidden');
+  stopMic();stopSpeech();
+}
+function buyVehicle(){
+  var p=state.vehiclePrompt;if(!p)return;
+  var type=p.vehicle.type,def=VEHICLE_DEFS[type];
+  if(vehicleUnlocked(type))return;
+  if(state.coins<def.price){
+    $('vehicleLog').innerHTML='<span class="bad">金幣不夠（需要 '+def.price+'，目前 '+state.coins+'）。</span>'+
+      (type==='bike'?'探索達 50% 也能免費解鎖。':'擊敗任一街區 Boss 也能免費解鎖。');
+    return;
+  }
+  state.coins-=def.price;ensureVehicles().owned[type]=true;
+  addBadge(def.name+'車主');
+  updateHUD();scheduleAutoSave();
+  toast('🎉 解鎖'+def.icon+' '+def.name+'！之後可在設定隨處召喚');
+  openVehiclePrompt(p.vehicle,p.summoned);
+}
+function startRiding(type,score,parked){
+  ensureVehicles();
+  var bonus=score>=PERFECT_SCORE?1.25:(score>=VERY_GOOD_SCORE?1.12:1);
+  state.vehicles.riding={type:type,bonus:bonus,score:score};
+  if(activeVehicleMesh){scene.remove(activeVehicleMesh);activeVehicleMesh=null;}
+  activeVehicleMesh=makeVehicleMesh(type,0xf2c95c);
+  activeVehicleMesh.position.copy(player.pos);
+  activeVehicleMesh.rotation.y=player.angle;
+  scene.add(activeVehicleMesh);
+  if(parked&&parked.group)parked.group.visible=false;
+  state.nearVehicle=null;
+  closeVehiclePrompt();
+  updateVehicleHud();
+  playerCastAnim(score>=PERFECT_SCORE?1.3:1);
+  sndWin();burst(player.pos,0xf2c95c,42);
+  var def=VEHICLE_DEFS[type],stop=vehicleStopCommand();
+  toast(def.icon+' 上車成功！'+Math.round(score*100)+'%・速度 x'+vehicleSpeedMult().toFixed(1)+
+    (bonus>1?'（唸得準，加速！）':'')+'｜下車：按下方「下車」或唸「'+stop.en+'」');
+  scheduleAutoSave();
+}
+function submitVehicleCommand(heard){
+  var p=state.vehiclePrompt;if(!p)return;
+  var type=p.vehicle.type;
+  if(!vehicleUnlocked(type)){
+    $('vehicleLog').textContent='這台還沒解鎖，先購買或達成解鎖條件。';
+    return;
+  }
+  var cmd=vehicleCommandFor(type);
+  var sentence={en:cmd.en,zh:cmd.zh,cat:'chat',scene:'載具',elem:'ice',diff:1,
+    lang:cmd.lang,reading:cmd.reading,book:1};
+  var score=adjustedScore(heard,sentence);
+  /* "Let's ride" is a valid short command for every vehicle (en) */
+  if(cmd.lang==='en'){
+    VEHICLE_DEFS[type].commands.forEach(function(alt){
+      var s2=adjustedScore(heard,{en:alt,zh:cmd.zh,cat:'chat',elem:'ice',diff:1,lang:'en',book:1});
+      if(s2>score)score=s2;
+    });
+  }
+  if(score<passThreshold('dialogue')){
+    $('vehicleLog').innerHTML='<span class="bad">載具沒聽懂（'+Math.round(score*100)+'%），再唸一次，不扣分。</span>'+
+      wordDiffHtml(heard,sentence)+'<br>按「🔊 聽示範」跟唸，或打字送出。';
+    return;
+  }
+  rememberSpoken(sentence);
+  state.stats.speak++;
+  if(score>=PERFECT_SCORE)state.stats.perfect++;
+  startRiding(type,score,p.summoned?null:p.vehicle);
+}
+function stopRiding(reason){
+  var r=ensureVehicles().riding;
+  if(!r)return false;
+  var def=VEHICLE_DEFS[r.type];
+  state.vehicles.riding=null;
+  if(activeVehicleMesh){scene.remove(activeVehicleMesh);activeVehicleMesh=null;}
+  vehicleList.forEach(function(v){if(v.group)v.group.visible=true;});
+  updateVehicleHud();
+  if(reason==='monster')toast('⚔️ 遇到怪物，自動下車戰鬥！');
+  else if(reason==='voice')toast(def.icon+' 已下車（指令正確）');
+  else toast(def.icon+' 已下車');
+  scheduleAutoSave();
+  return true;
+}
+function submitStopCommand(heard){
+  var cmd=vehicleStopCommand();
+  var sentence={en:cmd.en,zh:cmd.zh,cat:'chat',scene:'載具',elem:'ice',diff:1,
+    lang:cmd.lang,reading:cmd.reading,book:1};
+  var score=adjustedScore(heard,sentence);
+  if(score<passThreshold('dialogue')){
+    toast('沒聽懂下車指令（'+Math.round(score*100)+'%），再唸一次，或直接按「下車」');updateVehicleHud();
+    return false;
+  }
+  state.stats.speak++;
+  return stopRiding('voice');
+}
+function summonVehicle(type){
+  ensureVehicles();
+  if(state.vehicles.riding){toast('你已經在騎乘中，先下車再召喚');return;}
+  if(!vehicleUnlocked(type)){
+    toast('🔒 '+VEHICLE_DEFS[type].name+'尚未解鎖：'+VEHICLE_DEFS[type].unlockText);
+    return;
+  }
+  closePanel();
+  var fx=Math.sin(player.angle),fz=Math.cos(player.angle);
+  var vx=player.pos.x+fx*7,vz=player.pos.z+fz*7;
+  if(pointBlocked(vx,vz,1.6)){vx=player.pos.x;vz=player.pos.z;}
+  var ghost={type:type,pos:new THREE.Vector3(vx,0,vz),yaw:player.angle,summoned:true};
+  toast(VEHICLE_DEFS[type].icon+' 你的'+VEHICLE_DEFS[type].name+'來了，唸指令上車');
+  openVehiclePrompt(ghost,true);
+}
+function updateVehicles(dt){
+  var r=ensureVehicles().riding;
+  vehicleList.forEach(function(v){
+    if(v.ring)v.ring.scale.setScalar(1+Math.sin(elapsed*3+v.phase)*0.09);
+  });
+  if(r&&activeVehicleMesh){
+    activeVehicleMesh.position.set(player.pos.x,0,player.pos.z);
+    activeVehicleMesh.rotation.y=player.angle;
+    activeVehicleMesh.rotation.z=Math.sin(elapsed*9)*0.012*(player.speed>1?1:0);
+  }
+  /* riding pose: seated on bike/motor, standing on kick scooter;
+     paper-doll outfit stays fully visible */
+  if(playerParts){
+    if(r){
+      var seated=r.type!=='scooter';
+      playerParts.body.position.y+=seated?1.55:0.78;
+      playerParts.legL.rotation.x=seated?-1.15:-0.18;
+      playerParts.legR.rotation.x=seated?-0.85:0.34;
+      playerParts.armL.rotation.x=-0.95;playerParts.armR.rotation.x=-0.95;
+      playerParts.armL.rotation.z=-0.28;playerParts.armR.rotation.z=0.28;
+      playerParts.body.rotation.x+=seated?0.1:0.16;
+    }
+  }
+}
+
 /* ---------- life dialogue ---------- */
 function openDialogue(poi){
   state.dialogue=poi;
@@ -10436,10 +10836,38 @@ $('dlgTypeInput').addEventListener('keydown',function(e){
 });
 $('dlgLeaveBtn').addEventListener('click',closeDialogue);
 $('interactBtn').addEventListener('click',function(){
-  if(state.battle||state.dialogue||state.shop||state.chestPuzzle||state.panelOpen)return;
-  if(state.nearVocab)openVocabCard(vocabByZh(state.nearVocab.zh,curLang()),state.nearVocab.source);
+  if(state.battle||state.dialogue||state.shop||state.chestPuzzle||state.panelOpen||state.vehiclePrompt)return;
+  if(state.nearVehicle&&!ensureVehicles().riding)openVehiclePrompt(state.nearVehicle,false);
+  else if(state.nearVocab)openVocabCard(vocabByZh(state.nearVocab.zh,curLang()),state.nearVocab.source);
   else if(state.nearShop)openShop(state.nearShop);
   else if(state.nearPoi)openDialogue(state.nearPoi);
+});
+
+$('vehicleMicBtn').addEventListener('click',function(){
+  startListening($('vehicleMicBtn'),$('vehicleLog'),function(t){submitVehicleCommand(t);},
+    state.vehiclePrompt?vehicleCommandFor(state.vehiclePrompt.vehicle.type).lang:curLang());
+});
+$('vehicleTtsBtn').addEventListener('click',function(){
+  if(!state.vehiclePrompt)return;
+  var cmd=vehicleCommandFor(state.vehiclePrompt.vehicle.type);
+  speak(cmd.en,0.8,cmd.lang);
+});
+$('vehicleBuyBtn').addEventListener('click',buyVehicle);
+$('vehicleTypeBtn').addEventListener('click',function(){
+  var v=$('vehicleTypeInput').value.trim();
+  if(!v){$('vehicleLog').textContent='先打上指令，再按上車。';return;}
+  submitVehicleCommand(v);$('vehicleTypeInput').value='';
+});
+$('vehicleTypeInput').addEventListener('keydown',function(e){
+  if(e.key==='Enter')$('vehicleTypeBtn').click();
+  e.stopPropagation();
+});
+$('vehicleLeaveBtn').addEventListener('click',closeVehiclePrompt);
+$('vehicleStopBtn').addEventListener('click',function(){stopRiding('button');});
+$('vehicleVoiceBtn').addEventListener('click',function(){
+  var cmd=vehicleStopCommand();
+  toast('請唸「'+cmd.en+'」下車（'+cmd.zh+'）；也可以直接按「下車」');
+  startListening($('vehicleVoiceBtn'),$('vehicleHudText'),function(t){submitStopCommand(t);},cmd.lang);
 });
 
 /* ---------- daily-life shop: order in English, effects on purchase ---------- */
@@ -11206,6 +11634,8 @@ function startCamAnim(toYaw,toPitch,dur){
     fromPitch:state.pitch,toPitch:toPitch};
 }
 function openBattle(m){
+  if(typeof stopRiding==='function')stopRiding('monster');
+  if(state.vehiclePrompt)closeVehiclePrompt();
   state.battle=m;
   /* frame both fighters side-on so the monster is never hidden
      behind the player or the battle panel */
@@ -18448,6 +18878,10 @@ function castSpell(heard,sourceLabel,opts){
     }
     if(m.boss){
       var br=bossRecord();br.defeats=(br.defeats||0)+1;br.lastDate=todayKey();br.lastDefeatAt=Date.now();
+      if(typeof ensureVehicles==='function'&&!ensureVehicles().owned.motor){
+        ensureVehicles().owned.motor=true;addBadge('機車車主');
+        dropText+=(dropText?' ':'')+'🎉 擊敗 Boss 解鎖🏍️機車，可在設定隨處召喚';
+      }
       if(typeof scheduleAutoSave==='function')scheduleAutoSave();
     }
     state.coins+=coin;
@@ -18504,7 +18938,7 @@ function resetGame(){
   if(state.districtProgress[state.districtId])
     state.districtProgress[state.districtId].purified=0;
   state.sessionSpoken=[];state.ailment=null;
-  closeDialogue();closePanel();
+  closeDialogue();closePanel();if(typeof stopRiding==='function')stopRiding('button');
   player.pos.set(6,0,10);player.angle=Math.PI;
   spawnMonsters();updateHUD();
   $('endCard').classList.add('hidden');
@@ -18746,8 +19180,11 @@ function updateAutoNav(dt){
     state.autoAvoidT=0.8;
   }
   var speed=34*speedFactor();
-  player.pos.x+=dx*speed*dt;player.pos.z+=dz*speed*dt;
-  collideBuildings(player.pos);
+  var asteps=Math.max(1,Math.ceil(speed*dt/3.5));
+  for(var asi=0;asi<asteps;asi++){
+    player.pos.x+=dx*speed*dt/asteps;player.pos.z+=dz*speed*dt/asteps;
+    collideBuildings(player.pos);
+  }
   player.angle=Math.atan2(dx,dz);
   state.yaw=player.angle+Math.PI;
   player.speed=speed;
@@ -18858,8 +19295,8 @@ function animate(){
     if(keys['d']||keys['arrowright'])ix+=1;
     var mag=Math.hypot(ix,iy);
     if(mag>0.12&&state.autoNav)stopAutoNav();
-    var moving=state.started&&!state.over&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&mag>0.12;
-    if(state.started&&!state.over&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&state.autoNav){
+    var moving=state.started&&!state.over&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&!state.vehiclePrompt&&mag>0.12;
+    if(state.started&&!state.over&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&!state.vehiclePrompt&&state.autoNav){
       if(updateAutoNav(dt))moving=true;
     }
     if(moving&&mag>0.12){
@@ -18870,9 +19307,12 @@ function animate(){
       var mx=fx*(-iy)+rx*ix,mz=fz*(-iy)+rz*ix;
       var ml=Math.hypot(mx,mz)||1;
       var speed=30*Math.min(1,mag)*speedFactor();
-      player.pos.x+=mx/ml*speed*dt;
-      player.pos.z+=mz/ml*speed*dt;
-      collideBuildings(player.pos);
+      var steps=Math.max(1,Math.ceil(speed*dt/3.5));
+      for(var si=0;si<steps;si++){
+        player.pos.x+=mx/ml*speed*dt/steps;
+        player.pos.z+=mz/ml*speed*dt/steps;
+        collideBuildings(player.pos);
+      }
       var targetAngle=Math.atan2(mx/ml,mz/ml);
       var diff=targetAngle-player.angle;
       while(diff>Math.PI)diff-=Math.PI*2;
@@ -18885,6 +19325,7 @@ function animate(){
       playerMesh.position.set(player.pos.x,0,player.pos.z);
       playerMesh.rotation.y=player.angle;
       updatePlayerAnim(dt,moving);
+      updateVehicles(dt);
     }
     if(beacon)beacon.children[1].rotation.z+=dt*0.6;
 
@@ -18908,7 +19349,7 @@ function animate(){
       var dx=player.pos.x-m.pos.x,dz=player.pos.z-m.pos.z;
       var dist=Math.hypot(dx,dz);
       if(dist<90)m.mesh.rotation.y=Math.atan2(dx,dz);
-      if(state.started&&!state.over&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&state.fleeCooldown<=0&&dist<(state.autoNav?46:36)){
+      if(state.started&&!state.over&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&!state.vehiclePrompt&&state.fleeCooldown<=0&&dist<(state.autoNav?46:36)){
         openBattle(m);
       }
     });
@@ -18952,13 +19393,24 @@ function animate(){
       var d=Math.hypot(player.pos.x-point.pos.x,player.pos.z-point.pos.z);
       if(d<nearestVocabD){nearestVocabD=d;nearestVocab=point;}
     });
-    state.nearVocab=(nearestVocabD<24&&nearestVocabD<=Math.min(nearestPoiD,nearestShopD)+4)
+    var nearestVehicle=null,nearestVehicleD=1e18;
+    vehicleList.forEach(function(v){
+      if(v.group&&!v.group.visible)return;
+      var d=Math.hypot(player.pos.x-v.pos.x,player.pos.z-v.pos.z);
+      if(d<nearestVehicleD){nearestVehicleD=d;nearestVehicle=v;}
+    });
+    state.nearVehicle=(!ensureVehicles().riding&&nearestVehicleD<24)?nearestVehicle:null;
+    state.nearVocab=(!state.nearVehicle&&nearestVocabD<24&&nearestVocabD<=Math.min(nearestPoiD,nearestShopD)+4)
       ?nearestVocab:null;
-    state.nearShop=(!state.nearVocab&&nearestShopD<30&&nearestShopD<=nearestPoiD)?nearestShop:null;
-    state.nearPoi=(!state.nearVocab&&!state.nearShop&&nearestPoiD<27)?nearestPoi:null;
+    state.nearShop=(!state.nearVehicle&&!state.nearVocab&&nearestShopD<30&&nearestShopD<=nearestPoiD)?nearestShop:null;
+    state.nearPoi=(!state.nearVehicle&&!state.nearVocab&&!state.nearShop&&nearestPoiD<27)?nearestPoi:null;
     var ib=$('interactBtn');
-    if(state.started&&!state.over&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&(state.nearVocab||state.nearPoi||state.nearShop)){
-      ib.textContent=state.nearVocab
+    if(state.started&&!state.over&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&!state.vehiclePrompt&&!ensureVehicles().riding&&(state.nearVehicle||state.nearVocab||state.nearPoi||state.nearShop)){
+      ib.textContent=state.nearVehicle
+        ?VEHICLE_DEFS[state.nearVehicle.type].icon+' '+VEHICLE_DEFS[state.nearVehicle.type].name+
+          '：唸「'+vehicleCommandFor(state.nearVehicle.type).en+'」騎乘'+
+          (vehicleUnlocked(state.nearVehicle.type)?'':'（未解鎖，點看條件）')
+        :state.nearVocab
         ?'🔤 '+state.nearVocab.source+'單字牌：點讀「'+state.nearVocab.zh+'」'
         :state.nearShop
         ?state.nearShop.def.icon+' '+state.nearShop.def.name+'：進店唸'+langName()+'點餐'+
@@ -19113,7 +19565,7 @@ if(/[?&]ylqtest=1(?:&|$)/.test(location.search)){
     completeHolidayStop:completeHolidayStop,
     getHolidaySession:function(){return holidaySession;},
     dailyGoalPct:dailyGoalPct,openDialogue:openDialogue,openBattle:openBattle,pickDailyTopic:pickDailyTopic,classifyWeather:classifyWeather,composeTopicWithWeather:composeTopicWithWeather,getTodayTopic:function(){return TODAY_TOPIC;},TOPIC_PACK:TOPIC_PACK,bondLevel:bondLevel,applyBondDifficulty:applyBondDifficulty,weakestSentence:weakestSentence,npcMemoryNote:npcMemoryNote,awardBond:awardBond,bondRecord:bondRecord,
-    openShop:openShop,closeShop:closeShop,speakShopGreet:speakShopGreet,
+    openShop:openShop,closeShop:closeShop,speakShopGreet:speakShopGreet,ensureVehicles:ensureVehicles,vehicleUnlocked:vehicleUnlocked,vehicleSpeedMult:vehicleSpeedMult,vehicleCommandFor:vehicleCommandFor,vehicleStopCommand:vehicleStopCommand,vehicleHelpHtml:vehicleHelpHtml,openVehiclePrompt:openVehiclePrompt,submitVehicleCommand:submitVehicleCommand,submitStopCommand:submitStopCommand,stopRiding:stopRiding,summonVehicle:summonVehicle,buyVehicle:buyVehicle,getVehicleList:function(){return vehicleList;},VEHICLE_DEFS:VEHICLE_DEFS,
     getShopList:function(){return shopList;},bossPhaseForHp:bossPhaseForHp,bossPhaseMode:bossPhaseMode,bossMaybePhaseTransition:bossMaybePhaseTransition,bossDropReward:bossDropReward,bossRewardOnCooldown:bossRewardOnCooldown,bossRecord:bossRecord,startAutoNav:startAutoNav,stopAutoNav:stopAutoNav,updateAutoNav:updateAutoNav,planAutoPath:planAutoPath,nearestRoadPoint:nearestRoadPoint,getAutoNavState:function(){return {autoNav:state.autoNav,path:state.autoPath,idx:state.autoPathIdx,target:state.autoTarget,stuckRecoveries:state.autoStuckRecoveries||0};},setPlayerPos:function(x,z){player.pos.set(x,0,z);},getPlayerPos:function(){return {x:player.pos.x,z:player.pos.z};},
     buyOrEquipOutfit:buyOrEquipOutfit,OUTFIT_CATS:OUTFIT_CATS,
     OUTFIT_SETS:OUTFIT_SETS,equippedSetTitle:equippedSetTitle,
