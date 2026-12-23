@@ -429,7 +429,7 @@
   #startCard .card{overflow:hidden}
   #startScroll{overflow-y:auto;-webkit-overflow-scrolling:touch;
     overscroll-behavior:contain;touch-action:pan-y}
-  #shopPanel,#dialogue,#chestPanel,#battle,#listenBar,#vehiclePanel{box-sizing:border-box;
+  #shopPanel,#dialogue,#chestPanel,#battle,#listenBar,#vehiclePanel,#interiorPanel{box-sizing:border-box;
     overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
     overscroll-behavior:contain;touch-action:pan-y;
     padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));
@@ -438,7 +438,7 @@
       - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 8px)}
   #battle{max-height:min(76dvh,calc(100dvh - env(safe-area-inset-top,0px) - 56px
       - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 8px))}
-  #shopPanel>*,#dialogue>*,#chestPanel>*,#battle>*,#vehiclePanel>*{flex:none}
+  #shopPanel>*,#dialogue>*,#chestPanel>*,#battle>*,#vehiclePanel>*,#interiorPanel>*{flex:none}
   #shopLog,#dlgLog,#chestLog,#battleLog{max-height:none;overflow:visible}
   #shopLeaveBtn{position:sticky;bottom:0;min-height:40px!important;
     padding:8px 10px!important;background:rgba(13,24,32,.92);
@@ -464,6 +464,31 @@
     border-radius:11px;padding:8px 10px}
   #vehicleLog .good{color:#8fe6b0;font-weight:700}
   #vehicleLog .bad{color:#ffab91;font-weight:700}
+  /* shop interiors: enter / leave by speaking */
+  #fadeOverlay{position:fixed;inset:0;background:#0a141c;opacity:0;pointer-events:none;
+    transition:opacity .38s ease;z-index:60}
+  #fadeOverlay.on{opacity:1}
+  #interiorHud{position:fixed;left:50%;transform:translateX(-50%);z-index:29;
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 8px);
+    width:min(560px,calc(100vw - 16px));padding:7px 9px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  #interiorHud.hidden{display:none}
+  #interiorHudText{flex:1 1 180px;font-size:12px;line-height:1.35;color:#fff2dc;font-weight:700}
+  #interiorHud button{min-height:42px;padding:5px 12px;border-radius:10px;border:0;
+    background:#f2c95c;color:#3a2703;font-weight:800;font-size:13px;white-space:nowrap}
+  #interiorHud #interiorVoiceBtn{background:rgba(255,255,255,.12);color:#f6dfa8;border:1px solid rgba(240,214,150,.55)}
+  #interiorHud #interiorOrderBtn{background:linear-gradient(180deg,#3ec6a7,#1f8a70);color:#06231c}
+  #interiorPanel{position:fixed;left:50%;transform:translateX(-50%);z-index:30;
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 8px);
+    width:min(560px,calc(100vw - 16px));padding:14px 16px;display:flex;flex-direction:column;gap:8px;
+    box-sizing:border-box;overflow-y:auto;max-height:calc(100dvh - 72px)}
+  #interiorPanel.hidden{display:none}
+  #interiorTitle{font-size:18px;font-weight:800;color:#ffd97a}
+  #interiorCmd{font-size:24px;font-weight:800;color:#fff7e0;line-height:1.25}
+  #interiorZh,#interiorStatus,#interiorLog{font-size:13px;line-height:1.55;color:#d8e6dd}
+  #interiorStatus{background:rgba(255,255,255,.055);border:1px solid rgba(240,214,150,.28);
+    border-radius:11px;padding:8px 10px}
+  #interiorLog .good{color:#8fe6b0;font-weight:700}
+  #interiorLog .bad{color:#ffab91;font-weight:700}
 </style>
 </head>
 <body>
@@ -552,6 +577,31 @@
   </div>
   <div id="vehicleLog"></div>
   <button id="vehicleLeaveBtn" style="align-self:flex-end;background:none;border:0;color:#9db4bd;font-size:13px;min-height:32px;padding:2px 6px;text-decoration:underline">先不騎</button>
+</div>
+<div id="fadeOverlay"></div>
+<div id="interiorHud" class="plate hidden" aria-live="polite">
+  <span id="interiorHudText">🏠 店內｜離開：按「離開」或唸「Goodbye」</span>
+  <button id="interiorOrderBtn">🧾 到櫃台點餐</button>
+  <button id="interiorVoiceBtn">🎙 唸 Goodbye</button>
+  <button id="interiorLeaveBtn">離開</button>
+</div>
+<div id="interiorPanel" class="plate hidden">
+  <div id="interiorTitle">🏠 進店</div>
+  <div id="interiorCmd">“Come in”</div>
+  <div id="interiorZh"></div>
+  <div id="interiorStatus"></div>
+  <div style="display:flex;gap:7px;flex-wrap:wrap">
+    <button id="interiorMicBtn" style="flex:1.25;min-height:48px;border:0;border-radius:12px;font-size:15.5px;font-weight:800;background:linear-gradient(180deg,#3ec6a7,#1f8a70);color:#06231c">🎙 唸指令進店</button>
+    <button class="sideBtn" id="interiorTtsBtn" style="min-height:48px">🔊 聽示範</button>
+    <button class="sideBtn" id="interiorEnterBtn" style="min-height:48px">直接進入</button>
+  </div>
+  <div style="display:flex;gap:7px">
+    <input id="interiorTypeInput" type="text" placeholder="不能用麥克風？打字指令也可以" autocomplete="off" autocapitalize="off"
+      style="flex:1;min-width:0;min-height:42px;border-radius:10px;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;padding:0 12px;font-size:15px">
+    <button id="interiorTypeBtn" style="min-height:42px;padding:0 18px;border-radius:10px;border:0;background:#f2c95c;color:#3a2703;font-weight:800;font-size:15px">進店</button>
+  </div>
+  <div id="interiorLog"></div>
+  <button id="interiorCancelBtn" style="align-self:flex-end;background:none;border:0;color:#9db4bd;font-size:13px;min-height:32px;padding:2px 6px;text-decoration:underline">先不進去</button>
 </div>
 <div id="hint">拖動轉視角・WASD 移動・紅點打怪・青點生活互動・金點寶箱解謎・左上 ☰ 看任務/設定</div>
 <div id="attrib">地圖資料 © OpenStreetMap contributors（ODbL）<br>建築高度為估計值</div>
@@ -686,6 +736,7 @@
       <li><b>移動</b>：手機左下搖桿／桌機 WASD；拖動畫面轉視角；右下「找怪物」自動前往</li>
       <li><b>戰鬥</b>：元素綁句子類型 — 火＝勇氣句、冰＝冷靜句、雷＝行動句、光＝希望句。選對弱點傷害加倍，連續唸對有連擊加成；題型不只照字唸，還有聽力選意思、影子跟讀、遮字回想（唸過的句子只給中文自己想，獎勵加倍）與造句題</li>
       <li><b>載具</b>：走近路邊滑板車／腳踏車／機車，唸指令（例如 “Ride the scooter”）上車，唸越準速度越快；<b>下車按畫面下方「下車」按鈕，或唸 “Stop here”</b>，騎乘中 HUD 也會常駐提示，遇怪物自動下車戰鬥。滑板車免費，腳踏車／機車解鎖後可在設定隨處召喚</li>
+      <li><b>進店</b>：走近早餐店／便利商店／珍珠奶茶店（松竹路還有蒔補門市），唸 “Come in” 或按「直接進入」走進店內，在櫃台唸點餐句；<b>離開按畫面下方「離開」按鈕，或唸 “Goodbye”</b>，店內 HUD 也會常駐提示</li>
       <li><b>生活互動</b>：小地圖青色點是互動點（便利商店、早餐店、公車站…），走近按提示，用所選語言完成對話可回血、賺金幣、收集單字卡</li>
       <li><b>探索度</b>：靠淨化怪物、完成互動、到達地標、開寶箱推進，25／50／75／100% 有獎勵；探索達 50% 解鎖下一街區（松竹路→台中車站→逢甲夜市→西門町）；金點寶箱要解謎（考你唸過的句子），答對獎勵加倍</li>
       <li><b>日常據點</b>：小地圖橘點是商店（珍奶／漢堡／超商／藥局／服飾／早餐），進店唸所選語言點餐，商品可回血、加速、治異常、加護盾與裝備；金色招牌的珍奶店是<b>贊助據點示範</b>（未來商家合作廣告位）</li>
@@ -1848,7 +1899,7 @@ var state={started:false,over:false,hp:100,maxHp:100,coins:0,exp:0,purified:0,
   practice:null,listeningMission:null,listeningStats:{attempts:0,correct:0,byType:{}},
   nearVocab:null,vocabPoint:null,recallHint:0,chainRewarded:[],chainFlags:{},chainInit:false,shopRecallReveal:false,
   nextBattleBonus:1,chestHint:false,geoUnlocked:{},myDistrictId:'',holiday:null,bossRecords:{},
-  eventCount:0,npcDaily:null,npcBond:{},npcMemory:null,vehicles:{owned:{scooter:true,bike:false,motor:false},riding:null},nearVehicle:null,vehiclePrompt:null,explore:{chests:0,landmarks:{},milestones:{},listeningTypes:{}},dailyPack:null,
+  eventCount:0,npcDaily:null,npcBond:{},npcMemory:null,vehicles:{owned:{scooter:true,bike:false,motor:false},riding:null},nearVehicle:null,vehiclePrompt:null,interior:null,interiorPrompt:null,nearStore:false,explore:{chests:0,landmarks:{},milestones:{},listeningTypes:{}},dailyPack:null,
   playerName:'',friends:[],
   outfit:{hatStyle:0,robe:0,bottoms:0,back:0,staff:0,aura:0,hairStyle:0,hairColor:0,skin:1},
   wardrobe:{hatStyle:[0,8],robe:[0],bottoms:[0],back:[0],staff:[0],aura:[0],hairStyle:[0],hairColor:[0,1],skin:[0,1,2,3]}};
@@ -2312,6 +2363,10 @@ function clearWorld(){
   state.chest=null;state.battle=null;state.dialogue=null;state.shop=null;
   state.chestPuzzle=null;state.nearPoi=null;state.nearShop=null;state.nearVocab=null;
   vehicleList=[];activeVehicleMesh=null;state.nearVehicle=null;state.vehiclePrompt=null;
+  state.interior=null;state.interiorPrompt=null;state.nearStore=false;interiorGroup=null;interiorClerk=null;
+  var _ih=$('interiorHud');if(_ih)_ih.classList.add('hidden');
+  var _ip=$('interiorPanel');if(_ip)_ip.classList.add('hidden');
+  var _fo=$('fadeOverlay');if(_fo)_fo.classList.remove('on');
   if(state.vehicles)state.vehicles.riding=null;var _vh=$('vehicleHud');if(_vh)_vh.classList.add('hidden');
   var _vp=$('vehiclePanel');if(_vp)_vp.classList.add('hidden');
   state.listeningMission=null;state.autoNav=false;
@@ -8609,6 +8664,7 @@ function showSettings(){
         d.icon+' 召喚'+d.name+(own?'':'（未解鎖）')+'</button>';}).join('')+
     '</div><p style="font-size:12.5px;color:#b9cdd4;margin:6px 0 2px">目前金幣 '+state.coins+
     '・腳踏車：500 金幣或探索 50%・機車：2000 金幣或擊敗 Boss。召喚後一樣要唸指令上車。</p></div>';
+  html+='<div class="qrow"><span class="qt">🏠 店內</span><p style="font-size:13.5px;color:#d8e6dd;margin:6px 0">'+interiorHelpHtml()+'</p></div>';
   html+='<h3 style="color:#ffd97a;margin:16px 0 4px">💾 存檔・造型・戰績</h3>'+
     '<p class="saveNote" id="autoSaveStatus">'+autoSaveStatusText()+'<br>'+
     'GitHub Pages 獨立站與 Muse 分享頁是不同網址，自動存檔互不相通；'+
@@ -10632,6 +10688,7 @@ function submitStopCommand(heard){
   return stopRiding('voice');
 }
 function summonVehicle(type){
+  if(state.interior){toast('🏠 店內不能召喚載具，先離開店內再召喚');return;}
   ensureVehicles();
   if(state.vehicles.riding){toast('你已經在騎乘中，先下車再召喚');return;}
   if(!vehicleUnlocked(type)){
@@ -10669,6 +10726,378 @@ function updateVehicles(dt){
       playerParts.body.rotation.x+=seated?0.1:0.16;
     }
   }
+}
+
+/* ---------- shop interiors: speak to enter (2026-12-24) ----------
+   Walk to a shop door, say "Come in" (mic or typing) or tap 直接進入,
+   fade into a small procedural interior (breakfast / convenience /
+   bubble-tea templates + 蒔補門市 herb-shop interior), order at the
+   counter with the existing listen -> shadow -> masked-recall shop
+   dialogue, and leave by saying "Goodbye" or tapping 離開. The outdoor
+   world is hidden (not rebuilt) while inside, and the player's outdoor
+   position / facing / camera are restored exactly on exit. */
+var INTERIOR_ORIGIN={x:2400,z:2400};
+var INTERIOR_BOUNDS={minX:-15.5,maxX:15.5,minZ:-11.5,maxZ:12.5};
+var interiorGroup=null,interiorClerk=null,interiorSprites=[];
+var SHIBU_DEF={id:'shibu',icon:'🍵',name:'蒔補門市',clerk:'蒔補店員',color:0x8a5f3a,
+  greet:'Welcome to our herb shop. Warm soup and tea are ready!',
+  greetZh:'歡迎來到蒔補，熱湯和茶都準備好了！',
+  reply:'Take your time, and take good care of yourself.',replyZh:'慢慢來，好好照顧自己。',
+  items:[
+   {name:'蒔補燉湯包',price:35,desc:'🍲 生命 +45・活力 2 分鐘',effect:{heal:45,vigor:120},
+    orders:[['A soup pack, please.','一份燉湯包，謝謝。'],
+            ['I would like a herbal soup pack.','我想要一份燉湯包。'],
+            ['Could I have a soup pack to take home, please?','可以給我一份燉湯包帶回家嗎？']]},
+   {name:'溫潤茶包',price:20,desc:'🍵 生命 +18・活力 90 秒',effect:{heal:18,vigor:90},
+    orders:[['A tea pack, please.','一份茶包，謝謝。'],
+            ['I would like a warm herbal tea pack.','我想要一份溫潤茶包。'],
+            ['Which tea do you recommend for a cold day?','冷天你推薦哪種茶？']]},
+   {name:'四週照顧組合',price:90,desc:'🎁 大回血・護盾 +2・活力 3 分鐘',effect:{heal:70,shield:2,vigor:180},
+    orders:[['The four-week set, please.','四週組合，謝謝。'],
+            ['I would like the four-week care set.','我想要四週照顧組合。'],
+            ['I would like the four-week set as a gift, please.','我想要四週組合送禮，謝謝。']]}]};
+function interiorTemplateFor(def){
+  if(!def)return 'convenience';
+  if(def.id==='shibu')return 'shibu';
+  if(def.id==='breakfast')return 'breakfast';
+  if(def.id==='tea')return 'tea';
+  return 'convenience';
+}
+function interiorEnterCommand(){
+  if(curLang()==='ja')return {en:'入ってもいいですか',zh:'我可以進去嗎',lang:'ja',reading:'haitte mo ii desu ka'};
+  if(curLang()==='ko')return {en:'들어가도 돼요',zh:'我可以進去嗎',lang:'ko',reading:'deureogado dwaeyo'};
+  return {en:'Come in',zh:'進來（進店）',lang:'en',reading:''};
+}
+function interiorExitCommand(){
+  if(curLang()==='ja')return {en:'さようなら',zh:'再見',lang:'ja',reading:'sayounara'};
+  if(curLang()==='ko')return {en:'안녕히 계세요',zh:'再見',lang:'ko',reading:'annyeonghi gyeseyo'};
+  return {en:'Goodbye',zh:'再見',lang:'en',reading:''};
+}
+function interiorHelpHtml(){
+  var enter=interiorEnterCommand(),exit=interiorExitCommand();
+  return '<b>🏠 店內操作說明</b><br>'+
+    '・走近早餐店／便利商店／珍珠奶茶店（松竹路另有蒔補門市），按提示唸「'+enter.en+'」（或打字、或按「直接進入」）進店。<br>'+
+    '・店內用搖桿／WASD 走動，走到櫃台前按「🧾 到櫃台點餐」，唸點餐句（聽示範跟讀、學過的句子遮字回想），唸越準折扣越多。<br>'+
+    '・<b>離開店內：按畫面下方「離開」按鈕，或點「🎙 唸 '+exit.en+'」說「'+exit.en+'」</b>，回到進店前的位置。店內 HUD 會常駐提示，不用怕忘記怎麼出去。';
+}
+function interiorFade(mid){
+  var fo=$('fadeOverlay');
+  if(!fo){mid();return;}
+  fo.classList.add('on');
+  setTimeout(function(){
+    mid();
+    setTimeout(function(){fo.classList.remove('on');},60);
+  },400);
+}
+function disposeInterior(){
+  if(interiorGroup){
+    scene.remove(interiorGroup);
+    interiorGroup.traverse(function(o){
+      if(o.geometry&&o.geometry.dispose)o.geometry.dispose();
+      var mats=Array.isArray(o.material)?o.material:(o.material?[o.material]:[]);
+      mats.forEach(function(m){
+        if(m===solidMat||m===glowMat)return;
+        if(m.map&&m.map.dispose)m.map.dispose();
+        if(m.dispose)m.dispose();
+      });
+    });
+    interiorGroup=null;interiorClerk=null;
+  }
+  interiorSprites.forEach(function(sp){
+    var i=LABEL_SPRITES.indexOf(sp);if(i>=0)LABEL_SPRITES.splice(i,1);
+  });
+  interiorSprites=[];
+}
+function interiorClerkMesh(color){
+  var npc=new THREE.Group();
+  var robe=new THREE.Mesh(new THREE.ConeGeometry(1.8,4.6,12),
+    new THREE.MeshStandardMaterial({color:color,roughness:0.8,flatShading:true}));
+  robe.position.y=2.3;robe.castShadow=true;npc.add(robe);
+  var head=new THREE.Mesh(new THREE.SphereGeometry(1.2,16,12),
+    new THREE.MeshStandardMaterial({color:0xf2c9a0,roughness:0.65}));
+  head.position.y=5.4;npc.add(head);
+  var cap=new THREE.Mesh(new THREE.SphereGeometry(1.28,16,8,0,Math.PI*2,0,Math.PI*0.45),
+    new THREE.MeshStandardMaterial({color:color,roughness:0.85}));
+  cap.position.y=5.65;npc.add(cap);
+  return npc;
+}
+function buildInterior(shop){
+  disposeInterior();
+  var def=shop.def,tpl=interiorTemplateFor(def);
+  var g=new THREE.Group();
+  g.position.set(INTERIOR_ORIGIN.x,0,INTERIOR_ORIGIN.z);
+  var solid=[],glow=[];
+  var wallCol=tpl==='shibu'?0xf2e4c8:(tpl==='tea'?0xf6e3e8:(tpl==='breakfast'?0xf6ead2:0xe8f2ee));
+  var floorCol=tpl==='shibu'?0xb98d5f:(tpl==='convenience'?0xd8dee2:0xe0c9a0);
+  var accent=def.color||0x8a5f3a;
+  /* floor tiles + walls (front wall low so the camera can see in) */
+  for(var tx=-4;tx<4;tx++)for(var tz=-3;tz<4;tz++)
+    addBox(solid,4.4,0.22,4.4,tx*4.4+2.2,0.11,tz*4.4-1.1,0,(tx+tz)%2?floorCol:0xcbb894);
+  addBox(solid,36,11,1.2,0,5.5,-14.6,0,wallCol);          /* back wall */
+  addBox(solid,1.2,11,30,-18.2,5.5,0,0,wallCol);          /* left wall */
+  addBox(solid,1.2,11,30,18.2,5.5,0,0,wallCol);           /* right wall */
+  addBox(solid,13,3.2,1.0,-11.5,1.6,14.6,0,wallCol);      /* front-left, low */
+  addBox(solid,13,3.2,1.0,11.5,1.6,14.6,0,wallCol);       /* front-right, low */
+  addBox(glow,36,1.5,0.7,0,9.6,-13.8,0,accent);           /* sign band */
+  addBox(solid,36,0.8,1.6,0,10.9,-14.6,0,0x8a6a4a);
+  /* windows on side walls */
+  [-17.5,17.5].forEach(function(x){
+    [-8,0,8].forEach(function(z){addBox(glow,0.35,4.6,5.4,x,6.2,z,0,0xd8f2f8);});
+  });
+  /* hanging lamps */
+  [-11,0,11].forEach(function(x){
+    addCyl(solid,0.09,0.09,2.6,6,x,9.4,-2,0,0x4a4038);
+    addBall(glow,0.85,x,7.9,-2,0xffd9a0,0.85);
+  });
+  /* counter across the back, clerk behind it */
+  addBox(solid,17,2.6,2.6,0,1.3,-9.6,0,tpl==='shibu'?0x7a5230:0xd8c8a8);
+  addBox(solid,17.6,0.45,3.2,0,2.85,-9.6,0,accent);
+  addBox(glow,3.4,1.7,0.35,-5.5,4.4,-13.75,0,0xfff2c4);   /* menu board */
+  addBox(glow,3.4,1.7,0.35,0,4.4,-13.75,0,0xffffff);
+  addBox(glow,3.4,1.7,0.35,5.5,4.4,-13.75,0,0xffe9b8);
+  if(tpl==='breakfast'){
+    /* griddle with steam-coloured top + ingredient boxes + tables/chairs */
+    addBox(solid,7.5,1.1,3.4,-9.5,3.1,-11.8,0,0x4a545c);
+    addBox(glow,6.8,0.3,2.8,-9.5,3.8,-11.8,0,0xf2c95c);
+    [-13,-10.5,-8].forEach(function(x,i){
+      addBall(glow,0.75,x,4.35,-11.8,[0xffffff,0xf6d98a,0xe8a87c][i],0.55);});
+    addCyl(solid,1.5,1.5,3.4,12,10.5,1.7,-11.8,0,0xb8bcc0);   /* soy-milk pot */
+    addCyl(glow,1.35,1.35,0.35,12,10.5,3.55,-11.8,0,0xfff6e0);
+    [[-10,2],[0,4],[10,2],[-5,-3],[6,-3]].forEach(function(t){
+      addBox(solid,4.6,0.4,3.4,t[0],2.2,t[1],0,0xe8dcc2);
+      addBox(solid,0.5,2.0,0.5,t[0],1.0,t[1],0,0x8a6a4a);
+      [-3.2,3.2].forEach(function(dx){
+        addBox(solid,1.7,0.35,1.7,t[0]+dx,1.35,t[1],0,0x3c9e6e);
+        addBox(solid,0.4,1.2,0.4,t[0]+dx,0.6,t[1],0,0x4a545c);});
+      addBall(glow,0.55,t[0]-0.9,2.75,t[1],0xffffff,0.6);
+      addBall(glow,0.45,t[0]+1.0,2.7,t[1]+0.4,0xf6d98a,0.6);
+    });
+  }else if(tpl==='convenience'){
+    /* shelf aisles with colourful goods + fridge wall + register */
+    [-10.5,0,10.5].forEach(function(x,ai){
+      addBox(solid,3.2,5.6,13,x,2.8,1.5,0,0xeef2f2);
+      for(var lv=0;lv<3;lv++)for(var gi=0;gi<6;gi++){
+        var cols=[0xe2543e,0xf2c95c,0x3c9e6e,0x4a7fb8,0xd86a8a,0xf6efe0];
+        addBox(glow,0.28,1.05,1.5,x-1.75,1.35+lv*1.75,-3.6+gi*2.05,0,cols[(gi+lv+ai)%6]);
+        addBox(glow,0.28,1.05,1.5,x+1.75,1.35+lv*1.75,-3.6+gi*2.05,0,cols[(gi+lv*2+ai)%6]);
+      }
+    });
+    addBox(solid,15,7.2,2.2,-8.5,3.6,-12.9,0,0xdfe9ec);      /* fridge */
+    for(var fi=0;fi<5;fi++)
+      addBox(glow,2.3,5.6,0.3,-14.2+fi*2.85,3.8,-11.7,0,0xbfe6f2);
+    addBox(solid,3.2,1.9,2.4,6.8,3.9,-9.6,0,0x33383f);       /* register */
+    addBox(glow,2.2,1.4,0.3,6.8,5.35,-10.4,0,0x9fe8c9);
+    addBox(glow,7.5,0.55,0.5,0,7.6,-13.8,0,0x2fae8c);
+  }else if(tpl==='tea'){
+    /* bar counter, sealing machine, cup stacks, waiting seats */
+    addBox(solid,4.6,2.6,2.6,-6.2,4.2,-10.2,0,0x8a9296);     /* sealing machine */
+    addBox(glow,3.6,0.5,2.0,-6.2,5.75,-10.2,0,0xf2c95c);
+    addCyl(solid,1.15,1.35,2.6,12,5.8,4.2,-10.4,0,0xd8b98a); /* tea barrel */
+    addCyl(glow,1.0,1.0,0.3,12,5.8,5.65,-10.4,0,0x6a4526);
+    [-2.5,0.5,3.2].forEach(function(x){
+      addCyl(glow,0.62,0.5,2.1,10,x,4.15,-9.2,0,0xffffff);   /* cup stacks */
+      addBall(glow,0.4,x,5.45,-9.2,0xd86a8a,0.7);
+    });
+    [[-11,4],[-6,7],[8,5],[12.5,1]].forEach(function(t){
+      addCyl(solid,1.9,1.9,0.4,14,t[0],2.1,t[1],0,0xf6e3e8);
+      addCyl(solid,0.32,0.32,1.9,8,t[0],1.0,t[1],0,0x8a6a4a);
+      addCyl(glow,0.5,0.42,1.15,10,t[0]+0.6,2.9,t[1],0,0xe8c9a0);
+      addBall(glow,0.34,t[0]+0.6,3.62,t[1],0x4a2e1c,0.7);
+      [-2.9,2.9].forEach(function(dx){
+        addBox(solid,1.6,0.35,1.6,t[0]+dx,1.3,t[1],0,0xd86a8a);
+        addBox(solid,0.4,1.15,0.4,t[0]+dx,0.58,t[1],0,0x6a5a52);});
+    });
+    addBox(glow,10,0.55,0.5,0,7.6,-13.8,0,0xd86a8a);
+  }else{ /* shibu: herb cabinets, soup-pack display, warm wood */
+    [-12.5,-6.5,6.5,12.5].forEach(function(x){
+      addBox(solid,5.2,8.6,1.8,x,4.3,-13.0,0,0x7a5230);
+      for(var r=0;r<4;r++)for(var c=0;c<3;c++)
+        addBox(solid,1.45,1.55,0.3,x-1.65+c*1.65,1.7+r*1.95,-12.0,0,
+          (r+c)%2?0x9c6b42:0xc9a06a);
+      addBall(glow,0.32,x,8.15,-11.95,0xffd9a0,1);
+    });
+    addBox(solid,9,1.0,3.2,-9.5,2.6,-4.5,0,0x8a5f3a);        /* display table */
+    addBox(solid,9,1.0,3.2,9.5,2.6,-4.5,0,0x8a5f3a);
+    [-12,-9.5,-7,7,9.5,12].forEach(function(x,i){
+      addBox(glow,1.9,2.5,0.85,x,4.35,-4.5,0,i%2?0xf2e4c8:0xd9b98a);
+      addBall(glow,0.42,x,5.85,-4.5,0xc96a3c,0.8);
+    });
+    [[-6,4.5],[6,4.5]].forEach(function(t){
+      addBox(solid,5.2,0.4,3.6,t[0],2.2,t[1],0,0xe8dcc2);
+      addBox(solid,0.5,2.0,0.5,t[0],1.0,t[1],0,0x7a5230);
+      addCyl(glow,0.85,0.65,0.9,12,t[0]-1.1,2.85,t[1],0,0xffffff);
+      addCyl(glow,0.55,0.45,0.8,10,t[0]+1.2,2.8,t[1],0,0xd9b98a);
+      [-3.6,3.6].forEach(function(dx){
+        addBox(solid,1.7,0.35,1.7,t[0]+dx,1.35,t[1],0,0x8a5f3a);
+        addBox(solid,0.4,1.2,0.4,t[0]+dx,0.6,t[1],0,0x5a4030);});
+    });
+    addBox(glow,12,0.55,0.5,0,7.6,-13.8,0,0xc96a3c);
+  }
+  var sm=new THREE.Mesh(mergeGeos(solid),solidMat);
+  sm.castShadow=true;sm.receiveShadow=true;g.add(sm);
+  if(glow.length)g.add(new THREE.Mesh(mergeGeos(glow),glowMat));
+  interiorClerk=interiorClerkMesh(accent);
+  interiorClerk.position.set(0,0,-12.2);
+  g.add(interiorClerk);
+  /* one waiting customer for life */
+  var cust=interiorClerkMesh(tpl==='shibu'?0x7a9e6e:0x4a7fb8);
+  cust.scale.setScalar(0.92);cust.position.set(-6.5,0,-5.6);cust.rotation.y=Math.PI;
+  g.add(cust);
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(4.6,0.32,8,36),
+    new THREE.MeshBasicMaterial({color:0x3ec6a7,transparent:true,opacity:0.9}));
+  ring.rotation.x=Math.PI/2;ring.position.set(0,0.45,-6.2);g.add(ring);
+  var label=textSprite(def.icon+' '+def.name+'・店內',
+    {height:3.6,fontSize:40,color:'#fff2e0',bg:'rgba(90,45,20,.82)',
+     border:'rgba(242,201,92,.9)'});
+  label.position.set(0,9.6,-12.6);g.add(label);interiorSprites.push(label);
+  var door=textSprite('🚪 出口：唸 Goodbye 或按「離開」',
+    {height:3.0,fontSize:36,color:'#06231c',bg:'rgba(159,232,201,.94)',border:'#1f8a70'});
+  door.position.set(0,5.6,13.6);g.add(door);interiorSprites.push(door);
+  scene.add(g);
+  interiorGroup=g;
+  return g;
+}
+function updateInteriorHud(){
+  var hud=$('interiorHud');if(!hud)return;
+  if(!state.interior||state.shop){hud.classList.add('hidden');return;}
+  var exit=interiorExitCommand();
+  $('interiorVoiceBtn').textContent='🎙 唸 '+exit.en;
+  $('interiorHudText').textContent=state.interior.shop.def.icon+' '+
+    state.interior.shop.def.name+'店內｜走到櫃台點餐｜離開：按「離開」或唸「'+exit.en+'」';
+  hud.classList.remove('hidden');
+}
+function openInteriorPrompt(shop){
+  if(state.interior||state.interiorPrompt||state.battle||state.dialogue||
+     state.shop||state.chestPuzzle||state.panelOpen||state.vehiclePrompt||
+     ensureVehicles().riding)return;
+  stopSpeech();
+  state.interiorPrompt={shop:shop};
+  state.autoNav=false;$('navBtn').style.background='rgba(90,40,25,.82)';
+  $('interactBtn').classList.add('hidden');
+  var cmd=interiorEnterCommand(),exit=interiorExitCommand();
+  $('interiorTitle').textContent=shop.def.icon+' '+shop.def.name+'・'+shop.def.clerk;
+  $('interiorCmd').textContent='“'+cmd.en+'”';
+  $('interiorZh').textContent=cmd.zh+(cmd.reading?'　🔤 '+cmd.reading:'')+
+    '　— 唸對進店，或按「直接進入」';
+  $('interiorStatus').innerHTML=interiorHelpHtml();
+  $('interiorLog').textContent='按麥克風唸指令，或打字送出。唸錯可重唸，不扣分。';
+  $('interiorTypeInput').value='';
+  $('interiorPanel').classList.remove('hidden');
+  beep(784,0.12,'triangle',0.08);
+}
+function closeInteriorPrompt(){
+  state.interiorPrompt=null;
+  $('interiorPanel').classList.add('hidden');
+}
+function submitEnterCommand(heard){
+  var p=state.interiorPrompt;if(!p)return false;
+  var cmd=interiorEnterCommand();
+  var sentence={en:cmd.en,zh:cmd.zh,cat:'chat',scene:'進店',elem:'ice',diff:1,
+    lang:cmd.lang,reading:cmd.reading,book:1};
+  var alts=curLang()==='en'?['Come in','May I come in','Hello, may I come in']: [cmd.en];
+  var score=0;
+  alts.forEach(function(a){
+    var s2=adjustedScore(heard,{en:a,zh:cmd.zh,cat:'chat',scene:'進店',elem:'ice',
+      diff:1,lang:cmd.lang,reading:cmd.reading,book:1});
+    if(s2>score)score=s2;
+  });
+  if(score<passThreshold('dialogue')){
+    $('interiorLog').innerHTML='<span class="bad">店員沒聽懂（'+Math.round(score*100)+
+      '%），再唸一次，不扣分。</span>'+wordDiffHtml(heard,sentence)+
+      '<br>按「🔊 聽示範」跟唸，或直接按「直接進入」。';
+    return false;
+  }
+  rememberSpoken(sentence);state.stats.speak++;
+  if(score>=PERFECT_SCORE)state.stats.perfect++;
+  enterInterior(p.shop);
+  return true;
+}
+function enterInterior(shop){
+  if(state.interior||!shop)return false;
+  closeInteriorPrompt();
+  var saved={pos:player.pos.clone(),angle:player.angle,yaw:state.yaw,
+    pitch:state.pitch,cameraDist:state.cameraDist,
+    fogNear:scene.fog?scene.fog.near:720,fogFar:scene.fog?scene.fog.far:2600,
+    fogColor:scene.fog?scene.fog.color.getHex():0xa9cfe4,hidden:[]};
+  interiorFade(function(){
+    buildInterior(shop);
+    var keep=[hemi,sun,sun.target,fillLight,fillLight.target,playerMesh,interiorGroup];
+    scene.children.forEach(function(child){
+      if(keep.indexOf(child)<0&&child.visible){
+        child.visible=false;saved.hidden.push(child);
+      }
+    });
+    if(scene.fog){scene.fog.near=90;scene.fog.far=260;scene.fog.color.set(0xf2e4c8);}
+    state.interior={shop:shop,saved:saved,template:interiorTemplateFor(shop.def)};
+    player.pos.set(INTERIOR_ORIGIN.x,0,INTERIOR_ORIGIN.z+10.5);
+    player.angle=Math.PI;player.speed=0;
+    state.yaw=0;state.pitch=0.42;state.cameraDist=34;
+    if(playerMesh){playerMesh.position.copy(player.pos);playerMesh.rotation.y=player.angle;}
+    camera.position.set(player.pos.x,20,player.pos.z+30);
+    camera.lookAt(player.pos.x,4.9,player.pos.z);
+    $('joy').classList.remove('hidden');$('camBtns').classList.remove('hidden');
+    document.body.classList.remove('focused');
+    updateInteriorHud();
+    toast('🏠 進到'+shop.def.name+'店內了！走到櫃台按「🧾 到櫃台點餐」；離開按「離開」或唸「'+
+      interiorExitCommand().en+'」');
+    beep(880,0.14,'triangle',0.09);
+  });
+  return true;
+}
+function exitInterior(reason){
+  var it=state.interior;if(!it)return false;
+  stopSpeech();stopMic();
+  if(state.shop)closeShop();
+  interiorFade(function(){
+    var saved=it.saved;
+    saved.hidden.forEach(function(child){child.visible=true;});
+    disposeInterior();
+    if(scene.fog){scene.fog.near=saved.fogNear;scene.fog.far=saved.fogFar;
+      scene.fog.color.set(saved.fogColor);}
+    player.pos.copy(saved.pos);player.angle=saved.angle;player.speed=0;
+    state.yaw=saved.yaw;state.pitch=saved.pitch;state.cameraDist=saved.cameraDist;
+    state.interior=null;
+    if(playerMesh){playerMesh.position.copy(player.pos);playerMesh.rotation.y=player.angle;}
+    camera.position.set(player.pos.x+Math.sin(state.yaw)*44,42,
+      player.pos.z+Math.cos(state.yaw)*44);
+    camera.lookAt(player.pos.x,7,player.pos.z);
+    $('joy').classList.remove('hidden');$('camBtns').classList.remove('hidden');
+    document.body.classList.remove('focused');
+    updateInteriorHud();
+    toast(reason==='voice'
+      ?'👋 已離開'+it.shop.def.name+'（指令正確），回到店門口'
+      :'👋 已離開'+it.shop.def.name+'，回到店門口');
+    beep(660,0.12,'triangle',0.08);
+  });
+  return true;
+}
+function submitExitCommand(heard){
+  if(!state.interior)return false;
+  var cmd=interiorExitCommand();
+  var alts=curLang()==='en'?['Goodbye','Thank you, goodbye','Bye']:[cmd.en];
+  var score=0;
+  alts.forEach(function(a){
+    var s2=adjustedScore(heard,{en:a,zh:cmd.zh,cat:'chat',scene:'離店',elem:'ice',
+      diff:1,lang:cmd.lang,reading:cmd.reading,book:1});
+    if(s2>score)score=s2;
+  });
+  if(score<passThreshold('dialogue')){
+    toast('沒聽懂離開指令（'+Math.round(score*100)+'%），再唸一次，或直接按「離開」');
+    updateInteriorHud();
+    return false;
+  }
+  state.stats.speak++;
+  return exitInterior('voice');
+}
+function clampInteriorPos(pos){
+  pos.x=Math.max(INTERIOR_ORIGIN.x+INTERIOR_BOUNDS.minX,
+    Math.min(INTERIOR_ORIGIN.x+INTERIOR_BOUNDS.maxX,pos.x));
+  pos.z=Math.max(INTERIOR_ORIGIN.z+INTERIOR_BOUNDS.minZ,
+    Math.min(INTERIOR_ORIGIN.z+INTERIOR_BOUNDS.maxZ,pos.z));
+}
+function shibuShop(){
+  return {def:SHIBU_DEF,group:null,npc:null,ring:null,label:null,
+    pos:new THREE.Vector3(0,0,12),phase:0};
 }
 
 /* ---------- life dialogue ---------- */
@@ -10836,11 +11265,41 @@ $('dlgTypeInput').addEventListener('keydown',function(e){
 });
 $('dlgLeaveBtn').addEventListener('click',closeDialogue);
 $('interactBtn').addEventListener('click',function(){
-  if(state.battle||state.dialogue||state.shop||state.chestPuzzle||state.panelOpen||state.vehiclePrompt)return;
+  if(state.battle||state.dialogue||state.shop||state.chestPuzzle||state.panelOpen||state.vehiclePrompt||state.interiorPrompt||state.interior)return;
   if(state.nearVehicle&&!ensureVehicles().riding)openVehiclePrompt(state.nearVehicle,false);
   else if(state.nearVocab)openVocabCard(vocabByZh(state.nearVocab.zh,curLang()),state.nearVocab.source);
-  else if(state.nearShop)openShop(state.nearShop);
+  else if(state.nearShop)openInteriorPrompt(state.nearShop);
+  else if(state.nearStore)openInteriorPrompt(shibuShop());
   else if(state.nearPoi)openDialogue(state.nearPoi);
+});
+$('interiorMicBtn').addEventListener('click',function(){
+  startListening($('interiorMicBtn'),$('interiorLog'),function(t){submitEnterCommand(t);},
+    interiorEnterCommand().lang);
+});
+$('interiorTtsBtn').addEventListener('click',function(){
+  var cmd=interiorEnterCommand();speak(cmd.en,0.8,cmd.lang);
+});
+$('interiorEnterBtn').addEventListener('click',function(){
+  if(state.interiorPrompt)enterInterior(state.interiorPrompt.shop);
+});
+$('interiorTypeBtn').addEventListener('click',function(){
+  var v=$('interiorTypeInput').value.trim();
+  if(!v){$('interiorLog').textContent='先打上指令，再按進店。';return;}
+  submitEnterCommand(v);$('interiorTypeInput').value='';
+});
+$('interiorTypeInput').addEventListener('keydown',function(e){
+  if(e.key==='Enter')$('interiorTypeBtn').click();
+  e.stopPropagation();
+});
+$('interiorCancelBtn').addEventListener('click',closeInteriorPrompt);
+$('interiorLeaveBtn').addEventListener('click',function(){exitInterior('button');});
+$('interiorVoiceBtn').addEventListener('click',function(){
+  var cmd=interiorExitCommand();
+  toast('請唸「'+cmd.en+'」離開店內（'+cmd.zh+'）；也可以直接按「離開」');
+  startListening($('interiorVoiceBtn'),$('interiorHudText'),function(t){submitExitCommand(t);},cmd.lang);
+});
+$('interiorOrderBtn').addEventListener('click',function(){
+  if(state.interior&&!state.shop)openShop(state.interior.shop);
 });
 
 $('vehicleMicBtn').addEventListener('click',function(){
@@ -10889,7 +11348,7 @@ function shopOrderSentence(item){
 function renderShop(){
   var shop=state.shop;if(!shop)return;
   var def=shop.def;
-  $('shopTitle').textContent=def.icon+' '+def.name+'・'+def.clerk+
+  $('shopTitle').textContent=def.icon+' '+def.name+(state.interior?'・店內櫃台':'')+'・'+def.clerk+
     '　🪙 '+state.coins+(def.sponsored?'　⭐贊助據點':'');
   var banner=$('shopBanner');
   if(def.sponsored){
@@ -10931,6 +11390,8 @@ function speakShopGreet(){
 function openShop(shop){
   stopSpeech();
   state.shop=shop;
+  $('interiorHud').classList.add('hidden');
+  $('shopLeaveBtn').textContent=state.interior?'先離開櫃台（還在店內）':'離開商店';
   var featured=shop.def.items.findIndex(function(x){return x.featured;});
   state.shopItem=featured>=0?featured:0;
   state.autoNav=false;$('navBtn').style.background='rgba(90,40,25,.82)';
@@ -10957,6 +11418,7 @@ function closeShop(){
     $('joy').classList.remove('hidden');$('camBtns').classList.remove('hidden');
   }
   stopMic();
+  updateInteriorHud();
 }
 function submitShopOrder(heard){
   var shop=state.shop;if(!shop)return;
@@ -10988,7 +11450,7 @@ function submitShopOrder(heard){
   rememberSpoken(sentence);markDailyPackDone(sentence);
   state.stats.speak++;
   if(score>=PERFECT_SCORE)state.stats.perfect++;
-  burst(shop.pos,shop.def.sponsored?0xffd97a:0xf28c3c,42);
+  burst(state.interior?player.pos:shop.pos,shop.def.sponsored?0xffd97a:0xf28c3c,42);
   playerCastAnim(0.8);
   sndWin();
   log.innerHTML='<span class="good">'+grade.icon+' '+grade.name+' '+Math.round(score*100)+'% 成交！</span> '+
@@ -11102,7 +11564,7 @@ function updateEvents(dt){
     if(d>32)state.chestArmed=true; /* 離開後重新武裝，避免關閉面板立刻重觸發 */
     if(!state.chestPuzzle){
       c.life-=dt;
-      if(d<17&&state.chestArmed&&state.started&&!state.over&&!state.battle&&
+      if(d<17&&state.chestArmed&&state.started&&!state.over&&!state.interior&&!state.battle&&
          !state.dialogue&&!state.shop&&!state.panelOpen){
         openChestPuzzle();
       }else if(c.life<=0){
@@ -19137,6 +19599,7 @@ function stopAutoNav(){
   var b=$('navBtn');if(b)b.style.background='rgba(90,40,25,.82)';
 }
 function startAutoNav(){
+  if(state.interior)return false;
   var found=nearestAliveMonster();
   if(!found)return false;
   state.autoNav=true;state.autoTarget=found.m;
@@ -19295,8 +19758,8 @@ function animate(){
     if(keys['d']||keys['arrowright'])ix+=1;
     var mag=Math.hypot(ix,iy);
     if(mag>0.12&&state.autoNav)stopAutoNav();
-    var moving=state.started&&!state.over&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&!state.vehiclePrompt&&mag>0.12;
-    if(state.started&&!state.over&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&!state.vehiclePrompt&&state.autoNav){
+    var moving=state.started&&!state.over&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&!state.vehiclePrompt&&!state.interiorPrompt&&mag>0.12;
+    if(state.started&&!state.over&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&!state.vehiclePrompt&&!state.interiorPrompt&&!state.interior&&state.autoNav){
       if(updateAutoNav(dt))moving=true;
     }
     if(moving&&mag>0.12){
@@ -19311,7 +19774,8 @@ function animate(){
       for(var si=0;si<steps;si++){
         player.pos.x+=mx/ml*speed*dt/steps;
         player.pos.z+=mz/ml*speed*dt/steps;
-        collideBuildings(player.pos);
+        if(state.interior)clampInteriorPos(player.pos);
+        else collideBuildings(player.pos);
       }
       var targetAngle=Math.atan2(mx/ml,mz/ml);
       var diff=targetAngle-player.angle;
@@ -19349,7 +19813,7 @@ function animate(){
       var dx=player.pos.x-m.pos.x,dz=player.pos.z-m.pos.z;
       var dist=Math.hypot(dx,dz);
       if(dist<90)m.mesh.rotation.y=Math.atan2(dx,dz);
-      if(state.started&&!state.over&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&!state.vehiclePrompt&&state.fleeCooldown<=0&&dist<(state.autoNav?46:36)){
+      if(state.started&&!state.over&&!state.interior&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&!state.vehiclePrompt&&!state.interiorPrompt&&state.fleeCooldown<=0&&dist<(state.autoNav?46:36)){
         openBattle(m);
       }
     });
@@ -19399,13 +19863,17 @@ function animate(){
       var d=Math.hypot(player.pos.x-v.pos.x,player.pos.z-v.pos.z);
       if(d<nearestVehicleD){nearestVehicleD=d;nearestVehicle=v;}
     });
-    state.nearVehicle=(!ensureVehicles().riding&&nearestVehicleD<24)?nearestVehicle:null;
-    state.nearVocab=(!state.nearVehicle&&nearestVocabD<24&&nearestVocabD<=Math.min(nearestPoiD,nearestShopD)+4)
+    var storeD=state.districtId==='songzhu'
+      ?Math.hypot(player.pos.x-0,player.pos.z-12):1e18;
+    state.nearVehicle=(!state.interior&&!ensureVehicles().riding&&nearestVehicleD<24)?nearestVehicle:null;
+    state.nearVocab=(!state.interior&&!state.nearVehicle&&nearestVocabD<24&&nearestVocabD<=Math.min(nearestPoiD,nearestShopD)+4)
       ?nearestVocab:null;
-    state.nearShop=(!state.nearVehicle&&!state.nearVocab&&nearestShopD<30&&nearestShopD<=nearestPoiD)?nearestShop:null;
-    state.nearPoi=(!state.nearVehicle&&!state.nearVocab&&!state.nearShop&&nearestPoiD<27)?nearestPoi:null;
+    state.nearShop=(!state.interior&&!state.nearVehicle&&!state.nearVocab&&nearestShopD<30&&nearestShopD<=nearestPoiD)?nearestShop:null;
+    state.nearStore=!state.interior&&!state.nearVehicle&&!state.nearVocab&&!state.nearShop&&storeD<24;
+    state.nearPoi=(!state.interior&&!state.nearVehicle&&!state.nearVocab&&!state.nearShop&&!state.nearStore&&nearestPoiD<27)?nearestPoi:null;
+    if(interiorClerk)interiorClerk.position.y=reduced?0:Math.abs(Math.sin(elapsed*2.2))*0.3;
     var ib=$('interactBtn');
-    if(state.started&&!state.over&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&!state.vehiclePrompt&&!ensureVehicles().riding&&(state.nearVehicle||state.nearVocab||state.nearPoi||state.nearShop)){
+    if(state.started&&!state.over&&!state.interior&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&!state.vehiclePrompt&&!state.interiorPrompt&&!ensureVehicles().riding&&(state.nearVehicle||state.nearVocab||state.nearPoi||state.nearShop||state.nearStore)){
       ib.textContent=state.nearVehicle
         ?VEHICLE_DEFS[state.nearVehicle.type].icon+' '+VEHICLE_DEFS[state.nearVehicle.type].name+
           '：唸「'+vehicleCommandFor(state.nearVehicle.type).en+'」騎乘'+
@@ -19413,14 +19881,16 @@ function animate(){
         :state.nearVocab
         ?'🔤 '+state.nearVocab.source+'單字牌：點讀「'+state.nearVocab.zh+'」'
         :state.nearShop
-        ?state.nearShop.def.icon+' '+state.nearShop.def.name+'：進店唸'+langName()+'點餐'+
+        ?state.nearShop.def.icon+' '+state.nearShop.def.name+'：唸「'+interiorEnterCommand().en+'」進店點餐'+
           (state.nearShop.def.sponsored?' ⭐贊助據點':'')
+        :state.nearStore
+        ?'🍵 蒔補門市：唸「'+interiorEnterCommand().en+'」進店'
         :state.nearPoi.def.icon+' '+state.nearPoi.def.name+'：唸'+langName()+'互動'+
           (state.nearPoi.done?'（已完成）':'');
       ib.classList.remove('hidden');
     }else ib.classList.add('hidden');
     updateListenBar();
-    if(state.started&&moving)markExploration();
+    if(state.started&&moving&&!state.interior)markExploration();
     landmarkTimer+=dt;
     if(landmarkTimer>0.6){landmarkTimer=0;checkLandmarks();}
     if(state.ailment&&elapsed>=state.ailment.until){
@@ -19440,7 +19910,7 @@ function animate(){
       checkChain();
       if(state.started){var cm2=$('chainMini');
         if(cm2){var ct2=chainStatusText();cm2.textContent=ct2;cm2.style.display=ct2?'':'none';}}
-      if(state.started&&!state.panelOpen&&!state.battle&&!state.dialogue&&!state.shop&&!state.chestPuzzle)
+      if(state.started&&!state.interior&&!state.panelOpen&&!state.battle&&!state.dialogue&&!state.shop&&!state.chestPuzzle)
         checkListeningCommand(false);
       updateListenBar();
     }
@@ -19565,7 +20035,7 @@ if(/[?&]ylqtest=1(?:&|$)/.test(location.search)){
     completeHolidayStop:completeHolidayStop,
     getHolidaySession:function(){return holidaySession;},
     dailyGoalPct:dailyGoalPct,openDialogue:openDialogue,openBattle:openBattle,pickDailyTopic:pickDailyTopic,classifyWeather:classifyWeather,composeTopicWithWeather:composeTopicWithWeather,getTodayTopic:function(){return TODAY_TOPIC;},TOPIC_PACK:TOPIC_PACK,bondLevel:bondLevel,applyBondDifficulty:applyBondDifficulty,weakestSentence:weakestSentence,npcMemoryNote:npcMemoryNote,awardBond:awardBond,bondRecord:bondRecord,
-    openShop:openShop,closeShop:closeShop,speakShopGreet:speakShopGreet,ensureVehicles:ensureVehicles,vehicleUnlocked:vehicleUnlocked,vehicleSpeedMult:vehicleSpeedMult,vehicleCommandFor:vehicleCommandFor,vehicleStopCommand:vehicleStopCommand,vehicleHelpHtml:vehicleHelpHtml,openVehiclePrompt:openVehiclePrompt,submitVehicleCommand:submitVehicleCommand,submitStopCommand:submitStopCommand,stopRiding:stopRiding,summonVehicle:summonVehicle,buyVehicle:buyVehicle,getVehicleList:function(){return vehicleList;},VEHICLE_DEFS:VEHICLE_DEFS,
+    openShop:openShop,closeShop:closeShop,speakShopGreet:speakShopGreet,openInteriorPrompt:openInteriorPrompt,closeInteriorPrompt:closeInteriorPrompt,submitEnterCommand:submitEnterCommand,enterInterior:enterInterior,exitInterior:exitInterior,submitExitCommand:submitExitCommand,interiorTemplateFor:interiorTemplateFor,interiorHelpHtml:interiorHelpHtml,shibuShop:shibuShop,getInteriorGroup:function(){return interiorGroup;},ensureVehicles:ensureVehicles,vehicleUnlocked:vehicleUnlocked,vehicleSpeedMult:vehicleSpeedMult,vehicleCommandFor:vehicleCommandFor,vehicleStopCommand:vehicleStopCommand,vehicleHelpHtml:vehicleHelpHtml,openVehiclePrompt:openVehiclePrompt,submitVehicleCommand:submitVehicleCommand,submitStopCommand:submitStopCommand,stopRiding:stopRiding,summonVehicle:summonVehicle,buyVehicle:buyVehicle,getVehicleList:function(){return vehicleList;},VEHICLE_DEFS:VEHICLE_DEFS,
     getShopList:function(){return shopList;},bossPhaseForHp:bossPhaseForHp,bossPhaseMode:bossPhaseMode,bossMaybePhaseTransition:bossMaybePhaseTransition,bossDropReward:bossDropReward,bossRewardOnCooldown:bossRewardOnCooldown,bossRecord:bossRecord,startAutoNav:startAutoNav,stopAutoNav:stopAutoNav,updateAutoNav:updateAutoNav,planAutoPath:planAutoPath,nearestRoadPoint:nearestRoadPoint,getAutoNavState:function(){return {autoNav:state.autoNav,path:state.autoPath,idx:state.autoPathIdx,target:state.autoTarget,stuckRecoveries:state.autoStuckRecoveries||0};},setPlayerPos:function(x,z){player.pos.set(x,0,z);},getPlayerPos:function(){return {x:player.pos.x,z:player.pos.z};},
     buyOrEquipOutfit:buyOrEquipOutfit,OUTFIT_CATS:OUTFIT_CATS,
     OUTFIT_SETS:OUTFIT_SETS,equippedSetTitle:equippedSetTitle,
