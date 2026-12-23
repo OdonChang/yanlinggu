@@ -1804,7 +1804,7 @@ var state={started:false,over:false,hp:100,maxHp:100,coins:0,exp:0,purified:0,
   practice:null,listeningMission:null,listeningStats:{attempts:0,correct:0,byType:{}},
   nearVocab:null,vocabPoint:null,recallHint:0,chainRewarded:[],chainFlags:{},chainInit:false,shopRecallReveal:false,
   nextBattleBonus:1,chestHint:false,geoUnlocked:{},myDistrictId:'',holiday:null,bossRecords:{},
-  eventCount:0,explore:{chests:0,landmarks:{},milestones:{},listeningTypes:{}},dailyPack:null,
+  eventCount:0,npcDaily:null,explore:{chests:0,landmarks:{},milestones:{},listeningTypes:{}},dailyPack:null,
   playerName:'',friends:[],
   outfit:{hatStyle:0,robe:0,bottoms:0,back:0,staff:0,aura:0,hairStyle:0,hairColor:0,skin:1},
   wardrobe:{hatStyle:[0,8],robe:[0],bottoms:[0],back:[0],staff:[0],aura:[0],hairStyle:[0],hairColor:[0,1],skin:[0,1,2,3]}};
@@ -1873,7 +1873,7 @@ var paintMat=new THREE.MeshBasicMaterial({vertexColors:true});
 var glassMat=new THREE.MeshStandardMaterial({color:0x9fd4e0,roughness:0.15,metalness:0.35,transparent:true,opacity:0.75});
 var buildingMats=[],lampBulbMat=null,lampGlowMat=null,headlightMat=null,skyMat=null,skyCanvas=null;
 var trafficLights=[],movingCars=[],clouds=[],pigeons=[],poiList=[],shopList=[];
-var pedestrians=[],pedMeshes=null,lifeSteam=null,lifeDust=null,lifeFogMat=null,fireworkTimer=14;
+var pedestrians=[],pedMeshes=null,stallSpots=[],lifeSteam=null,lifeDust=null,lifeFogMat=null,fireworkTimer=14;
 var LIFE_STATS={stalls:0,pedestrians:0,signs:0,steamParticles:0,dustParticles:0};
 
 function drawSky(dusk){
@@ -2900,7 +2900,7 @@ async function buildWorld(){
   setLoad(92,'標示路名、地標與生活互動點…');await nextFrame();
   buildLabels();buildMountains();buildStoreBeacon();
   if(state.districtId==='songzhu')buildStorefront();
-  buildPOIs();buildShops();buildVocabPoints();buildLifeDensity();
+  buildPOIs();buildShops();buildVocabPoints();buildLifeDensity();buildInteractiveNPCs();
 
   setLoad(96,'召喚怪物與公園 Boss…');await nextFrame();
   buildPlayer();applyOutfit();spawnMonsters();
@@ -3589,6 +3589,190 @@ function buildShops(){
   });
 }
 
+
+/* ---------- 互動 NPC：攤主對話＋排隊閒聊＋路人事件＋今日話題 ----------
+   今日話題架構：靜態站無伺服器，TODAY_TOPIC 由每日排程改寫部署；
+   有效期內 NPC 優先用今日話題台詞，過期自動退回常駐台詞。
+   日更流程見 workspace/proactivity/yanlinggu-daily-dialogue-pipeline-2026-12-23.md */
+var TODAY_TOPIC={
+  date:'2026-12-23',validDays:2,topic:'冬日暖食與夜市',
+  source:'內建範例（安全主題：天氣與美食，非即時新聞）',
+  lines:{
+    stall:{npc:'It is getting colder. A hot snack will warm you up!',
+      npcZh:'天氣變冷了，熱熱的小吃最暖身！',
+      en:'That sounds perfect for a cold night.',zh:'冷冷的晚上吃這個剛剛好。',cat:'food'},
+    event:{npc:'The night market is lively tonight, is it not?',
+      npcZh:'今晚夜市很熱鬧，對吧？',
+      en:'Yes, I love the warm lights and good food.',zh:'對，我喜歡暖暖的燈和好吃的食物。',cat:'chat'},
+    queue:{npc:'Hot soup is the best thing on a cold day.',
+      npcZh:'冷天喝熱湯最棒了。',en:'I agree with you.',zh:'我同意你。',cat:'food',
+      quiz:{options:['冷天喝熱湯最棒了','今天湯太鹹了','我想喝冰的飲料'],answer:0}}
+  }
+};
+function topicActive(){
+  if(!TODAY_TOPIC||!TODAY_TOPIC.date)return false;
+  var start=new Date(TODAY_TOPIC.date+'T00:00:00');
+  var now=new Date();now.setHours(0,0,0,0);
+  var diff=Math.round((now-start)/86400000);
+  return diff>=0&&diff<(TODAY_TOPIC.validDays||1);
+}
+function npcDailyState(){
+  var today=(typeof todayKey==='function')?todayKey():'';
+  if(!state.npcDaily||state.npcDaily.date!==today)
+    state.npcDaily={date:today,done:{}};
+  if(!state.npcDaily.done)state.npcDaily.done={};
+  return state.npcDaily;
+}
+var STALL_DIALOGUES={
+  '鹹酥雞':{npc:'鹹酥雞老闆',icon:'🍗',lines:[
+    {npc:'Welcome! Crispy chicken, spicy or not spicy?',npcZh:'歡迎！鹹酥雞要辣還是不辣？',
+     en:'A little spicy, please.',zh:'小辣，謝謝。',cat:'food'},
+    {npc:'It will be ready in five minutes.',npcZh:'五分鐘就好喔。',
+     en:'No problem, I will wait here.',zh:'沒問題，我在這裡等。',cat:'food'}]},
+  '蛋餅':{npc:'蛋餅阿姨',icon:'🥞',lines:[
+    {npc:'Good morning! Egg pancake with cheese?',npcZh:'早安！蛋餅要加起司嗎？',
+     en:'Yes, with cheese, please.',zh:'好，加起司，謝謝。',cat:'food'},
+    {npc:'Soy milk, sweet or plain?',npcZh:'豆漿要甜的還是無糖？',
+     en:'Plain soy milk, please.',zh:'無糖豆漿，謝謝。',cat:'food'}]},
+  '珍奶':{npc:'珍奶店員',icon:'🧋',lines:[
+    {npc:'Hello! How sweet would you like your tea?',npcZh:'你好！珍奶甜度要多少？',
+     en:'Half sugar and less ice, please.',zh:'半糖少冰，謝謝。',cat:'food'},
+    {npc:'Would you like extra pearls?',npcZh:'要加珍珠嗎？',
+     en:'Yes, extra pearls, please.',zh:'好，多加珍珠，謝謝。',cat:'food'}]},
+  '早餐':{npc:'早餐攤老闆',icon:'🍳',lines:[
+    {npc:'Morning! What would you like today?',npcZh:'早安！今天想吃什麼？',
+     en:'A sandwich and hot soy milk, please.',zh:'三明治和熱豆漿，謝謝。',cat:'food'},
+    {npc:'For here or to go?',npcZh:'內用還是外帶？',
+     en:'To go, please.',zh:'外帶，謝謝。',cat:'food'}]},
+  '關東煮':{npc:'關東煮老闆',icon:'🍢',lines:[
+    {npc:'The soup is hot. What would you like?',npcZh:'湯很熱喔，想吃什麼？',
+     en:'Radish and fish balls, please.',zh:'蘿蔔和魚丸，謝謝。',cat:'food'},
+    {npc:'Would you like more soup?',npcZh:'要多一點湯嗎？',
+     en:'Yes, a little more soup, please.',zh:'好，多一點湯，謝謝。',cat:'food'}]},
+  '烤玉米':{npc:'烤玉米老闆',icon:'🌽',lines:[
+    {npc:'Grilled corn, sweet and hot!',npcZh:'烤玉米，又甜又熱喔！',
+     en:'One grilled corn, please.',zh:'一支烤玉米，謝謝。',cat:'food'}]}
+};
+var QUEUE_CHATS=[
+  {npc:'This stall is famous in our neighborhood.',npcZh:'這攤在我們附近很有名。',
+   en:'I can see why.',zh:'難怪這麼多人。',cat:'chat',
+   quiz:{options:['這攤在附近很有名','這攤今天休息','我迷路了'],answer:0}},
+  {npc:'I come here every Friday night.',npcZh:'我每個星期五晚上都來。',
+   en:'That is a nice habit.',zh:'這是個好習慣。',cat:'chat',
+   quiz:{options:['我每個星期五晚上都來','我從來不吃晚餐','星期五要上班'],answer:0}},
+  {npc:'The line moves faster than it looks.',npcZh:'隊伍比看起來快。',
+   en:'Good, I am getting hungry.',zh:'太好了，我越來越餓了。',cat:'chat',
+   quiz:{options:['隊伍比看起來快','隊伍完全不動','我已經吃飽了'],answer:0}}
+];
+var STREET_EVENTS=[
+  {id:'lost',icon:'🧭',name:'問路路人',npc:'問路的路人',color:0x4a7fb8,target:[120,-40],lines:[
+    {npc:'Excuse me, where is the bus stop?',npcZh:'不好意思，公車站在哪裡？',
+     en:'Go straight and turn left.',zh:'直走然後左轉。',cat:'travel'}]},
+  {id:'kid',icon:'🧒',name:'找東西的小孩',npc:'小朋友',color:0xf2c95c,target:[-90,80],lines:[
+    {npc:'I lost my red ball. Have you seen it?',npcZh:'我的紅球不見了，你有看到嗎？',
+     en:'It is under the tree over there.',zh:'它在那邊的樹下。',cat:'chat'}]},
+  {id:'dog',icon:'🐕',name:'遛狗鄰居',npc:'遛狗的鄰居',color:0x8ad8a8,target:[60,140],lines:[
+    {npc:'My dog loves this street in the evening.',npcZh:'我家狗最喜歡傍晚這條街。',
+     en:'It is a nice street for a walk.',zh:'這條街很適合散步。',cat:'daily'}]},
+  {id:'elder',icon:'👵',name:'買菜阿嬤',npc:'買菜的阿嬤',color:0xd86a8a,target:[-140,-60],lines:[
+    {npc:'The vegetables are fresh this morning.',npcZh:'今天早上的菜很新鮮。',
+     en:'They look really fresh.',zh:'看起來真的很新鮮。',cat:'shop'}]},
+  {id:'jogger',icon:'🏃',name:'夜跑青年',npc:'夜跑的青年',color:0xe2543e,target:[170,60],lines:[
+    {npc:'I run three times a week after work.',npcZh:'我下班後一週跑三次。',
+     en:'That is great for your health.',zh:'這對健康很好。',cat:'health'}]}
+];
+function npcSeed(){
+  var str=(typeof todayKey==='function'?todayKey():'')+'|'+state.districtId,h=0;
+  for(var i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;
+  return function(){h=(h*1664525+1013904223)>>>0;return h/4294967296;};
+}
+function makeNpcEntry(def,x,z,kind,dailyKey,visible){
+  var group=new THREE.Group();group.position.set(x,0,z);
+  var npc=new THREE.Group();
+  if(visible){
+    var robe=new THREE.Mesh(new THREE.ConeGeometry(1.7,4.4,12),
+      new THREE.MeshStandardMaterial({color:def.color||0x4a7fb8,roughness:0.8,flatShading:true}));
+    robe.position.y=2.2;robe.castShadow=true;npc.add(robe);
+    var head=new THREE.Mesh(new THREE.SphereGeometry(1.15,16,12),
+      new THREE.MeshStandardMaterial({color:0xf2c9a0,roughness:0.65}));
+    head.position.y=5.2;head.castShadow=true;npc.add(head);
+    var cap=new THREE.Mesh(new THREE.SphereGeometry(1.22,16,8,0,Math.PI*2,0,Math.PI*0.45),
+      new THREE.MeshStandardMaterial({color:0x3a3230,roughness:0.9}));
+    cap.position.y=5.45;npc.add(cap);
+  }
+  group.add(npc);
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(4.2,0.3,8,36),
+    new THREE.MeshBasicMaterial({color:kind==='event'?0xf2c95c:0x3ec6a7,transparent:true,opacity:0.9}));
+  ring.rotation.x=Math.PI/2;ring.position.y=0.45;group.add(ring);
+  var label=textSprite(def.icon+' '+def.name,
+    {height:3.2,fontSize:38,color:'#fff7e0',bg:'rgba(40,50,60,.78)',border:'rgba(255,217,122,.8)'});
+  label.position.y=visible?9.6:8.6;group.add(label);
+  scene.add(group);
+  var done=!!npcDailyState().done[dailyKey];
+  if(done)ring.material.color.set(0xf2c95c);
+  var entry={def:def,group:group,npc:npc,ring:ring,label:label,
+    pos:new THREE.Vector3(x,0,z),done:done,visits:done?1:0,
+    phase:Math.random()*6.28,kind:kind,dailyKey:dailyKey};
+  poiList.push(entry);
+  return entry;
+}
+function buildInteractiveNPCs(){
+  var made={stall:0,queue:0,event:0};
+  var seenType={};
+  stallSpots.forEach(function(sp,i){
+    var key=null;
+    Object.keys(STALL_DIALOGUES).forEach(function(k){
+      if(sp.label.indexOf(k)>=0)key=k;
+    });
+    if(!key)return;
+    var sd=STALL_DIALOGUES[key];
+    var suffix=seenType[key]?'（夜市）':'';
+    seenType[key]=true;
+    makeNpcEntry({id:'stall-'+key+'-'+i,icon:sd.icon,name:key+'攤'+suffix,npc:sd.npc,lines:sd.lines},
+      sp.front[0],sp.front[1],'stall','stall:'+key+':'+i,false);
+    made.stall++;
+    var chat=QUEUE_CHATS[i%QUEUE_CHATS.length];
+    makeNpcEntry({id:'queue-'+i,icon:'💬',name:key+'排隊客人',npc:'排隊的客人',lines:[chat]},
+      sp.queue[0]+3.5,sp.queue[1]+2.5,'queue','queue:'+i,false);
+    made.queue++;
+  });
+  /* 路人事件：每日種子隨機挑 4 種、位置微偏移（同日同街區固定） */
+  var rng=npcSeed();
+  var pool=STREET_EVENTS.slice();
+  for(var i=pool.length-1;i>0;i--){var j=Math.floor(rng()*(i+1));var t=pool[i];pool[i]=pool[j];pool[j]=t;}
+  pool.slice(0,4).forEach(function(ev){
+    var tx=ev.target[0]+Math.round((rng()-0.5)*90);
+    var ty=ev.target[1]+Math.round((rng()-0.5)*90);
+    var spot=findRoadsideSpot(tx,ty)||ev.target;
+    makeNpcEntry({id:'event-'+ev.id,icon:ev.icon,name:ev.name,npc:ev.npc,color:ev.color,lines:ev.lines},
+      spot[0],-spot[1],'event','event:'+ev.id,true);
+    made.event++;
+  });
+  LIFE_STATS.npcStalls=made.stall;LIFE_STATS.npcQueue=made.queue;LIFE_STATS.npcEvents=made.event;
+  LIFE_STATS.topicActive=topicActive()?TODAY_TOPIC.topic:'';
+}
+function completeQuiz(poi,correct){
+  var line=poi.currentLine,log=$('dlgLog');
+  if(!correct){
+    log.innerHTML='<span class="bad">好像不是這個意思</span>，按「聽對方說」再聽一次。';
+    return;
+  }
+  var first=!poi.done;
+  var coins=first?10:5;
+  poi.done=true;poi.visits++;
+  poi.ring.material.color.set(0xf2c95c);
+  if(poi.dailyKey)npcDailyState().done[poi.dailyKey]=true;
+  state.coins+=coins;state.stats.life++;state.stats.speak++;
+  var sentence=line.response;
+  var res=collectCard(sentence,0.85,{context:'dialogue',success:true,dailyContext:'dialogue'});
+  rememberSpoken(sentence);markDailyPackDone(sentence);
+  burst(poi.pos,0xf2c95c,28);sndWin();
+  log.innerHTML='<span class="good">🎧 聽懂了！</span>「'+line.npc+'」<br>'+line.npcZh+
+    '<br>+'+coins+' 金幣'+(res.isNew?'・🃏 新卡！':'')+'<br>'+res.note;
+  gainExp(first?12:6);checkQuests();updateHUD();
+  setTimeout(function(){if(state.dialogue===poi)closeDialogue();},3200);
+}
+
 /* ---------- 生活密度：攤位＋排隊客人＋行人＋招牌＋氛圍粒子 ----------
    參考台灣街頭生活密度（攤販/人潮/燈串），維持方塊風。
    氛圍特效評估：特效庫 steam-jet/ground-fog 為 low 但依賴 609KB legacy
@@ -3599,6 +3783,7 @@ function lifeLocal(x,z,yaw,lx,lz){
   return [x+lx*Math.cos(yaw)+lz*Math.sin(yaw), z-lx*Math.sin(yaw)+lz*Math.cos(yaw)];
 }
 function buildLifeDensity(){
+  stallSpots=[];
   LIFE_STATS={stalls:0,pedestrians:0,signs:0,steamParticles:0,dustParticles:0};
   var solid=[],glow=[],steamPts=[];
   var stallCols=[0xe2543e,0xf2a03c,0x2fae8c,0xd86a8a,0x4a7fb8,0xf2c95c];
@@ -3649,6 +3834,8 @@ function buildLifeDensity(){
       color:'#fff7e0',bg:'rgba(70,38,18,.78)',border:'rgba(255,217,122,.75)'});
     sp.position.set(cx,10.4,cz);scene.add(sp);
     p=L(-1.4,0.6);steamPts.push([p[0],4.7,p[1]]);
+    var qp=L(-2.4,5.6),fp=L(0,7.2);
+    stallSpots.push({label:label,cx:cx,cz:cz,yaw:yaw,front:fp,queue:qp});
     LIFE_STATS.stalls++;
     return true;
   }
@@ -6546,7 +6733,7 @@ MAP.greens.forEach(function(gr,i){
   LANDMARKS.push({id:'park'+i,name:gr.n,x:cx/gr.p.length,z:-cy/gr.p.length,r:82});
 });
 function explorationParts(){
-  var poiDone=poiList.filter(function(p){return p.done;}).length;
+  var poiDone=poiList.filter(function(p){return p.done&&!p.kind;}).length;
   if(!state.explore.listeningTypes)state.explore.listeningTypes={};
   var listeningDone=Math.min(4,Object.keys(state.explore.listeningTypes).length);
   return {
@@ -8119,7 +8306,7 @@ lastDate:p.lastPlayDate||todayKey(),questDate:p.daily.date,practice:p,
 listeningStats:state.listeningStats,nextBattleBonus:state.nextBattleBonus,
 chainRewarded:state.chainRewarded||[],chainFlags:state.chainFlags||{},
 geoUnlocked:state.geoUnlocked||{},myDistrictId:state.myDistrictId||'',holiday:state.holiday||null,bossRecords:state.bossRecords||{},
-chestHint:state.chestHint,
+chestHint:state.chestHint,npcDaily:state.npcDaily||null,
 questsDone:state.quests.filter(function(q){return q.prog()>=q.target;})
 .map(function(q){return q.id;}),
 stats:state.stats,chapterCleared:state.chapterCleared,
@@ -8166,6 +8353,7 @@ state.myDistrictId=data.myDistrictId||'';
 state.holiday=(data.holiday&&typeof data.holiday==='object')?data.holiday:null;
 state.bossRecords=(data.bossRecords&&typeof data.bossRecords==='object')?data.bossRecords:{};
 state.chestHint=!!data.chestHint;
+state.npcDaily=(data.npcDaily&&typeof data.npcDaily==='object')?data.npcDaily:null;
 state.listeningMission=null;
 Object.keys(state.cards).forEach(function(k){
 normalizeMasteryRecord(state.cards[k],state.cards[k].lang||'en');
@@ -9721,6 +9909,10 @@ function openDialogue(poi){
   $('joy').classList.add('hidden');$('camBtns').classList.add('hidden');
   var lineIdx=poi.visits%poi.def.lines.length;
   var baseLine=poi.def.lines[lineIdx];
+  var topicUsed=false;
+  if(poi.kind&&topicActive()&&TODAY_TOPIC.lines[poi.kind]&&curLang()==='en'){
+    baseLine=TODAY_TOPIC.lines[poi.kind];topicUsed=true;
+  }
   var line=baseLine;
   if(curLang()!=='en'&&POI_I18N[curLang()][poi.def.id]){
     var t=POI_I18N[curLang()][poi.def.id][lineIdx];
@@ -9739,7 +9931,9 @@ function openDialogue(poi){
   $('dlgZh').textContent=line.recall
     ?'意思：「'+line.zh+'」— 卡住按「🔊 聽示範」看原句（回想成功獎勵更高）'
     :'聽懂了再唸回應（文字稍後顯示）';
-  $('dlgLog').textContent=poi.done?'（已完成過，再聊一次獎勵減半，但跨日複習可升星）':'先聽 NPC 說，再回應；完成可回血、賺金幣、收集卡片。';
+  $('dlgLog').textContent=(topicUsed?'🗞️ 今日話題「'+TODAY_TOPIC.topic+'」（'+TODAY_TOPIC.source+'） ':'')+
+    (line.quiz?'🎧 聽對方說一句，選出正確的中文意思。':
+    poi.done?'（已完成過，再聊一次獎勵減半，但跨日複習可升星）':'先聽 NPC 說，再回應；完成可回血、賺金幣、收集卡片。');
   $('dlgTypeInput').value='';
   $('dialogue').classList.remove('hidden');
   document.body.classList.add('focused');
@@ -9754,7 +9948,17 @@ function openDialogue(poi){
       line.revealed=true;
       $('dlgNpc').textContent='「'+line.npc+'」';
       $('dlgNpcZh').textContent=line.npcZh;
-      if(!line.recall){
+      if(line.quiz){
+        $('dlgEn').textContent='🎧 他說了什麼意思？選一個：';
+        $('dlgZh').textContent='（選對得金幣，選錯可以重聽）';
+        var log=$('dlgLog');log.innerHTML='';
+        line.quiz.options.forEach(function(opt,oi){
+          var b=document.createElement('button');
+          b.className='hudBtn';b.style.margin='3px';b.textContent=opt;
+          b.addEventListener('click',function(){completeQuiz(poi,oi===line.quiz.answer);});
+          log.appendChild(b);
+        });
+      }else if(!line.recall){
         $('dlgEn').textContent='“'+line.response.en+'”'+(line.response.wordMode?' 🔤單字模式':'');
         $('dlgZh').textContent=line.zh+(line.response.reading?'　🔤 '+line.response.reading:'')+
           '　— 唸出'+langName()+'回應，或打字送出';
@@ -9773,6 +9977,7 @@ function closeDialogue(){
 function completeDialogue(heard){
   var poi=state.dialogue;if(!poi)return;
   var line=poi.currentLine;
+  if(line.quiz){$('dlgLog').textContent='🎧 這題用選的：聽完選出正確中文意思。';return;}
   var sentence=line.response||effectiveSentence({en:line.en,zh:line.zh,cat:line.cat,scene:poi.def.name,
     elem:'ice',diff:1,lang:curLang(),reading:line.reading||'',book:1});
   var score=adjustedScore(heard,sentence);
@@ -9789,6 +9994,7 @@ function completeDialogue(heard){
   var exp=first?18:9;
   var healAmt=first?14:7;
   poi.done=true;poi.visits++;
+  if(poi.dailyKey)npcDailyState().done[poi.dailyKey]=true;
   poi.ring.material.color.set(0xf2c95c);
   state.coins+=coins;
   heal(healAmt);
