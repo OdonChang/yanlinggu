@@ -2604,17 +2604,38 @@ async function buildWorld(){
   setLoad(72,'擠出建築（'+MAP.buildings.length+' 棟真實輪廓）…');await nextFrame();
 
   /* ---------- building types: apartment / shophouse / townhouse ---------- */
-  function makeFacade(cols,rows,litRatio){
+  function makeFacade(cols,rows,litRatio,style){
     var cv=document.createElement('canvas');cv.width=cv.height=256;
     var ev=document.createElement('canvas');ev.width=ev.height=256;
     var g=cv.getContext('2d'),e=ev.getContext('2d');
     g.fillStyle='#ffffff';g.fillRect(0,0,256,256);
     e.fillStyle='#000000';e.fillRect(0,0,256,256);
-    /* wall shading + warm tile bands so facades stop looking identical */
-    g.fillStyle='rgba(120,110,90,.10)';
-    for(var by=0;by<256;by+=64)g.fillRect(0,by,256,3);
-    g.fillStyle='rgba(168,110,74,.14)';
-    for(var ty=32;ty<256;ty+=64)g.fillRect(0,ty,256,7);
+    /* wall pattern by style: bands / brick / tile grid / vertical / glass */
+    if(style==='brick'){
+      g.fillStyle='rgba(150,70,50,.28)';
+      for(var by2=0;by2<256;by2+=16){g.fillRect(0,by2,256,2);
+        for(var bx2=((by2/16)%2)*24;bx2<256;bx2+=48)g.fillRect(bx2,by2,2,16);}
+    }else if(style==='tile'){
+      g.fillStyle='rgba(90,120,130,.20)';
+      for(var tg=0;tg<=256;tg+=32){g.fillRect(tg,0,2,256);g.fillRect(0,tg,256,2);}
+    }else if(style==='vert'){
+      g.fillStyle='rgba(80,90,110,.16)';
+      for(var vg=0;vg<256;vg+=42)g.fillRect(vg,0,10,256);
+    }else if(style==='glass'){
+      g.fillStyle='rgba(70,110,140,.35)';g.fillRect(0,0,256,256);
+      g.fillStyle='rgba(255,255,255,.18)';
+      for(var gg=0;gg<256;gg+=36)g.fillRect(0,gg,256,3);
+    }else{
+      g.fillStyle='rgba(120,110,90,.10)';
+      for(var by=0;by<256;by+=64)g.fillRect(0,by,256,3);
+      g.fillStyle='rgba(168,110,74,.14)';
+      for(var ty=32;ty<256;ty+=64)g.fillRect(0,ty,256,7);
+    }
+    /* aging streaks: vertical grime under random spots */
+    for(var st=0;st<14;st++){
+      g.fillStyle='rgba(90,85,75,'+(0.05+rnd()*0.10)+')';
+      g.fillRect(rnd()*256,rnd()*160,3+rnd()*7,60+rnd()*120);
+    }
     for(var spk=0;spk<420;spk++){
       g.fillStyle='rgba(110,95,75,'+(0.05+rnd()*0.09)+')';
       g.fillRect(rnd()*256,rnd()*256,2+rnd()*4,2+rnd()*3);
@@ -2655,12 +2676,24 @@ async function buildWorld(){
     return {map:map,emap:emap};
   }
   var facadeKinds={
-    apt:{tex:makeFacade(6,6,0.34),repeat:0.075,
-      palette:[0xe8e0cc,0xe4d4bc,0xe2c8ae,0xd8cdb4,0xe6d8b8,0xdcc4b0,0xf0e8d8,0xd4c4a4]},
-    shop:{tex:makeFacade(4,4,0.28),repeat:0.065,
-      palette:[0xf0e2c4,0xe8cdb4,0xe4d8b8,0xf2ddb0,0xe8d0b8,0xdcc8a8,0xf4e8ce,0xe8d0c0]},
-    town:{tex:makeFacade(3,2,0.3),repeat:0.05,
-      palette:[0xf4ead2,0xecc9a8,0xd8e4c8,0xf2e0b8,0xe8d8d0,0xcfe0e4,0xf6ecc8,0xe2cdb8]}
+    apt:{tex:makeFacade(6,6,0.34,'tile'),repeat:0.075,
+      palette:[0xb8c8d4,0xa8bcc8,0xc4d2da,0x9fb4c2,0xbccdd2,0xaebfc0]},
+    aptWarm:{tex:makeFacade(6,6,0.34,'vert'),repeat:0.075,
+      palette:[0xe0c4a4,0xd8b494,0xe6cdb0,0xd2ac8c,0xe2c09c,0xcfae90]},
+    shop:{tex:makeFacade(4,4,0.28,'bands'),repeat:0.065,
+      palette:[0xf0d9a8,0xe8c39a,0xf2e2b8,0xe4bfa4,0xead0a0,0xdfc2a8]},
+    shopDark:{tex:makeFacade(4,4,0.3,'vert'),repeat:0.065,
+      palette:[0x8a7a72,0x77685e,0x94847a,0x6e6258,0x86766c]},
+    town:{tex:makeFacade(3,2,0.3,'bands'),repeat:0.05,
+      palette:[0xf4ead2,0xecc9a8,0xd8e4c8,0xf2e0b8,0xcfe0e4,0xf6d9c8]},
+    brick:{tex:makeFacade(4,3,0.26,'brick'),repeat:0.06,
+      palette:[0xc4886e,0xb87a62,0xcc9478,0xae7260]},
+    temple:{tex:makeFacade(3,2,0.2,'bands'),repeat:0.045,
+      palette:[0xc45a44,0xb84e3c,0xd06a4e]},
+    school:{tex:makeFacade(7,3,0.22,'tile'),repeat:0.06,
+      palette:[0xe8e4d4,0xdfe4da,0xe4e8dc,0xd8e2e0]},
+    office:{tex:makeFacade(8,8,0.4,'glass'),repeat:0.09,
+      palette:[0x9fc0d4,0x8fb4cc,0xaecad8,0x84a8c4]}
   };
   Object.keys(facadeKinds).forEach(function(k){
     var f=facadeKinds[k];
@@ -2702,14 +2735,22 @@ async function buildWorld(){
     cx/=b.p.length;cy/=b.p.length;
     var h=b.h||(area>700?20+rnd()*18:8+rnd()*9);
     h=Math.min(Math.max(h,6.5),52);
-    var kind=(h>=23||area>950)?'apt':((h<=11.5&&area<560)?'town':'shop');
+    var seedH=Math.abs(Math.sin(cx*12.9898+cy*78.233)*43758.5453)%1;
+    var bname=b.n||'';
+    var kind;
+    if(/廟|宮|寺|祠|教會/.test(bname))kind='temple';
+    else if(/學校|國小|國中|高中|大學|幼兒園|圖書館|公所|郵局|衛生所|活動中心/.test(bname))kind='school';
+    else if(/銀行|大樓|商辦|辦公|飯店|酒店|旅館|百貨|醫院/.test(bname)&&h>=18)kind='office';
+    else if(h>=23||area>950)kind=seedH<0.5?'apt':'aptWarm';
+    else if(h<=11.5&&area<560)kind=seedH<0.22?'brick':'town';
+    else kind=seedH<0.3?'shopDark':(seedH<0.45?'brick':'shop');
     var shape=new THREE.Shape();
     b.p.forEach(function(p,i){if(i===0)shape.moveTo(p[0],p[1]);else shape.lineTo(p[0],p[1]);});
     shape.closePath();
     var geo;
     try{geo=new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false});}catch(e){return;}
     geo.rotateX(-Math.PI/2);
-    addVertexColor(geo,pick(facadeKinds[kind].palette));
+    addVertexColor(geo,facadeKinds[kind].palette[Math.floor(seedH*facadeKinds[kind].palette.length)]);
     facadeKinds[kind].geos.push(geo);
     buildingPolys.push(b.p);
     var bb={minx:1e9,maxx:-1e9,miny:1e9,maxy:-1e9,h:h,p:b.p};
@@ -2771,7 +2812,7 @@ async function buildWorld(){
     }
 
     /* shopfront: sign band + striped awning + glass (street-facing buildings) */
-    var wantShop=faceDist<27&&shopCount<115&&(kind!=='apt'||rnd()<0.55);
+    var wantShop=faceDist<27&&shopCount<115&&kind!=='temple'&&kind!=='school'&&((kind!=='apt'&&kind!=='aptWarm'&&kind!=='office')||rnd()<0.55);
     if(wantShop&&flen>8){
       shopCount++;
       var sw=Math.min(flen*0.86,26);
@@ -2854,7 +2895,7 @@ async function buildWorld(){
     }
 
     /* balconies on apartment / shophouse facades */
-    if((kind==='apt'||kind==='shop')&&h>15&&flen>10&&balconyCount<650){
+    if((kind==='apt'||kind==='aptWarm'||kind==='shop'||kind==='shopDark')&&h>15&&flen>10&&balconyCount<650){
       for(var fy=9.5;fy<h-2.5;fy+=6.4){
         var cols=Math.min(5,Math.floor(flen/6));
         for(var ci=0;ci<cols;ci++){
