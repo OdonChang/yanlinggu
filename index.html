@@ -3590,32 +3590,120 @@ function buildShops(){
 }
 
 
-/* ---------- 互動 NPC：攤主對話＋排隊閒聊＋路人事件＋今日話題 ----------
-   今日話題架構：靜態站無伺服器，TODAY_TOPIC 由每日排程改寫部署；
-   有效期內 NPC 優先用今日話題台詞，過期自動退回常駐台詞。
-   日更流程見 workspace/proactivity/yanlinggu-daily-dialogue-pipeline-2026-12-23.md */
-var TODAY_TOPIC={
-  date:'2026-12-23',validDays:2,topic:'冬日暖食與夜市',
-  source:'內建範例（安全主題：天氣與美食，非即時新聞）',
-  lines:{
-    stall:{npc:'It is getting colder. A hot snack will warm you up!',
-      npcZh:'天氣變冷了，熱熱的小吃最暖身！',
-      en:'That sounds perfect for a cold night.',zh:'冷冷的晚上吃這個剛剛好。',cat:'food'},
-    event:{npc:'The night market is lively tonight, is it not?',
-      npcZh:'今晚夜市很熱鬧，對吧？',
-      en:'Yes, I love the warm lights and good food.',zh:'對，我喜歡暖暖的燈和好吃的食物。',cat:'chat'},
-    queue:{npc:'Hot soup is the best thing on a cold day.',
-      npcZh:'冷天喝熱湯最棒了。',en:'I agree with you.',zh:'我同意你。',cat:'food',
-      quiz:{options:['冷天喝熱湯最棒了','今天湯太鹹了','我想喝冰的飲料'],answer:0}}
+/* ---------- 互動 NPC：攤主對話＋排隊閒聊＋路人事件＋今日話題（混合版） ----------
+   混合版：30 天輪替包依日期自動選台詞＋節慶日專屬覆蓋＋即時天氣
+   （Open-Meteo 免 key，街區座標、不傳玩家座標）調整部分台詞與霧光氛圍。
+   不需每日部署；天氣抓不到自動退回輪替包，不報錯不卡載入。
+   說明見 workspace/proactivity/yanlinggu-daily-dialogue-pipeline-2026-12-23.md */
+var TOPIC_PACK=[["冬日暖食", ["It is getting colder. A hot snack will warm you up!", "天氣變冷了，熱熱的小吃最暖身！", "That sounds perfect for a cold night.", "冷冷的晚上吃這個剛剛好。"], ["The night market is lively tonight, is it not?", "今晚夜市很熱鬧，對吧？", "Yes, I love the warm lights and good food.", "對，我喜歡暖暖的燈和好吃的食物。"], ["Hot soup is the best thing on a cold day.", "冷天喝熱湯最棒了。", "I agree with you.", "我同意你。", "今天湯太鹹了", "我想喝冰的飲料"]], ["夜市散步", ["Try our grilled corn. It is sweet tonight!", "來支烤玉米，今晚的很甜喔！", "One grilled corn, please.", "一支烤玉米，謝謝。"], ["I always come to the night market on weekends.", "我週末總是來夜市逛逛。", "Me too. There is always something tasty.", "我也是，總有好吃的東西。"], ["The night market smells amazing.", "夜市聞起來好香。", "I am hungry already.", "我已經餓了。", "夜市今天休息", "這裡不能吃東西"]], ["早餐店日常", ["Morning! The egg pancake is fresh and hot.", "早安！蛋餅剛煎好，熱熱的。", "One egg pancake with cheese, please.", "一份起司蛋餅，謝謝。"], ["I buy breakfast here before work every day.", "我每天上班前都來這裡買早餐。", "Their soy milk is my favorite.", "他們的豆漿是我的最愛。"], ["Breakfast makes my morning better.", "早餐讓我的早晨更美好。", "Same here. I never skip breakfast.", "我也是，從不跳過早餐。", "我不吃早餐", "早餐店關門了"]], ["市場買菜", ["The vegetables came in fresh this morning.", "今天早上的菜很新鮮喔。", "These tomatoes look great.", "這些番茄看起來很棒。"], ["I am buying fruit for my family today.", "我今天來幫家人買水果。", "The oranges look sweet this week.", "這週的橘子看起來很甜。"], ["Fresh food makes cooking easier.", "新鮮食材讓煮飯更輕鬆。", "True, and it tastes better too.", "真的，味道也更好。", "菜放太久了", "我不會煮飯"]], ["公園運動", ["A cold drink after exercise? We have tea.", "運動完來杯涼的嗎？我們有茶。", "Unsweetened tea, please.", "無糖茶，謝謝。"], ["I walk in the park for thirty minutes a day.", "我每天在公園走三十分鐘。", "That is a healthy habit.", "這是個健康的好習慣。"], ["Moving a little every day helps a lot.", "每天動一點，幫助很大。", "I feel better after a walk.", "散步完我覺得好多了。", "我整天坐著", "公園不能運動"]], ["週末市集", ["These handmade snacks sell out fast on weekends.", "這些手工點心週末很快就賣完。", "I will take two, please.", "我要兩個，謝謝。"], ["The weekend market has many local shops.", "週末市集有很多在地小店。", "I love finding small handmade gifts.", "我喜歡找手工小禮物。"], ["Local markets feel warm and friendly.", "在地市集感覺溫暖又親切。", "Yes, everyone says hello here.", "對，這裡大家都會打招呼。", "市集沒有人", "我討厭逛街"]], ["珍奶甜度", ["Half sugar is the most popular choice today.", "今天半糖最受歡迎喔。", "Half sugar and less ice, please.", "半糖少冰，謝謝。"], ["I always order bubble tea with less ice.", "我點珍奶總是少冰。", "Me too. The pearls stay chewy.", "我也是，珍珠比較Q。"], ["Bubble tea is my little Friday treat.", "珍奶是我星期五的小犒賞。", "You deserve a treat.", "你值得犒賞自己。", "珍奶沒有珍珠", "我只喝白開水"]], ["午後咖啡", ["Our coffee beans are roasted this week.", "我們的咖啡豆是這週烘的。", "A hot latte, please.", "一杯熱拿鐵，謝謝。"], ["I read in a cafe every Sunday afternoon.", "我每週日下午都在咖啡店看書。", "That sounds relaxing.", "聽起來很放鬆。"], ["A quiet cafe helps me think.", "安靜的咖啡店幫助我思考。", "I like the smell of coffee too.", "我也喜歡咖啡香。", "咖啡店太吵了", "我不喝咖啡"]], ["下班散步", ["You look tired. How about a warm bowl of soup?", "你看起來累了，來碗熱湯嗎？", "Yes, that is exactly what I need.", "好，這正是我需要的。"], ["I take a walk after work to clear my head.", "我下班後散步讓腦袋放空。", "The evening air feels nice.", "傍晚的空氣很舒服。"], ["A short walk fixes a long day.", "短短散步能治癒漫長的一天。", "I should do that more often.", "我應該常這樣做。", "下班只想睡覺", "散步很無聊"]], ["親子公園", ["Kids love our little egg cakes.", "小朋友最喜歡我們的小雞蛋糕。", "One bag for my child, please.", "給我小孩一包，謝謝。"], ["My child loves the slide in this park.", "我小孩最喜歡這公園的溜滑梯。", "Children have so much energy.", "小孩精力真旺盛。"], ["Playing outside is good for kids.", "在外面玩對小孩很好。", "And for parents too.", "對爸媽也很好。", "小孩只玩手機", "公園太危險了"]], ["地方小吃", ["This is our town's famous crispy chicken.", "這是我們這裡有名的鹹酥雞。", "I have heard great things about it.", "我聽說它很好吃。"], ["Every town has a snack people line up for.", "每個地方都有讓人排隊的小吃。", "That line is usually worth it.", "通常排隊都值得。"], ["Good snacks tell a town's story.", "好吃的小吃訴說地方的故事。", "I want to try them all.", "我想全部試一遍。", "小吃都不健康", "我不排隊"]], ["書店文具", ["We have new notebooks for the new season.", "我們有新款筆記本喔。", "I need a notebook for my English words.", "我需要一本記英文單字的筆記本。"], ["Writing words by hand helps me remember.", "手寫單字幫助我記住。", "Me too. I review them on the bus.", "我也是，在公車上複習。"], ["A new notebook makes me want to study.", "新筆記本讓我想讀書。", "Small tools, big motivation.", "小工具，大動力。", "筆記本太貴了", "我不寫字"]], ["搭公車出門", ["Taking the bus? Grab a snack for the road.", "要搭公車嗎？帶個點心路上吃。", "Good idea. One rice ball, please.", "好主意，一個飯糰，謝謝。"], ["The bus to the station comes every ten minutes.", "去車站的公車十分鐘一班。", "That is very convenient.", "那很方便。"], ["Public transport saves parking trouble.", "大眾運輸省去停車麻煩。", "And I can rest on the way.", "路上還能休息。", "公車永遠不來", "我只開車"]], ["河濱騎車", ["Cyclists love our cold winter melon tea.", "騎車的人最愛我們的冬瓜茶。", "One large cup, please.", "大杯一杯，謝謝。"], ["I ride my bike along the river on holidays.", "假日我沿著河濱騎車。", "The view must be beautiful.", "風景一定很美。"], ["Riding slowly is the best way to see a city.", "慢慢騎是看城市最好的方式。", "You notice small shops and trees.", "會注意到小店和樹。", "騎車太累了", "河邊沒有路"]], ["廟口小吃", ["The temple fair brings many hungry visitors.", "廟會帶來很多肚子餓的客人。", "Your stall smells wonderful.", "你的攤子好香。"], ["The temple at night looks so warm.", "夜晚的廟看起來好溫暖。", "The lanterns make it special.", "燈籠讓它很特別。"], ["Temple fairs are full of life.", "廟會充滿活力。", "And full of good food.", "還充滿好吃的。", "廟會很安靜", "我不去廟口"]], ["雨天備案", ["Rainy days are perfect for hot oden.", "雨天最適合熱呼呼的關東煮。", "Radish and fish balls, please.", "蘿蔔和魚丸，謝謝。"], ["I always carry a small umbrella in my bag.", "我包包裡總是放一把小傘。", "Smart. The weather changes fast.", "聰明，天氣變很快。"], ["Rain makes the street lights shine.", "雨讓街燈閃閃發亮。", "It looks like a movie scene.", "像電影場景一樣。", "下雨很討厭", "街燈壞了"]], ["換季整理", ["New season, new menu. Try the pumpkin soup.", "換季新菜單，試試南瓜湯。", "Sounds warm and healthy.", "聽起來溫暖又健康。"], ["I clean my closet when the season changes.", "換季時我會整理衣櫃。", "I always find clothes I forgot.", "總會找到忘記的衣服。"], ["Letting go of old things feels light.", "放下舊東西感覺輕鬆。", "Room for new memories.", "才有空間放新回憶。", "衣櫃永遠很亂", "我什麼都留"]], ["運動補水", ["Remember to drink water after your run.", "跑完記得喝水喔。", "Thanks, one bottle of water, please.", "謝謝，一瓶水。"], ["I drink water before and after exercise.", "我運動前後都會喝水。", "Your body will thank you.", "身體會感謝你。"], ["Water is the simplest health secret.", "水是最簡單的健康祕訣。", "And it is almost free.", "而且幾乎不用錢。", "我不喝水", "運動不用補水"]], ["夜跑習慣", ["Runners stop here for a light snack.", "夜跑的人會停下來吃點輕食。", "A banana and soy milk, please.", "香蕉和豆漿，謝謝。"], ["I run three times a week after work.", "我下班後一週跑三次。", "That is great for your health.", "對健康很好。"], ["Night air makes running easier.", "夜晚空氣讓跑步更輕鬆。", "And the streets are quiet.", "街道也很安靜。", "我討厭跑步", "晚上不能運動"]], ["假日早午餐", ["Brunch today? Our pancakes are fluffy.", "今天吃早午餐嗎？鬆餅很鬆軟喔。", "Pancakes and coffee, please.", "鬆餅和咖啡，謝謝。"], ["Slow mornings are my favorite holiday part.", "慢慢的早晨是我假日最愛的部分。", "No alarm clock, no hurry.", "沒有鬧鐘，不用趕。"], ["Good brunch, good mood all day.", "早午餐吃得好，一天心情好。", "That should be a rule.", "這應該變成規則。", "早午餐太晚了", "假日要早起"]], ["巷口麵攤", ["Our noodles are made fresh every morning.", "我們的麵每天早上現做。", "A bowl of dry noodles, please.", "一碗乾麵，謝謝。"], ["The small noodle shop in my alley is the best.", "我家巷口的麵攤最好吃。", "Small shops often surprise you.", "小店常讓人驚喜。"], ["Simple noodles can be perfect.", "簡單的麵可以很完美。", "Especially with good sauce.", "尤其醬料好的時候。", "麵都一樣", "我不吃麵"]], ["水果季節", ["This season's oranges are extra sweet.", "這一季的橘子特別甜。", "I will take a bag, please.", "給我一袋，謝謝。"], ["Eating fruit in season tastes best.", "吃當季水果最好吃。", "And it costs less too.", "而且比較便宜。"], ["Sweet fruit is nature's candy.", "甜水果是大自然的糖果。", "Kids love it too.", "小孩也喜歡。", "水果太酸了", "我不吃水果"]], ["超商新品", ["Have you tried the new rice ball flavor?", "試過新口味飯糰了嗎？", "Not yet. Is it good?", "還沒，好吃嗎？"], ["Convenience stores always have something new.", "便利商店總有新東西。", "I check the snack shelf every week.", "我每週都看零食架。"], ["Small new things make days fun.", "小小的新東西讓日子有趣。", "Trying one is enough.", "試一個就夠了。", "超商都一樣", "我不買零食"]], ["社區活動", ["Our community has a small fair this weekend.", "我們社區這週末有小市集。", "I would love to go.", "我很想去看看。"], ["Neighbors here know each other well.", "這裡的鄰居彼此很熟。", "That makes a street feel like home.", "這樣街道才像家。"], ["A friendly street is a treasure.", "友善的街道是寶藏。", "We should protect it.", "我們應該守護它。", "鄰居都不說話", "社區沒活動"]], ["拍照散步", ["Take a photo with our stall. It looks cute!", "跟我們攤子拍照吧，很可愛喔！", "Sure, the lights look great.", "好啊，燈光很好看。"], ["I take photos of old streets when I travel.", "旅行時我拍老街道的照片。", "Old signs tell stories.", "老招牌會說故事。"], ["Every street has a good photo corner.", "每條街都有好拍的角落。", "You just need to slow down.", "只要慢下來就好。", "拍照很麻煩", "街道都一樣"]], ["午餐便當", ["Today's lunch box has grilled chicken.", "今天便當是烤雞腿喔。", "One lunch box, please.", "一個便當，謝謝。"], ["I eat lunch with my coworkers every day.", "我每天和同事一起吃午餐。", "Lunch break is our chat time.", "午休是我們的聊天時間。"], ["A good lunch saves the afternoon.", "好吃的午餐拯救下午。", "True. I work better after eating.", "真的，吃完工作更順。", "午餐隨便吃", "我不吃午餐"]], ["甜點時間", ["Fresh egg cakes, crispy outside, soft inside.", "現烤雞蛋糕，外脆內軟。", "One bag, please. They smell great.", "一包，謝謝，好香。"], ["A little dessert makes me happy.", "一點甜點讓我開心。", "Life needs small sweetness.", "生活需要小小甜味。"], ["Sharing dessert doubles the joy.", "分享甜點快樂加倍。", "Then let us share this bag.", "那我們分享這一包吧。", "甜點太甜了", "我不分享"]], ["傍晚買晚餐", ["Buying dinner for the family tonight?", "今晚買晚餐給家人嗎？", "Yes, two bowls of noodles, please.", "對，兩碗麵，謝謝。"], ["I buy dinner on my way home from work.", "我下班回家路上買晚餐。", "The stalls near home are handy.", "家附近的攤子很方便。"], ["Dinner with family is the best time.", "和家人吃晚餐是最好的時光。", "Even simple food tastes warm.", "簡單食物也溫暖。", "晚餐自己吃", "家人不在家"]], ["假日野餐", ["Picnic snacks are ready to go.", "野餐點心都準備好了。", "Sandwiches and juice, please.", "三明治和果汁，謝謝。"], ["We have a picnic in the park on sunny days.", "晴天我們在公園野餐。", "The grass looks so green.", "草地看起來好綠。"], ["Eating outside makes food taste better.", "在戶外吃東西更好吃。", "Fresh air is the secret sauce.", "新鮮空氣是祕密醬料。", "野餐很麻煩", "公園不能吃東西"]], ["回家路上", ["Long day? Take something warm home.", "累了一天嗎？帶點熱的回家吧。", "Hot soup to go, please.", "熱湯外帶，謝謝。"], ["The street lights guide me home every night.", "街燈每晚帶我回家。", "Home is the warmest place.", "家是最溫暖的地方。"], ["Small daily moments are real happiness.", "日常小時刻是真幸福。", "Like warm soup and quiet streets.", "像熱湯和安靜的街道。", "回家很遠", "幸福很難"]]];
+var FESTIVAL_TOPICS={"christmas": ["聖誕節", ["Merry Christmas! Hot cocoa is on the menu.", "聖誕快樂！今天有熱可可喔。", "Merry Christmas! One hot cocoa, please.", "聖誕快樂！一杯熱可可，謝謝。"], ["The Christmas lights make the street sparkle.", "聖誕燈飾讓街道閃閃發亮。", "It feels like a celebration.", "感覺像在慶祝。"], ["Christmas is for sharing warm food.", "聖誕節就是分享溫暖食物。", "And warm wishes too.", "還有溫暖的祝福。", "聖誕節很冷清", "我不過聖誕節"]], "newyear": ["跨年迎新", ["Happy New Year! Let us start with something warm.", "新年快樂！先吃點熱的吧。", "Happy New Year! Hot soup, please.", "新年快樂！熱湯，謝謝。"], ["My new year wish is to speak English bravely.", "我新年願望是勇敢說英文。", "You are already doing it.", "你已經在做了。"], ["A new year, a new small step every day.", "新的一年，每天一小步。", "Small steps change everything.", "小步改變一切。", "新年沒什麼不同", "我不許願"]], "cny": ["農曆新年", ["Happy Lunar New Year! Wishing you good luck.", "新年快樂！祝你好運連連。", "Thank you! Same to you.", "謝謝！你也是。"], ["Red lanterns are everywhere for the new year.", "過年到處都是紅燈籠。", "The street looks festive.", "街道很有年味。"], ["New year food brings family together.", "年菜讓家人聚在一起。", "That is the best part.", "那是最棒的部分。", "過年很無聊", "家人不聚餐"]], "valentine": ["情人節", ["Sweet cakes for someone special today?", "今天要給特別的人甜點嗎？", "Yes, a small cake, please.", "好，一個小蛋糕，謝謝。"], ["Love can be a warm drink shared together.", "愛可以是一起分享的熱飲。", "Simple and sweet.", "簡單又甜。"], ["Saying thank you is also love.", "說謝謝也是愛。", "Every day counts.", "每一天都算數。", "情人節很商業", "我不送禮"]], "children": ["兒童節", ["Happy Children's Day! Free stickers for kids.", "兒童節快樂！小朋友有免費貼紙。", "My child will love that.", "我小孩會很喜歡。"], ["Kids' laughter makes the park alive.", "小孩笑聲讓公園有活力。", "It is the best sound.", "那是最好的聲音。"], ["Playing is children's real work.", "玩耍是小孩真正的工作。", "Adults should play too.", "大人也該玩。", "小孩太吵了", "公園沒小孩"]], "dragonboat": ["端午節", ["Rice dumplings are ready for Dragon Boat Festival.", "端午節的粽子準備好了。", "Two rice dumplings, please.", "兩顆粽子，謝謝。"], ["Dragon boat races are exciting to watch.", "龍舟比賽看起來很刺激。", "Everyone cheers together.", "大家一起加油。"], ["Festival food carries family memories.", "節慶食物承載家人回憶。", "Grandma's dumplings are the best.", "阿嬤的粽子最好吃。", "粽子都一樣", "我不看龍舟"]], "midautumn": ["中秋節", ["Mooncakes and tea make a perfect pair.", "月餅配茶最對味。", "A box of mooncakes, please.", "一盒月餅，謝謝。"], ["The moon looks round and bright tonight.", "今晚月亮又圓又亮。", "Perfect for a family walk.", "適合全家散步。"], ["Mid-Autumn is for family and the moon.", "中秋是家人和月亮的節日。", "And barbecue, of course.", "當然還有烤肉。", "月亮被雲遮住", "中秋不烤肉"]], "halloween": ["萬聖節", ["Trick or treat! We have pumpkin snacks.", "不給糖就搗蛋！我們有南瓜點心。", "Treat, please! Happy Halloween.", "給糖，謝謝！萬聖節快樂。"], ["Kids in costumes look so cute tonight.", "今晚穿裝扮的小孩好可愛。", "The street feels playful.", "街道很有趣。"], ["Halloween is fun, not scary here.", "這裡的萬聖節好玩不可怕。", "Just candy and laughter.", "只有糖果和笑聲。", "萬聖節很可怕", "我不吃糖"]], "solstice": ["冬至湯圓", ["Winter solstice means tangyuan. Sweet or savory?", "冬至吃湯圓，要甜的還是鹹的？", "Sweet tangyuan, please.", "甜湯圓，謝謝。"], ["Eating tangyuan makes me feel one year wiser.", "吃湯圓感覺又長一歲了。", "Warm and round, like family.", "溫暖圓滿，像家人。"], ["Tangyuan brings good luck and warmth.", "湯圓帶來好運和溫暖。", "A perfect winter tradition.", "完美的冬日傳統。", "冬至不吃湯圓", "湯圓太甜了"]], "shopping": ["雙11購物", ["Big sale day! Everyone is shopping online.", "大促銷日！大家都在網購。", "I only buy what I really need.", "我只買真正需要的。"], ["Comparing prices saves real money.", "比價真的能省錢。", "Not because I am picky, I just compare.", "不是愛計較，只是愛比較。"], ["A good deal needs a clear need first.", "好價格先要有清楚需求。", "Otherwise it is just spending.", "不然只是花錢。", "促銷都騙人", "我亂買東西"]]};
+var WEATHER_TOPICS={"rain": ["雨天", ["It is raining. Come under the awning and have something hot.", "下雨了，進來棚下吃點熱的吧。", "Thank you. Hot soup, please.", "謝謝，熱湯，謝謝。"], ["Careful, the road is slippery in the rain.", "小心，下雨路很滑。", "Thanks, I will walk slowly.", "謝謝，我會慢慢走。"], ["Rainy days make hot food taste better.", "雨天熱食更好吃。", "And the street looks shiny.", "街道也亮亮的。", "雨天食物不好吃", "街道很乾"]], "cold": ["冷天", ["It is cold today. A hot snack will warm you up!", "今天很冷，熱小吃最暖身！", "That sounds perfect.", "聽起來剛剛好。"], ["Wear a warm jacket today. It is chilly.", "今天穿暖一點，有點冷。", "I brought my scarf too.", "我也帶了圍巾。"], ["Hot soup is the best thing on a cold day.", "冷天喝熱湯最棒了。", "I agree with you.", "我同意你。", "冷天喝冰的", "今天很熱"]], "hot": ["熱天", ["It is hot today. How about an iced tea?", "今天很熱，來杯冰茶嗎？", "Less ice, half sugar, please.", "少冰半糖，謝謝。"], ["Stay in the shade and drink water today.", "今天躲陰影、多喝水。", "Good advice. It is really hot.", "好建議，真的很熱。"], ["Cold drinks save a hot afternoon.", "冷飲拯救炎熱下午。", "And a little shade helps too.", "一點陰影也有幫助。", "熱天喝熱湯", "不用喝水"]], "clear": ["晴天", ["What a sunny day! Perfect for a snack walk.", "大晴天！最適合邊走邊吃。", "The sky is so blue today.", "今天天空好藍。"], ["Sunny days make everyone smile.", "晴天讓大家都微笑。", "The street feels alive.", "街道很有活力。"], ["Sunshine is free happiness.", "陽光是免費的幸福。", "Let us enjoy it outside.", "我們去戶外享受吧。", "晴天很刺眼", "陽光很貴"]], "cloudy": ["陰天", ["Cloudy today, but the food is still warm.", "今天陰天，但食物一樣熱。", "Warm food fixes a grey day.", "熱食治癒灰灰的一天。"], ["It might rain later. Bring an umbrella.", "晚點可能下雨，帶把傘。", "Good idea, thanks.", "好主意，謝謝。"], ["Grey skies, warm hearts.", "天灰灰，心暖暖。", "That is our street.", "這就是我們的街道。", "陰天心情差", "不用帶傘"]]};
+var FESTIVAL_BY_MD={'12-24':'christmas','12-25':'christmas','12-31':'newyear','01-01':'newyear',
+  '02-14':'valentine','04-04':'children','10-31':'halloween','12-21':'solstice','12-22':'solstice',
+  '11-11':'shopping'};
+var FESTIVAL_BY_YMD={'2026-02-16':'cny','2026-02-17':'cny','2026-06-19':'dragonboat','2026-09-25':'midautumn',
+  '2027-02-05':'cny','2027-02-06':'cny','2027-06-09':'dragonboat','2027-09-15':'midautumn',
+  '2028-01-25':'cny','2028-01-26':'cny','2028-05-28':'dragonboat','2028-10-03':'midautumn'};
+function topicLine(a,cat,seed){
+  var line={npc:a[0],npcZh:a[1],en:a[2],zh:a[3],cat:cat||'chat'};
+  if(a.length>4){
+    var opts=[a[1],a[4],a[5]],rot=Math.abs(seed||0)%3;
+    line.quiz={options:opts.slice(rot).concat(opts.slice(0,rot)),answer:(3-rot)%3};
   }
-};
-function topicActive(){
-  if(!TODAY_TOPIC||!TODAY_TOPIC.date)return false;
-  var start=new Date(TODAY_TOPIC.date+'T00:00:00');
-  var now=new Date();now.setHours(0,0,0,0);
-  var diff=Math.round((now-start)/86400000);
-  return diff>=0&&diff<(TODAY_TOPIC.validDays||1);
+  return line;
 }
+function makeTopic(entry,source,seed){
+  return {topic:entry[0],source:source,weatherKinds:{},
+    lines:{stall:topicLine(entry[1],'food',seed),event:topicLine(entry[2],'chat',seed),
+      queue:topicLine(entry[3],'food',seed)}};
+}
+function pickDailyTopic(d){
+  d=d||new Date();
+  var y=d.getFullYear(),m=d.getMonth()+1,day=d.getDate();
+  var md=(m<10?'0':'')+m+'-'+(day<10?'0':'')+day;
+  var ymd=y+'-'+md;
+  var festKey=FESTIVAL_BY_YMD[ymd]||FESTIVAL_BY_MD[md];
+  var dayNum=Math.floor(Date.UTC(y,m-1,day)/86400000);
+  if(festKey&&FESTIVAL_TOPICS[festKey])
+    return makeTopic(FESTIVAL_TOPICS[festKey],'節慶專屬台詞（固定日期覆蓋輪替）',dayNum);
+  return makeTopic(TOPIC_PACK[((dayNum%30)+30)%30],'30 天輪替包（依日期自動換，不需每日部署）',dayNum);
+}
+var TODAY_TOPIC=pickDailyTopic();
+var LIVE_WEATHER=null;
+function classifyWeather(cur){
+  if(!cur)return null;
+  var code=cur.weather_code,temp=cur.temperature_2m,precip=cur.precipitation||0;
+  if(precip>0.1||(code>=51&&code<=67)||(code>=80&&code<=82)||code>=95)return 'rain';
+  if(temp!=null&&temp<=16)return 'cold';
+  if(temp!=null&&temp>=30)return 'hot';
+  if(code===0||code===1)return 'clear';
+  return 'cloudy';
+}
+function composeTopicWithWeather(base,kind,seed){
+  if(!kind||!WEATHER_TOPICS[kind])return base;
+  var w=makeTopic(WEATHER_TOPICS[kind],'即時天氣（Open-Meteo・街區座標）',seed||0);
+  var out={topic:base.topic,source:base.source,weatherKinds:{},
+    lines:{stall:base.lines.stall,event:base.lines.event,queue:base.lines.queue}};
+  /* 天氣只覆蓋部分台詞：攤主＋排隊；晴天只覆蓋路人，保留輪替新鮮感 */
+  var kinds=(kind==='clear')?['event']:['stall','queue'];
+  kinds.forEach(function(k){out.lines[k]=w.lines[k];out.weatherKinds[k]=kind;});
+  out.weatherLabel=WEATHER_TOPICS[kind][0];
+  return out;
+}
+function applyWeatherAtmosphere(kind){
+  try{
+    if(typeof scene==='undefined'||!scene||!scene.fog||state.dusk)return;
+    if(kind==='rain'){scene.fog.color.set(0x9fb4bc);scene.fog.near=300;scene.fog.far=1100;
+      if(typeof sun!=='undefined')sun.intensity=1.2;}
+    else if(kind==='clear'){scene.fog.color.set(0xc4d6d8);scene.fog.near=420;scene.fog.far=1500;
+      if(typeof sun!=='undefined')sun.intensity=2.1;}
+    else if(kind==='cloudy'){scene.fog.color.set(0xbcc8cc);scene.fog.near=380;scene.fog.far=1350;
+      if(typeof sun!=='undefined')sun.intensity=1.6;}
+    else{scene.fog.near=420;scene.fog.far=1500;}
+  }catch(e){}
+}
+var weatherFetchAt=0,weatherFetchDistrict='';
+function fetchLiveWeather(){
+  try{
+    if(typeof fetch!=='function')return;
+    var dist=(typeof curDistrict==='function')?curDistrict():null;
+    var did=dist?dist.id:'songzhu';
+    var now=Date.now();
+    if(did===weatherFetchDistrict&&now-weatherFetchAt<30*60*1000&&LIVE_WEATHER)return;
+    /* 只用預設街區座標；「我家附近」改用台中固定座標，絕不傳玩家座標 */
+    var lat=(dist&&did!=='home'&&dist.lat!=null)?dist.lat:24.18294;
+    var lon=(dist&&did!=='home'&&dist.lon!=null)?dist.lon:120.69403;
+    var cacheKey='ylq-weather-v1';
+    try{
+      var cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
+      if(cached&&cached.districtId===did&&now-cached.at<30*60*1000&&cached.kind){
+        LIVE_WEATHER=cached.kind;weatherFetchAt=now;weatherFetchDistrict=did;
+        TODAY_TOPIC=composeTopicWithWeather(pickDailyTopic(),LIVE_WEATHER,now);
+        applyWeatherAtmosphere(LIVE_WEATHER);return;
+      }
+    }catch(e){}
+    weatherFetchAt=now;weatherFetchDistrict=did;
+    var url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+
+      '&current=temperature_2m,precipitation,weather_code&timezone=Asia%2FTaipei';
+    var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){ctrl.abort();},4000):null;
+    fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
+      if(timer)clearTimeout(timer);
+      if(!r.ok)throw new Error('weather '+r.status);
+      return r.json();
+    }).then(function(json){
+      var kind=classifyWeather(json&&json.current);
+      if(!kind)return;
+      LIVE_WEATHER=kind;
+      TODAY_TOPIC=composeTopicWithWeather(pickDailyTopic(),kind,Date.now());
+      applyWeatherAtmosphere(kind);
+      if(typeof LIFE_STATS!=='undefined'){LIFE_STATS.topicActive=TODAY_TOPIC.topic;
+        LIFE_STATS.weather=kind;}
+      try{localStorage.setItem(cacheKey,JSON.stringify({at:Date.now(),districtId:did,kind:kind}));}catch(e){}
+    }).catch(function(){/* 抓不到就退回輪替包，靜默不報錯 */});
+  }catch(e){}
+}
+function topicActive(){return !!(TODAY_TOPIC&&TODAY_TOPIC.lines);}
 function npcDailyState(){
   var today=(typeof todayKey==='function')?todayKey():'';
   if(!state.npcDaily||state.npcDaily.date!==today)
@@ -3749,7 +3837,7 @@ function buildInteractiveNPCs(){
     made.event++;
   });
   LIFE_STATS.npcStalls=made.stall;LIFE_STATS.npcQueue=made.queue;LIFE_STATS.npcEvents=made.event;
-  LIFE_STATS.topicActive=topicActive()?TODAY_TOPIC.topic:'';
+  LIFE_STATS.topicActive=topicActive()?TODAY_TOPIC.topic:'';LIFE_STATS.weather=LIVE_WEATHER||'';fetchLiveWeather();
 }
 function completeQuiz(poi,correct){
   var line=poi.currentLine,log=$('dlgLog');
@@ -9931,7 +10019,9 @@ function openDialogue(poi){
   $('dlgZh').textContent=line.recall
     ?'意思：「'+line.zh+'」— 卡住按「🔊 聽示範」看原句（回想成功獎勵更高）'
     :'聽懂了再唸回應（文字稍後顯示）';
-  $('dlgLog').textContent=(topicUsed?'🗞️ 今日話題「'+TODAY_TOPIC.topic+'」（'+TODAY_TOPIC.source+'） ':'')+
+  $('dlgLog').textContent=(topicUsed?((TODAY_TOPIC.weatherKinds&&TODAY_TOPIC.weatherKinds[poi.kind])
+    ?'🌦️ 即時天氣「'+TODAY_TOPIC.weatherLabel+'」（Open-Meteo・街區座標） '
+    :'🗞️ 今日話題「'+TODAY_TOPIC.topic+'」（'+TODAY_TOPIC.source+'） '):'')+
     (line.quiz?'🎧 聽對方說一句，選出正確的中文意思。':
     poi.done?'（已完成過，再聊一次獎勵減半，但跨日複習可升星）':'先聽 NPC 說，再回應；完成可回血、賺金幣、收集卡片。');
   $('dlgTypeInput').value='';
@@ -18718,7 +18808,7 @@ if(/[?&]ylqtest=1(?:&|$)/.test(location.search)){
     startHolidayStop:startHolidayStop,holidayJudge:holidayJudge,
     completeHolidayStop:completeHolidayStop,
     getHolidaySession:function(){return holidaySession;},
-    dailyGoalPct:dailyGoalPct,openDialogue:openDialogue,openBattle:openBattle,
+    dailyGoalPct:dailyGoalPct,openDialogue:openDialogue,openBattle:openBattle,pickDailyTopic:pickDailyTopic,classifyWeather:classifyWeather,composeTopicWithWeather:composeTopicWithWeather,getTodayTopic:function(){return TODAY_TOPIC;},TOPIC_PACK:TOPIC_PACK,
     openShop:openShop,closeShop:closeShop,speakShopGreet:speakShopGreet,
     getShopList:function(){return shopList;},bossPhaseForHp:bossPhaseForHp,bossPhaseMode:bossPhaseMode,bossMaybePhaseTransition:bossMaybePhaseTransition,bossDropReward:bossDropReward,bossRewardOnCooldown:bossRewardOnCooldown,bossRecord:bossRecord,startAutoNav:startAutoNav,stopAutoNav:stopAutoNav,updateAutoNav:updateAutoNav,planAutoPath:planAutoPath,nearestRoadPoint:nearestRoadPoint,getAutoNavState:function(){return {autoNav:state.autoNav,path:state.autoPath,idx:state.autoPathIdx,target:state.autoTarget,stuckRecoveries:state.autoStuckRecoveries||0};},setPlayerPos:function(x,z){player.pos.set(x,0,z);},getPlayerPos:function(){return {x:player.pos.x,z:player.pos.z};},
     buyOrEquipOutfit:buyOrEquipOutfit,OUTFIT_CATS:OUTFIT_CATS,
