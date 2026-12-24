@@ -1317,8 +1317,9 @@
     var t=titleFor()[0], avg=avgReaction();
     var stats = score+" 分、猜對 "+correct+" / "+round+" 輪、最高連對 "+bestStreak+
       (avg===null?"":"、平均反應 "+avg.toFixed(1)+" 秒")+"，稱號「"+t+"」";
-    if(won) return "我照顧嬰兒撐滿一夜："+stats+"。他最後睡著了。你能撐幾輪？";
-    return "我照顧嬰兒撐了 "+round+" 輪："+stats+"。他最後對我說：「"+roastLine+"」你能撐幾輪？";
+    var link="\nhttps://odonchang.github.io/yanlinggu/baby-cry/";
+    if(won) return "我照顧嬰兒撐滿一夜："+stats+"。他最後睡著了。你能撐幾輪？"+link;
+    return "我照顧嬰兒撐了 "+round+" 輪："+stats+"。他最後對我說：「"+roastLine+"」你能撐幾輪？"+link;
   }
 
   /* ---------------- wiring ---------------- */
