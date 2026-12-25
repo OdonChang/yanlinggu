@@ -490,6 +490,42 @@
     border-radius:11px;padding:8px 10px}
   #interiorLog .good{color:#8fe6b0;font-weight:700}
   #interiorLog .bad{color:#ffab91;font-weight:700}
+  /* portal worlds: 異世界傳送門 (2026-12-25) */
+  #portalBtn{position:fixed;left:50%;transform:translateX(-50%);z-index:28;
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 158px);
+    min-height:56px;padding:12px 24px;border:0;border-radius:999px;font-size:16.5px;font-weight:800;
+    background:linear-gradient(180deg,#c9a8ff,#7a4fd8);color:#fff;
+    box-shadow:0 8px 26px rgba(90,50,180,.55);max-width:92vw;white-space:normal;line-height:1.3;
+    animation:interactPulse 1.6s ease-in-out infinite}
+  #portalHud{position:fixed;left:50%;transform:translateX(-50%);z-index:29;
+    top:calc(env(safe-area-inset-top,0px) + 54px);
+    width:min(560px,calc(100vw - 16px));padding:7px 9px;display:flex;gap:6px;
+    align-items:center;flex-wrap:wrap;background:rgba(30,20,58,.82);
+    border-color:rgba(183,140,255,.55)}
+  #portalHud.hidden{display:none}
+  #portalHudText{flex:1 1 190px;font-size:12.5px;line-height:1.45;color:#efe8ff;font-weight:700}
+  #portalHudText b{color:#ffd97a}
+  #portalHud button{min-height:44px;padding:6px 13px;border-radius:10px;border:0;
+    background:linear-gradient(180deg,#7ee0c3,#2fae8c);color:#06231c;font-weight:800;
+    font-size:13px;white-space:nowrap}
+  #portalHud button:disabled{opacity:.45}
+  #portalHud #portalLeaveBtn{background:rgba(255,255,255,.12);color:#e6dcff;
+    border:1px solid rgba(183,140,255,.6)}
+  #portalPanel{position:fixed;left:50%;transform:translateX(-50%);z-index:31;
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 8px);
+    width:min(560px,calc(100vw - 16px));padding:14px 16px;display:flex;
+    flex-direction:column;gap:8px;background:rgba(26,18,52,.88);
+    border-color:rgba(183,140,255,.55);
+    box-sizing:border-box;overflow-y:auto;max-height:calc(100dvh - 72px)}
+  #portalPanel.hidden{display:none}
+  #portalTitle{font-size:17px;font-weight:800;color:#c9a8ff;line-height:1.25}
+  #portalEn{font-size:21px;font-weight:700;line-height:1.35;color:#fff7e0}
+  #portalZh{font-size:13px;color:#cbbfe8;line-height:1.5}
+  #portalLog{font-size:13px;line-height:1.55;color:#e6dcff;min-height:38px}
+  #portalLog .good{color:#8fe6b0;font-weight:700}
+  #portalLog .bad{color:#ffb59d;font-weight:700}
+  body.portalWorld #minimapWrap,body.portalWorld #attrib,
+  body.portalWorld #hint,body.portalWorld #navBtn{display:none}
 </style>
 </head>
 <body>
@@ -556,6 +592,32 @@
   <button id="listenCancelBtn">取消</button>
 </div>
 <button id="interactBtn" class="hidden"></button>
+<button id="portalBtn" class="hidden"></button>
+<div id="portalHud" class="plate hidden" aria-live="polite">
+  <span id="portalHudText">🌀 薩滿異世界</span>
+  <button id="portalMiracleBtn">🌧 言靈之雨</button>
+  <button id="portalLeaveBtn">🌀 返回現實</button>
+</div>
+<div id="portalPanel" class="plate hidden">
+  <div id="portalTitle">🌫 沉默的人</div>
+  <div id="portalEn">“Good morning!”</div>
+  <div id="portalZh"></div>
+  <div style="display:flex;gap:7px;flex-wrap:wrap">
+    <button id="portalMicBtn" style="flex:1.25;min-height:52px;border:0;border-radius:12px;font-size:16px;font-weight:800;background:linear-gradient(180deg,#3ec6a7,#1f8a70);color:#06231c">🎙 唸給他聽</button>
+    <button class="sideBtn" id="portalTtsBtn" style="min-height:52px">🔊 聽示範</button>
+  </div>
+  <div style="display:flex;gap:7px">
+    <input id="portalTypeInput" type="text" placeholder="不能用麥克風？打字也可以" autocomplete="off" autocapitalize="off"
+      style="flex:1;min-width:0;min-height:44px;border-radius:10px;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;padding:0 12px;font-size:15px">
+    <button id="portalTypeBtn" style="min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#f2c95c;color:#3a2703;font-weight:800;font-size:15px">送出</button>
+  </div>
+  <div id="portalLog"></div>
+  <div style="display:flex;gap:7px;align-items:center">
+    <button id="portalDoneBtn" style="flex:1;min-height:44px;border-radius:11px;border:1.5px solid rgba(183,140,255,.6);background:rgba(122,79,216,.25);color:#e6dcff;font-weight:700;font-size:13.5px">🎙 麥克風沒反應？我唸完了</button>
+    <button id="portalCloseBtn" style="background:none;border:0;color:#b9a8d8;font-size:13px;min-height:40px;padding:2px 6px;text-decoration:underline">先離開</button>
+  </div>
+</div>
+
 <div id="vehicleHud" class="plate hidden" aria-live="polite">
   <span id="vehicleHudText">🛵 騎乘中｜下車：按「下車」或唸「Stop here」</span>
   <button id="vehicleVoiceBtn">🎙 唸 Stop here</button>
@@ -1900,7 +1962,7 @@ var state={started:false,over:false,hp:100,maxHp:100,coins:0,exp:0,purified:0,
   practice:null,listeningMission:null,listeningStats:{attempts:0,correct:0,byType:{}},
   nearVocab:null,vocabPoint:null,recallHint:0,chainRewarded:[],chainFlags:{},chainInit:false,shopRecallReveal:false,
   nextBattleBonus:1,chestHint:false,geoUnlocked:{},myDistrictId:'',holiday:null,bossRecords:{},
-  eventCount:0,npcDaily:null,npcBond:{},npcMemory:null,vehicles:{owned:{scooter:true,bike:false,motor:false},riding:null},nearVehicle:null,vehiclePrompt:null,interior:null,interiorPrompt:null,nearStore:false,explore:{chests:0,landmarks:{},milestones:{},listeningTypes:{}},dailyPack:null,
+  eventCount:0,npcDaily:null,npcBond:{},npcMemory:null,vehicles:{owned:{scooter:true,bike:false,motor:false},riding:null},nearVehicle:null,vehiclePrompt:null,interior:null,interiorPrompt:null,nearStore:false,portalWorld:null,nearPortal:null,portalPanel:null,explore:{chests:0,landmarks:{},milestones:{},listeningTypes:{}},dailyPack:null,
   playerName:'',friends:[],
   outfit:{hatStyle:0,robe:0,bottoms:0,back:0,staff:0,aura:0,hairStyle:0,hairColor:0,skin:1},
   wardrobe:{hatStyle:[0,8],robe:[0],bottoms:[0],back:[0],staff:[0],aura:[0],hairStyle:[0],hairColor:[0,1],skin:[0,1,2,3]}};
@@ -2365,6 +2427,7 @@ function clearWorld(){
   state.chestPuzzle=null;state.nearPoi=null;state.nearShop=null;state.nearVocab=null;
   vehicleList=[];activeVehicleMesh=null;state.nearVehicle=null;state.vehiclePrompt=null;
   state.interior=null;state.interiorPrompt=null;state.nearStore=false;interiorGroup=null;interiorClerk=null;
+  if(typeof resetPortals==='function')resetPortals();
   var _ih=$('interiorHud');if(_ih)_ih.classList.add('hidden');
   var _ip=$('interiorPanel');if(_ip)_ip.classList.add('hidden');
   var _fo=$('fadeOverlay');if(_fo)_fo.classList.remove('on');
@@ -3105,7 +3168,7 @@ async function buildWorld(){
   buildPOIs();buildShops();buildVocabPoints();buildLifeDensity();buildInteractiveNPCs();buildVehicles();
 
   setLoad(96,'召喚怪物與公園 Boss…');await nextFrame();
-  buildPlayer();applyOutfit();spawnMonsters();
+  buildPlayer();applyOutfit();spawnMonsters();buildPortals();
   setLoad(100,'完成');
 }
 
@@ -8826,8 +8889,14 @@ questsDone:state.quests.filter(function(q){return q.prog()>=q.target;})
 stats:state.stats,chapterCleared:state.chapterCleared,
 profile:state.profile,codexLang:state.codexLang,packPreview:state.packPreview,
 packOwned:state.packOwned,explore:state.explore,dailyPack:state.dailyPack,
-pos:{x:Math.round(player.pos.x),z:Math.round(player.pos.z),
-angle:Math.round(player.angle*100)/100},
+pos:(function(){/* 異世界/店內是遠座標場景：存檔存現實世界的位置，
+  重開才不會出生在虛空 */
+  var sp=state.portalWorld?state.portalWorld.saved.pos
+    :(state.interior?state.interior.saved.pos:player.pos);
+  var sa=state.portalWorld?state.portalWorld.saved.angle
+    :(state.interior?state.interior.saved.angle:player.angle);
+  return {x:Math.round(sp.x),z:Math.round(sp.z),
+    angle:Math.round(sa*100)/100};})(),
 buffs:{shield:state.buffs.shield,defense:state.buffs.defense,
 luck:state.buffs.luck,cape:state.buffs.cape,
 vigorLeft:Math.max(0,Math.round(state.buffs.vigorUntil-
@@ -11645,7 +11714,7 @@ function spawnChest(){
   beep(1046,0.25,'triangle',0.12);
 }
 function updateEvents(dt){
-  if(state.started&&!state.over){
+  if(state.started&&!state.over&&!state.portalWorld){
     state.eventTimer-=dt;
     if(state.eventTimer<=0){
       state.eventTimer=26+rnd()*10; /* 事件密度：約每 30 秒一波寶箱／金色怪 */
@@ -11674,7 +11743,7 @@ function updateEvents(dt){
       }
     }
   }
-  if(state.chest){
+  if(state.chest&&!state.portalWorld){
     var c=state.chest;
     c.group.position.y=Math.abs(Math.sin(elapsed*2.4))*0.7;
     c.ring.scale.setScalar(1+Math.sin(elapsed*3.4)*0.1);
@@ -11682,7 +11751,7 @@ function updateEvents(dt){
     if(d>32)state.chestArmed=true; /* 離開後重新武裝，避免關閉面板立刻重觸發 */
     if(!state.chestPuzzle){
       c.life-=dt;
-      if(d<17&&state.chestArmed&&state.started&&!state.over&&!state.interior&&!state.battle&&
+      if(d<17&&state.chestArmed&&state.started&&!state.over&&!state.interior&&!state.portalWorld&&!state.battle&&
          !state.dialogue&&!state.shop&&!state.panelOpen){
         openChestPuzzle();
       }else if(c.life<=0){
@@ -19858,6 +19927,694 @@ function resolveCameraPos(target,desired){
   return last;
 }
 
+
+/* ---------- portal worlds: 異世界傳送門 (2026-12-25) ----------
+   言靈谷本體 = 現實生活世界（大廳）；傳送門 = 異世界副本。
+   每道門一個角色、一個預造地圖、一個玩法，口說是共同貨幣。
+   擴充方式：在 PORTAL_WORLDS 陣列加一筆（id/名稱/位置/世界
+   build 函式），再寫該世界的 build 函式即可，不動本體。
+   場景切換沿用店內場景的做法：隱藏戶外世界（不重建）、
+   玩家移到遠座標的預造場景，返回時完整還原位置與相機。 */
+var PORTAL_WORLDS=[
+  {id:'shaman',name:'薩滿異世界',icon:'🌀',role:'言靈薩滿',
+   district:'songzhu',            /* 蒔補門市所在的起始街區 */
+   pos:{x:17,z:16},               /* 蒔補店前廣場東側，出生點看得到 */
+   origin:{x:3200,z:3200},        /* 異世界場景的遠座標（避開街區與店內 2400） */
+   build:buildShamanWorld}
+  /* 未來新門範例（先註解，實作時取消並寫 build 函式）：
+  ,{id:'knight',name:'騎士異世界',icon:'⚔️',role:'言靈騎士',
+    district:'songzhu',pos:{x:-17,z:16},origin:{x:3600,z:3200},
+    build:buildKnightWorld} */
+];
+var portalGroups={},portalAnims=[],shamanGear=[],shamanWorld=null;
+var portalProgress=null,portalBtnAction=null,portalNearNpc=null,portalTransition=false;
+var PORTAL_SAVE_KEY='ylq_portal_shaman_v1';
+function loadPortalProgress(){
+  if(portalProgress)return portalProgress;
+  var d={converted:[],mana:0,power:0,completed:false,rewarded:false};
+  try{
+    var raw=localStorage.getItem(PORTAL_SAVE_KEY);
+    if(raw){var p=JSON.parse(raw);
+      if(p&&Array.isArray(p.converted))d.converted=p.converted;
+      d.mana=p.mana|0;d.power=p.power|0;
+      d.completed=!!p.completed;d.rewarded=!!p.rewarded;}
+  }catch(e){}
+  portalProgress=d;return d;
+}
+function savePortalProgress(){
+  try{localStorage.setItem(PORTAL_SAVE_KEY,JSON.stringify(loadPortalProgress()));}catch(e){}
+}
+function resetPortals(){
+  /* clearWorld（切換街區）時呼叫：場景物件已被移除，只清引用；
+     若人在異世界裡切街區，先還原霧色與背景再清狀態 */
+  if(state.portalWorld&&state.portalWorld.saved){
+    var sv=state.portalWorld.saved;
+    if(scene.fog){scene.fog.near=sv.fogNear;scene.fog.far=sv.fogFar;
+      scene.fog.color.set(sv.fogColor);}
+    scene.background=sv.bg!=null?new THREE.Color(sv.bg):null;
+  }
+  portalTransition=false;
+  portalGroups={};portalAnims=[];shamanGear=[];shamanWorld=null;
+  portalBtnAction=null;portalNearNpc=null;
+  state.portalWorld=null;state.nearPortal=null;state.portalPanel=null;
+  var b=$('portalBtn');if(b)b.classList.add('hidden');
+  var h=$('portalHud');if(h)h.classList.add('hidden');
+  var p=$('portalPanel');if(p)p.classList.add('hidden');
+  document.body.classList.remove('portalWorld');
+}
+function makePortalMesh(labelText){
+  var g=new THREE.Group();
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(5,0.45,12,44),
+    new THREE.MeshBasicMaterial({color:0xb78cff}));
+  ring.position.y=5.6;g.add(ring);
+  var ring2=new THREE.Mesh(new THREE.TorusGeometry(4.15,0.2,10,40),
+    new THREE.MeshBasicMaterial({color:0x7ee0c3,transparent:true,opacity:0.85}));
+  ring2.position.y=5.6;g.add(ring2);
+  var disc=new THREE.Mesh(new THREE.CircleGeometry(4.55,40),
+    new THREE.MeshBasicMaterial({color:0x6a4fd8,transparent:true,opacity:0.42,
+      side:THREE.DoubleSide,depthWrite:false}));
+  disc.position.y=5.6;g.add(disc);
+  var ground=new THREE.Mesh(new THREE.TorusGeometry(5.6,0.32,10,44),
+    new THREE.MeshBasicMaterial({color:0xb78cff,transparent:true,opacity:0.8}));
+  ground.rotation.x=Math.PI/2;ground.position.y=0.35;g.add(ground);
+  var orbs=[];
+  for(var i=0;i<10;i++){
+    var orb=new THREE.Mesh(new THREE.SphereGeometry(0.34,10,8),
+      new THREE.MeshBasicMaterial({color:i%2?0x7ee0c3:0xffd97a}));
+    g.add(orb);orbs.push(orb);
+  }
+  var light=new THREE.PointLight(0x9a7fe0,60,60,1.6);
+  light.position.y=6;g.add(light);
+  var label=textSprite(labelText,{height:3.6,fontSize:44,color:'#f3eaff',
+    bg:'rgba(58,38,110,.88)',border:'#b78cff'});
+  label.position.y=13.2;g.add(label);
+  portalAnims.push({ring:ring,ring2:ring2,disc:disc,orbs:orbs,label:label,
+    baseY:13.2,phase:Math.random()*6.28});
+  return g;
+}
+function buildPortals(){
+  PORTAL_WORLDS.forEach(function(def){
+    if(def.district&&def.district!==state.districtId)return;
+    if(portalGroups[def.id]&&portalGroups[def.id].parent)return;
+    var g=makePortalMesh(def.icon+' '+def.name);
+    g.position.set(def.pos.x,0,def.pos.z);
+    g.rotation.y=-0.5;               /* 微微朝向出生點與廣場 */
+    scene.add(g);
+    portalGroups[def.id]=g;
+  });
+}
+/* 薩滿造型：羽毛頭飾 + 法杖光球，疊在既有紙娃娃上，
+   不動臉 DNA（厭世半瞇眼/粗眉/波浪嘴全部保留） */
+function ensureShamanGear(){
+  if(!playerParts)return;
+  if(shamanGear.length&&shamanGear[0].parent===playerParts.headGroup)return;
+  shamanGear=[];
+  var gear=new THREE.Group();
+  var band=new THREE.Mesh(new THREE.TorusGeometry(1.42,0.2,10,26),
+    new THREE.MeshStandardMaterial({color:0x8a4a2a,roughness:0.8}));
+  band.rotation.x=Math.PI/2-0.32;band.position.set(0,2.42,-0.12);
+  gear.add(band);
+  var featherCols=[0xe2543e,0xf2c95c,0x3ec6a7,0x9a7fe0,0xf2994a];
+  for(var i=-2;i<=2;i++){
+    var f=new THREE.Mesh(new THREE.ConeGeometry(0.3,2.9-Math.abs(i)*0.45,8),
+      new THREE.MeshStandardMaterial({color:featherCols[i+2],roughness:0.7,flatShading:true}));
+    f.scale.z=0.42;
+    f.position.set(i*0.62,3.55-Math.abs(i)*0.22,-0.85);
+    f.rotation.z=-i*0.34;f.rotation.x=-0.38;
+    gear.add(f);
+  }
+  var gem=new THREE.Mesh(new THREE.OctahedronGeometry(0.34),
+    new THREE.MeshBasicMaterial({color:0x7ee0c3}));
+  gem.position.set(0,2.62,1.32);gear.add(gem);
+  gear.visible=false;
+  playerParts.headGroup.add(gear);
+  shamanGear.push(gear);
+  if(playerParts.staff){
+    var orbG=new THREE.Group();
+    var orb=new THREE.Mesh(new THREE.SphereGeometry(0.62,16,12),
+      new THREE.MeshBasicMaterial({color:0xb78cff,transparent:true,opacity:0.9}));
+    orb.position.y=6.25;orbG.add(orb);
+    var halo=new THREE.Mesh(new THREE.TorusGeometry(0.95,0.09,8,26),
+      new THREE.MeshBasicMaterial({color:0xffd97a}));
+    halo.position.y=6.25;halo.rotation.x=Math.PI/2.6;orbG.add(halo);
+    orbG.visible=false;
+    playerParts.staff.add(orbG);
+    shamanGear.push(orbG);
+  }
+}
+function setShamanGear(on){
+  ensureShamanGear();
+  shamanGear.forEach(function(g){g.visible=!!on;});
+}
+/* ---------- 薩滿異世界：預造聚落場景 ---------- */
+var SHAMAN_NPCS=[
+  {id:'n1',name:'沉默的漁夫',x:-13,z:14,color:0x3ec6a7,
+   en:'Good morning! How are you today?',zh:'早安！你今天好嗎？'},
+  {id:'n2',name:'沉默的織布婆婆',x:13,z:8,color:0xf2994a,
+   en:'I would like a cup of tea, please.',zh:'我想要一杯茶，謝謝。'},
+  {id:'n3',name:'沉默的小獵人',x:-15,z:-6,color:0x8ad8a8,
+   en:'Where is the market?',zh:'市場在哪裡？'},
+  {id:'n4',name:'沉默的藥草師',x:15,z:-14,color:0xd88ad8,
+   en:'Thank you very much for your help.',zh:'非常謝謝你的幫忙。'},
+  {id:'n5',name:'沉默的守夜人',x:-12,z:-26,color:0x7cc4ee,
+   en:'It is a beautiful night, is it not?',zh:'今晚真美，不是嗎？'},
+  {id:'n6',name:'沉默的祭司',x:11,z:-34,color:0xffd97a,
+   en:'We can speak again. We are not alone.',zh:'我們可以再開口了。我們並不孤單。'}
+];
+function shamanMat(color,opts){
+  opts=opts||{};opts.color=color;
+  if(opts.roughness==null)opts.roughness=0.85;
+  opts.flatShading=true;
+  return new THREE.MeshStandardMaterial(opts);
+}
+function buildShamanWorld(def){
+  disposeShamanWorld();
+  var prog=loadPortalProgress();
+  var g=new THREE.Group();
+  g.position.set(def.origin.x,0,def.origin.z);
+  var sprites=[];
+  function part(geo,mat,x,y,z,parent){
+    var m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);
+    m.castShadow=true;(parent||g).add(m);return m;
+  }
+  /* 地面：一條異世界街道，兩側茅屋，盡頭祭壇 */
+  var ground=new THREE.Mesh(new THREE.CircleGeometry(86,40),
+    shamanMat(0x2e3a4a,{roughness:1}));
+  ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;g.add(ground);
+  var path=new THREE.Mesh(new THREE.BoxGeometry(13,0.16,124),
+    shamanMat(0x5a4a3a,{roughness:1}));
+  path.position.set(0,0.08,-4);path.receiveShadow=true;g.add(path);
+  for(var s=0;s<9;s++){
+    var stone=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.9,0.3,9),
+      shamanMat(0x6a6258,{roughness:1}));
+    stone.position.set((s%2?2.2:-2.2),0.2,40-s*12);g.add(stone);
+  }
+  /* 茅屋 */
+  [[-24,22],[24,18],[-26,2],[26,-4],[-25,-20],[25,-26],[-23,-40],[23,-44]]
+  .forEach(function(hp,hi){
+    var hut=new THREE.Group();hut.position.set(hp[0],0,hp[1]);
+    hut.rotation.y=hp[0]<0?0.5:-0.5;g.add(hut);
+    part(new THREE.CylinderGeometry(5.2,5.8,5.4,10),
+      shamanMat(hi%2?0x7a5c3e:0x8a6a48),0,2.7,0,hut);
+    part(new THREE.ConeGeometry(7.4,5.6,10),
+      shamanMat(0xa8843c,{roughness:1}),0,8.1,0,hut);
+    var door=part(new THREE.BoxGeometry(2.2,3.6,0.4),
+      new THREE.MeshBasicMaterial({color:0xffc478}),0,1.8,5.35,hut);
+    door.castShadow=false;
+    part(new THREE.CylinderGeometry(0.32,0.32,4.6,6),
+      shamanMat(0x5a4030),2.6,9.6,-1,hut);
+  });
+  /* 火把 */
+  var torches=[];
+  [[-8,30],[8,20],[-8,4],[8,-8],[-8,-22],[8,-34]].forEach(function(tp,ti){
+    var t=new THREE.Group();t.position.set(tp[0],0,tp[1]);g.add(t);
+    part(new THREE.CylinderGeometry(0.24,0.34,4.6,7),shamanMat(0x5a4030),0,2.3,0,t);
+    var flame=new THREE.Mesh(new THREE.ConeGeometry(0.85,2.1,9),
+      new THREE.MeshBasicMaterial({color:0xffa63e,transparent:true,opacity:0.92}));
+    flame.position.y=5.5;t.add(flame);
+    var core=new THREE.Mesh(new THREE.ConeGeometry(0.45,1.4,8),
+      new THREE.MeshBasicMaterial({color:0xffe9a8}));
+    core.position.y=5.35;t.add(core);
+    if(ti%2===0){
+      var tl=new THREE.PointLight(0xffa63e,42,42,1.7);
+      tl.position.y=5.8;t.add(tl);
+    }
+    torches.push({flame:flame,core:core,phase:ti*1.37});
+  });
+  /* 祭壇 + 言靈水晶 */
+  var altar=new THREE.Group();altar.position.set(0,0,-54);g.add(altar);
+  part(new THREE.CylinderGeometry(11,12.5,1.2,10),shamanMat(0x4a4258),0,0.6,0,altar);
+  part(new THREE.CylinderGeometry(8,9,1.2,10),shamanMat(0x5a5068),0,1.8,0,altar);
+  part(new THREE.CylinderGeometry(5,5.8,1.2,10),shamanMat(0x6a5f7c),0,3,0,altar);
+  [-7,7].forEach(function(px){
+    part(new THREE.CylinderGeometry(0.9,1.2,10,8),shamanMat(0x4a4258),px,5,0,altar);
+    var cap=new THREE.Mesh(new THREE.SphereGeometry(1.15,12,10),
+      new THREE.MeshBasicMaterial({color:0xb78cff}));
+    cap.position.set(px,10.6,0);altar.add(cap);
+  });
+  var crystal=new THREE.Mesh(new THREE.OctahedronGeometry(3.1),
+    new THREE.MeshBasicMaterial({color:0x9a7fe0,transparent:true,opacity:0.92}));
+  crystal.position.set(0,7.6,0);crystal.scale.y=1.7;altar.add(crystal);
+  var cl=new THREE.PointLight(0x9a7fe0,90,80,1.6);
+  cl.position.set(0,9,0);altar.add(cl);
+  var altarLabel=textSprite('🔮 言靈祭壇',{height:3.4,fontSize:42,color:'#f3eaff',
+    bg:'rgba(58,38,110,.85)',border:'#b78cff'});
+  altarLabel.position.set(0,15.5,-54);g.add(altarLabel);sprites.push(altarLabel);
+  /* 枯樹與遠山剪影 */
+  [[-34,34],[34,30],[-36,-12],[36,-18],[-33,-48],[33,-52]].forEach(function(tp){
+    var tree=new THREE.Group();tree.position.set(tp[0],0,tp[1]);g.add(tree);
+    part(new THREE.CylinderGeometry(0.5,0.9,7,7),shamanMat(0x3a3040),0,3.5,0,tree);
+    part(new THREE.ConeGeometry(4.4,10,8),shamanMat(0x24403e),0,10.5,0,tree);
+    part(new THREE.ConeGeometry(3.2,7.5,8),shamanMat(0x2c4f4a),0,15,0,tree);
+  });
+  for(var mi=0;mi<9;mi++){
+    var ang=mi/9*Math.PI*2+0.3;
+    var mtn=new THREE.Mesh(new THREE.ConeGeometry(20+((mi*37)%14),34+((mi*53)%22),7),
+      shamanMat(0x232038,{roughness:1}));
+    mtn.position.set(Math.cos(ang)*104,12,Math.sin(ang)*104);
+    g.add(mtn);
+  }
+  /* 星空 */
+  var starGeo=new THREE.BufferGeometry(),starPos=[];
+  for(var si=0;si<260;si++){
+    var sa=Math.random()*Math.PI*2,sr=120+Math.random()*160;
+    starPos.push(Math.cos(sa)*sr,55+Math.random()*110,Math.sin(sa)*sr);
+  }
+  starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));
+  var stars=new THREE.Points(starGeo,new THREE.PointsMaterial({
+    color:0xd8ccff,size:1.7,sizeAttenuation:false,fog:false,
+    transparent:true,opacity:0.9}));
+  g.add(stars);
+  /* 返回傳送門 */
+  var ret=makePortalMesh('🌀 返回現實世界');
+  ret.position.set(0,0,50);ret.rotation.y=Math.PI;g.add(ret);
+  /* 沉默 NPC：頭上灰霧與問號；皈依後換愛心並跟隨 */
+  var npcs=SHAMAN_NPCS.map(function(nd,ni){
+    var npc=new THREE.Group();npc.position.set(nd.x,0,nd.z);g.add(npc);
+    var robeMat=shamanMat(0x5c5c66);
+    var robe=part(new THREE.ConeGeometry(1.95,4.9,12),robeMat,0,2.45,0,npc);
+    part(new THREE.SphereGeometry(1.25,16,12),shamanMat(0xd8b898),0,5.65,0,npc);
+    part(new THREE.SphereGeometry(1.34,16,8,0,Math.PI*2,0,Math.PI*0.52),
+      shamanMat(0x3e3e48),0,5.9,-0.06,npc);
+    [-1,1].forEach(function(sgn){
+      var eye=new THREE.Mesh(new THREE.SphereGeometry(0.15,8,8),
+        new THREE.MeshBasicMaterial({color:0x2a2a33}));
+      eye.position.set(sgn*0.44,5.72,1.12);npc.add(eye);
+    });
+    var fogPuffs=new THREE.Group();npc.add(fogPuffs);
+    [[0,7.6,0,1.5],[-1,7.1,0.3,1.05],[1,7.2,-0.2,1.15]].forEach(function(fp){
+      var puff=new THREE.Mesh(new THREE.SphereGeometry(fp[3],12,9),
+        new THREE.MeshBasicMaterial({color:0x8a8f9c,transparent:true,opacity:0.55,depthWrite:false}));
+      puff.position.set(fp[0],fp[1],fp[2]);puff.scale.y=0.62;fogPuffs.add(puff);
+    });
+    var q=textSprite('？',{height:2.6,fontSize:52,color:'#cfd4de',
+      bg:'rgba(40,42,52,.75)',border:'rgba(160,166,180,.7)'});
+    q.position.y=9.6;npc.add(q);sprites.push(q);
+    var heart=textSprite('💗',{height:2.6,fontSize:48,color:'#ffb7d5',
+      bg:'rgba(90,30,60,.55)',border:'rgba(255,150,200,.7)'});
+    heart.position.y=9.6;heart.visible=false;npc.add(heart);sprites.push(heart);
+    var fogDisc=new THREE.Mesh(new THREE.CircleGeometry(6.4,26),
+      new THREE.MeshBasicMaterial({color:0x7d828f,transparent:true,opacity:0.34,depthWrite:false}));
+    fogDisc.rotation.x=-Math.PI/2;fogDisc.position.set(nd.x,0.24,nd.z);g.add(fogDisc);
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(3.1,0.16,8,30),
+      new THREE.MeshBasicMaterial({color:0xb78cff,transparent:true,opacity:0.75}));
+    ring.rotation.x=Math.PI/2;ring.position.y=0.3;npc.add(ring);
+    var entry={def:nd,group:npc,robeMat:robeMat,fogPuffs:fogPuffs,q:q,
+      heart:heart,fogDisc:fogDisc,ring:ring,phase:ni*1.13,attempts:0,
+      converted:prog.converted.indexOf(nd.id)>=0,
+      pos:new THREE.Vector3(def.origin.x+nd.x,0,def.origin.z+nd.z)};
+    if(entry.converted)applyConvertedVisual(entry);
+    return entry;
+  });
+  scene.add(g);
+  shamanWorld={def:def,group:g,npcs:npcs,torches:torches,crystal:crystal,
+    sprites:sprites,returnPos:new THREE.Vector3(def.origin.x,0,def.origin.z+50),
+    rain:null,rainT:0,miracleCd:0};
+  return shamanWorld;
+}
+function applyConvertedVisual(npc){
+  npc.fogPuffs.visible=false;
+  npc.q.visible=false;
+  npc.heart.visible=true;
+  npc.fogDisc.visible=false;
+  npc.robeMat.color.set(npc.def.color);
+  npc.ring.material.color.set(0xffd97a);
+}
+function disposeShamanWorld(){
+  if(!shamanWorld)return;
+  var w=shamanWorld;shamanWorld=null;
+  scene.remove(w.group);
+  w.group.traverse(function(o){
+    if(o.geometry&&o.geometry.dispose)o.geometry.dispose();
+    var mats=Array.isArray(o.material)?o.material:(o.material?[o.material]:[]);
+    mats.forEach(function(m){
+      if(m.map&&m.map.dispose)m.map.dispose();
+      if(m.dispose)m.dispose();
+    });
+  });
+  LABEL_SPRITES=LABEL_SPRITES.filter(function(sp){return isInScene(sp);});
+  /* 返回門的動畫引用在 portalAnims 尾端，一併清掉失效項 */
+  portalAnims=portalAnims.filter(function(a){
+    return a.ring&&a.ring.parent&&scene.getObjectById(a.ring.id)!==undefined&&
+      isInScene(a.ring);
+  });
+}
+function isInScene(obj){
+  var o=obj;while(o){if(o===scene)return true;o=o.parent;}
+  return false;
+}
+/* ---------- 進出異世界 ---------- */
+function portalBusy(){
+  return !state.started||state.over||state.battle||state.dialogue||
+    state.chestPuzzle||state.shop||state.panelOpen||state.micGuideOpen||
+    state.vehiclePrompt||state.interiorPrompt||state.interior;
+}
+function enterPortalWorld(def){
+  if(state.portalWorld||portalTransition||portalBusy())return false;
+  portalTransition=true;
+  if(typeof stopAutoNav==='function'&&state.autoNav)stopAutoNav();
+  var saved={pos:player.pos.clone(),angle:player.angle,yaw:state.yaw,
+    pitch:state.pitch,cameraDist:state.cameraDist,
+    fogNear:scene.fog?scene.fog.near:720,fogFar:scene.fog?scene.fog.far:2600,
+    fogColor:scene.fog?scene.fog.color.getHex():0xa9cfe4,
+    bg:scene.background?scene.background.getHex():null,hidden:[]};
+  interiorFade(function(){
+    var world=def.build(def);
+    var keep=[hemi,sun,sun.target,fillLight,fillLight.target,playerMesh,world.group];
+    scene.children.forEach(function(child){
+      if(keep.indexOf(child)<0&&child.visible){
+        child.visible=false;saved.hidden.push(child);
+      }
+    });
+    var prog=loadPortalProgress();
+    if(scene.fog){
+      scene.fog.near=42;
+      scene.fog.far=150+prog.converted.length*26;  /* 灰霧隨信徒退散 */
+      scene.fog.color.set(0x2a2340);
+    }
+    scene.background=new THREE.Color(0x191430);
+    state.portalWorld={def:def,saved:saved};
+    player.pos.set(def.origin.x,0,def.origin.z+38);
+    player.angle=Math.PI;player.speed=0;
+    state.yaw=0;state.pitch=0.38;state.cameraDist=36;
+    if(playerMesh){playerMesh.position.copy(player.pos);
+      playerMesh.rotation.y=player.angle;}
+    camera.position.set(player.pos.x,22,player.pos.z+32);
+    camera.lookAt(player.pos.x,4.9,player.pos.z);
+    setShamanGear(true);
+    document.body.classList.add('portalWorld');
+    $('interactBtn').classList.add('hidden');
+    updatePortalHud();
+    portalTransition=false;
+    toast('🌀 穿越到'+def.name+'！你是'+def.role+
+      '：走近頭上有灰霧的人，唸英文教他開口');
+    beep(523,0.16,'triangle',0.09);
+    setTimeout(function(){beep(784,0.2,'triangle',0.09);},140);
+  });
+  return true;
+}
+function exitPortalWorld(){
+  var pw=state.portalWorld;if(!pw||portalTransition)return false;
+  portalTransition=true;
+  stopSpeech();stopMic();
+  closePortalPanel();
+  interiorFade(function(){
+    var saved=pw.saved;
+    saved.hidden.forEach(function(child){child.visible=true;});
+    disposeShamanWorld();
+    if(scene.fog){scene.fog.near=saved.fogNear;scene.fog.far=saved.fogFar;
+      scene.fog.color.set(saved.fogColor);}
+    scene.background=saved.bg!=null?new THREE.Color(saved.bg):null;
+    player.pos.copy(saved.pos);player.angle=saved.angle;player.speed=0;
+    state.yaw=saved.yaw;state.pitch=saved.pitch;
+    state.cameraDist=saved.cameraDist;
+    state.portalWorld=null;
+    if(playerMesh){playerMesh.position.copy(player.pos);
+      playerMesh.rotation.y=player.angle;}
+    camera.position.set(player.pos.x+Math.sin(state.yaw)*44,42,
+      player.pos.z+Math.cos(state.yaw)*44);
+    camera.lookAt(player.pos.x,7,player.pos.z);
+    setShamanGear(false);
+    document.body.classList.remove('portalWorld');
+    $('portalHud').classList.add('hidden');
+    $('portalBtn').classList.add('hidden');
+    portalTransition=false;
+    toast('🌀 回到現實世界，站在傳送門前');
+    beep(660,0.12,'triangle',0.08);
+  });
+  return true;
+}
+function clampPortalPos(pos){
+  if(!state.portalWorld)return;
+  var o=state.portalWorld.def.origin;
+  pos.x=Math.max(o.x-44,Math.min(o.x+44,pos.x));
+  pos.z=Math.max(o.z-62,Math.min(o.z+58,pos.z));
+}
+/* ---------- HUD / 面板 ---------- */
+function updatePortalHud(){
+  var hud=$('portalHud');if(!hud)return;
+  if(!state.portalWorld){hud.classList.add('hidden');return;}
+  var prog=loadPortalProgress();
+  var n=prog.converted.length,total=SHAMAN_NPCS.length;
+  $('portalHudText').innerHTML='🌀 薩滿異世界｜💗 信徒 <b>'+n+' / '+total+
+    '</b>｜✨ 法力 <b>'+prog.mana+'</b>｜🔮 言靈之力 <b>'+prog.power+'</b>'+
+    (prog.completed?'｜🏆 聚落已甦醒':'');
+  var mb=$('portalMiracleBtn');
+  mb.disabled=!(n>=3&&prog.mana>=3);
+  mb.textContent=n<3?'🌧 言靈之雨（信徒 3 人解鎖）'
+    :(prog.mana<3?'🌧 言靈之雨（法力不足）':'🌧 施放言靈之雨（法力 3）');
+  hud.classList.remove('hidden');
+}
+function openPortalPanel(npc){
+  state.portalPanel=npc;npc.attempts=0;
+  $('portalTitle').textContent='🌫 '+npc.def.name+'（沉默中）';
+  $('portalEn').textContent='“'+npc.def.en+'”';
+  $('portalZh').textContent=npc.def.zh+'・唸出這句，教他開口';
+  $('portalLog').innerHTML='先按「🔊 聽示範」跟著唸，再按麥克風唸給他聽。';
+  $('portalTypeInput').value='';
+  $('portalPanel').classList.remove('hidden');
+  $('portalBtn').classList.add('hidden');
+  $('joy').classList.add('hidden');$('camBtns').classList.add('hidden');
+}
+function closePortalPanel(){
+  if(!state.portalPanel&&$('portalPanel').classList.contains('hidden'))return;
+  state.portalPanel=null;
+  stopMic();
+  $('portalPanel').classList.add('hidden');
+  $('joy').classList.remove('hidden');$('camBtns').classList.remove('hidden');
+}
+function submitPortalSpeech(heard){
+  var npc=state.portalPanel;if(!npc||npc.converted)return false;
+  var sentence={en:npc.def.en,zh:npc.def.zh,lang:'en',cat:'chat',
+    scene:'薩滿異世界',elem:'ice',diff:1,book:1};
+  var score=adjustedScore(heard,sentence);
+  npc.attempts++;
+  /* 樣品優先流暢：第一次沒過給提示，第二次唸完即算（判定降級） */
+  if(score<0.25&&npc.attempts<2){
+    $('portalLog').innerHTML='<span class="bad">他還沒聽懂（'+
+      Math.round(score*100)+'%）。聽一次示範，再唸一次——'+
+      '下一次唸完就算數。</span>'+wordDiffHtml(heard,sentence);
+    return false;
+  }
+  convertPortalNpc(npc,score);
+  return true;
+}
+function convertPortalNpc(npc,score){
+  if(npc.converted)return;
+  npc.converted=true;
+  var prog=loadPortalProgress();
+  if(prog.converted.indexOf(npc.def.id)<0)prog.converted.push(npc.def.id);
+  prog.mana+=1;prog.power+=1;
+  var allDone=prog.converted.length>=SHAMAN_NPCS.length;
+  var bonus=0;
+  if(allDone&&!prog.rewarded){prog.rewarded=true;prog.completed=true;bonus=10;prog.power+=10;}
+  if(allDone)prog.completed=true;
+  savePortalProgress();
+  applyConvertedVisual(npc);
+  if(scene.fog)scene.fog.far=150+prog.converted.length*26;
+  if(typeof playerCastAnim==='function')playerCastAnim(score>=0.72?1.3:1);
+  try{burst(new THREE.Vector3(npc.pos.x,6.5,npc.pos.z),0xffd97a,42);}catch(e){}
+  try{burst(new THREE.Vector3(npc.pos.x,5,npc.pos.z),0xff9ecb,26);}catch(e){}
+  sndWin();
+  state.stats.speak++;
+  if(score>=PERFECT_SCORE)state.stats.perfect++;
+  rememberSpoken({en:npc.def.en,zh:npc.def.zh,lang:'en',cat:'chat',
+    scene:'薩滿異世界',elem:'ice',diff:1,book:1});
+  closePortalPanel();
+  updatePortalHud();
+  if(allDone){
+    toast('🏆 全部皈依！聚落甦醒了，言靈之力 +'+(1+bonus)+
+      '（總計 '+prog.power+'）。可施放言靈之雨慶祝，或回傳送門返家');
+    castPortalMiracle(true);
+  }else{
+    toast('💗 '+npc.def.name+'開口了！信徒 '+prog.converted.length+' / '+
+      SHAMAN_NPCS.length+'・法力 +1・灰霧退散一格'+
+      (prog.converted.length===3?'・🌧 言靈之雨已解鎖！':''));
+  }
+}
+function castPortalMiracle(free){
+  if(!state.portalWorld||!shamanWorld)return false;
+  var prog=loadPortalProgress();
+  if(!free){
+    if(prog.converted.length<3||prog.mana<3)return false;
+    prog.mana-=3;savePortalProgress();
+  }
+  if(shamanWorld.rainT>0)return true;
+  var o=state.portalWorld.def.origin;
+  var n=420,posArr=new Float32Array(n*3);
+  for(var i=0;i<n;i++){
+    posArr[i*3]=o.x+(Math.random()-0.5)*95;
+    posArr[i*3+1]=34+Math.random()*30;
+    posArr[i*3+2]=o.z-6+(Math.random()-0.5)*115;
+  }
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(posArr,3));
+  var rain=new THREE.Points(geo,new THREE.PointsMaterial({
+    color:0xaee6ff,size:0.85,transparent:true,opacity:0.9,depthWrite:false}));
+  scene.add(rain);
+  shamanWorld.rain=rain;shamanWorld.rainT=5.5;
+  if(typeof playerCastAnim==='function')playerCastAnim(1.45);
+  try{burst(new THREE.Vector3(player.pos.x,10,player.pos.z),0x7ee0c3,60);}catch(e){}
+  try{spawnFireworks(player.pos.x,player.pos.z-16);}catch(e){}
+  sndWin();
+  toast('🌧✨ 言靈之雨降臨聚落！信徒們一起開口了');
+  updatePortalHud();
+  return true;
+}
+/* ---------- 每幀更新（由 animate 呼叫） ---------- */
+function updatePortals(dt){
+  /* 傳送門動畫（現實世界與返回門共用） */
+  portalAnims.forEach(function(a){
+    if(!a.ring.parent)return;
+    a.ring.rotation.z+=dt*0.9;
+    a.ring2.rotation.z-=dt*1.5;
+    a.disc.material.opacity=0.36+Math.sin(elapsed*2.6+a.phase)*0.13;
+    a.label.position.y=a.baseY+Math.sin(elapsed*1.8+a.phase)*0.55;
+    a.orbs.forEach(function(orb,i){
+      var ang=elapsed*1.7+a.phase+i/10*Math.PI*2;
+      orb.position.set(Math.cos(ang)*5.6,5.6+Math.sin(ang)*5.6,
+        Math.sin(elapsed*2.3+i)*0.7);
+    });
+  });
+  var btn=$('portalBtn');
+  if(state.portalWorld&&shamanWorld){
+    var w=shamanWorld;
+    w.torches.forEach(function(t){
+      var f=1+Math.sin(elapsed*11+t.phase)*0.16+Math.sin(elapsed*23+t.phase*2)*0.08;
+      t.flame.scale.set(f,f*(1+Math.sin(elapsed*17+t.phase)*0.12),f);
+      t.core.scale.set(f,f,f);
+    });
+    if(w.crystal){
+      w.crystal.rotation.y+=dt*0.8;
+      w.crystal.position.y=7.6+Math.sin(elapsed*1.6)*0.5;
+    }
+    if(w.rainT>0&&w.rain){
+      w.rainT-=dt;
+      var arr=w.rain.geometry.attributes.position.array;
+      for(var i=0;i<arr.length;i+=3){
+        arr[i+1]-=dt*26;
+        if(arr[i+1]<0.4)arr[i+1]=38+Math.random()*18;
+      }
+      w.rain.geometry.attributes.position.needsUpdate=true;
+      w.rain.material.opacity=Math.min(0.9,w.rainT);
+      if(w.rainT<=0){
+        scene.remove(w.rain);
+        w.rain.geometry.dispose();w.rain.material.dispose();
+        w.rain=null;
+      }
+    }
+    /* 信徒跟隨（隊形排在玩家身後），沉默者原地搖晃 */
+    var followIdx=0;
+    portalNearNpc=null;
+    var nearD=1e18;
+    w.npcs.forEach(function(npc){
+      var gp=npc.group.position;
+      var worldX=state.portalWorld.def.origin.x+gp.x;
+      var worldZ=state.portalWorld.def.origin.z+gp.z;
+      npc.pos.set(worldX,0,worldZ);
+      if(npc.converted){
+        var back=7+Math.floor(followIdx/3)*5.5;
+        var side=(followIdx%3-1)*5;
+        followIdx++;
+        var tx=player.pos.x-Math.sin(player.angle)*back+
+          Math.cos(player.angle)*side;
+        var tz=player.pos.z-Math.cos(player.angle)*back-
+          Math.sin(player.angle)*side;
+        var dx=tx-worldX,dz=tz-worldZ,dist=Math.hypot(dx,dz);
+        if(dist>72){gp.x=tx-state.portalWorld.def.origin.x;
+          gp.z=tz-state.portalWorld.def.origin.z;}
+        else if(dist>1.6){
+          var step=Math.min(dist,dt*17);
+          gp.x+=dx/dist*step;gp.z+=dz/dist*step;
+          npc.group.rotation.y=Math.atan2(dx,dz);
+          gp.y=Math.abs(Math.sin(elapsed*9+npc.phase))*0.32;
+        }else{
+          gp.y=Math.abs(Math.sin(elapsed*2.4+npc.phase))*0.14;
+          npc.group.rotation.y=Math.atan2(player.pos.x-worldX,player.pos.z-worldZ);
+        }
+        npc.heart.position.y=9.6+Math.sin(elapsed*3+npc.phase)*0.35;
+      }else{
+        gp.y=reduced?0:Math.abs(Math.sin(elapsed*1.7+npc.phase))*0.16;
+        npc.fogPuffs.position.y=Math.sin(elapsed*1.3+npc.phase)*0.3;
+        npc.q.position.y=9.6+Math.sin(elapsed*2.1+npc.phase)*0.3;
+        npc.ring.scale.setScalar(1+Math.sin(elapsed*3+npc.phase)*0.1);
+        var d=Math.hypot(player.pos.x-worldX,player.pos.z-worldZ);
+        if(d<nearD){nearD=d;if(d<12)portalNearNpc=npc;}
+        if(d<40)npc.group.rotation.y=
+          Math.atan2(player.pos.x-worldX,player.pos.z-worldZ);
+      }
+    });
+    var retD=Math.hypot(player.pos.x-w.returnPos.x,player.pos.z-w.returnPos.z);
+    if(!state.portalPanel&&!portalBusy()&&portalNearNpc){
+      btn.textContent='🗣 教'+portalNearNpc.def.name+'開口（唸英文）';
+      portalBtnAction=function(){openPortalPanel(portalNearNpc);};
+      btn.classList.remove('hidden');
+    }else if(!state.portalPanel&&retD<14){
+      btn.textContent='🌀 返回現實世界';
+      portalBtnAction=function(){exitPortalWorld();};
+      btn.classList.remove('hidden');
+    }else{
+      btn.classList.add('hidden');portalBtnAction=null;
+    }
+    state.nearPortal=null;
+    return;
+  }
+  /* 現實世界：走近傳送門出現進入按鈕 */
+  state.nearPortal=null;
+  if(portalBusy()||(typeof ensureVehicles==='function'&&ensureVehicles().riding)){
+    btn.classList.add('hidden');portalBtnAction=null;return;
+  }
+  var found=null;
+  PORTAL_WORLDS.forEach(function(def){
+    if(!portalGroups[def.id])return;
+    var d=Math.hypot(player.pos.x-def.pos.x,player.pos.z-def.pos.z);
+    if(d<14)found=def;
+  });
+  if(found){
+    state.nearPortal=found;
+    var prog=loadPortalProgress();
+    btn.textContent='🌀 進入傳送門：'+found.name+
+      '（信徒 '+prog.converted.length+' / '+SHAMAN_NPCS.length+'）';
+    portalBtnAction=function(){enterPortalWorld(found);};
+    btn.classList.remove('hidden');
+  }else{
+    btn.classList.add('hidden');portalBtnAction=null;
+  }
+}
+/* ---------- 按鈕綁定 ---------- */
+$('portalBtn').addEventListener('click',function(){
+  if(portalBtnAction)portalBtnAction();
+});
+$('portalMiracleBtn').addEventListener('click',function(){
+  castPortalMiracle(false);
+});
+$('portalLeaveBtn').addEventListener('click',function(){
+  exitPortalWorld();
+});
+$('portalMicBtn').addEventListener('click',function(){
+  startListening($('portalMicBtn'),$('portalLog'),function(heard){
+    submitPortalSpeech(heard);
+  },'en');
+});
+$('portalTtsBtn').addEventListener('click',function(){
+  var npc=state.portalPanel;if(npc)speak(npc.def.en,0.82,'en');
+});
+$('portalTypeBtn').addEventListener('click',function(){
+  var v=$('portalTypeInput').value.trim();
+  if(v)submitPortalSpeech(v);
+});
+$('portalTypeInput').addEventListener('keydown',function(e){
+  if(e.key==='Enter')$('portalTypeBtn').click();
+});
+$('portalDoneBtn').addEventListener('click',function(){
+  /* 麥克風完全沒反應時的降級出口：唸完即算，不卡樣品流程 */
+  var npc=state.portalPanel;if(npc)convertPortalNpc(npc,0.3);
+});
+$('portalCloseBtn').addEventListener('click',function(){
+  closePortalPanel();
+});
+
+
 /* ---------- main loop ---------- */
 var clock=new THREE.Clock(),elapsed=0,mmTimer=0,landmarkTimer=0,statusTimer=0,poisonTimer=0;
 var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19876,8 +20633,8 @@ function animate(){
     if(keys['d']||keys['arrowright'])ix+=1;
     var mag=Math.hypot(ix,iy);
     if(mag>0.12&&state.autoNav)stopAutoNav();
-    var moving=state.started&&!state.over&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&!state.vehiclePrompt&&!state.interiorPrompt&&mag>0.12;
-    if(state.started&&!state.over&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&!state.vehiclePrompt&&!state.interiorPrompt&&!state.interior&&state.autoNav){
+    var moving=state.started&&!state.over&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&!state.vehiclePrompt&&!state.interiorPrompt&&!state.portalPanel&&mag>0.12;
+    if(state.started&&!state.over&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&!state.vehiclePrompt&&!state.interiorPrompt&&!state.interior&&!state.portalWorld&&state.autoNav){
       if(updateAutoNav(dt))moving=true;
     }
     if(moving&&mag>0.12){
@@ -19893,6 +20650,7 @@ function animate(){
         player.pos.x+=mx/ml*speed*dt/steps;
         player.pos.z+=mz/ml*speed*dt/steps;
         if(state.interior)clampInteriorPos(player.pos);
+        else if(state.portalWorld)clampPortalPos(player.pos);
         else collideBuildings(player.pos);
       }
       var targetAngle=Math.atan2(mx/ml,mz/ml);
@@ -19931,7 +20689,7 @@ function animate(){
       var dx=player.pos.x-m.pos.x,dz=player.pos.z-m.pos.z;
       var dist=Math.hypot(dx,dz);
       if(dist<90)m.mesh.rotation.y=Math.atan2(dx,dz);
-      if(state.started&&!state.over&&!state.interior&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&!state.vehiclePrompt&&!state.interiorPrompt&&state.fleeCooldown<=0&&dist<(state.autoNav?46:36)){
+      if(state.started&&!state.over&&!state.interior&&!state.portalWorld&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&!state.vehiclePrompt&&!state.interiorPrompt&&state.fleeCooldown<=0&&dist<(state.autoNav?46:36)){
         openBattle(m);
       }
     });
@@ -19990,6 +20748,11 @@ function animate(){
     state.nearStore=!state.interior&&!state.nearVehicle&&!state.nearVocab&&!state.nearShop&&storeD<50;
     state.nearPoi=(!state.interior&&!state.nearVehicle&&!state.nearVocab&&!state.nearShop&&!state.nearStore&&nearestPoiD<27)?nearestPoi:null;
     if(interiorClerk)interiorClerk.position.y=reduced?0:Math.abs(Math.sin(elapsed*2.2))*0.3;
+    updatePortals(dt);
+    if(state.nearPortal||state.portalWorld){
+      state.nearVehicle=null;state.nearVocab=null;state.nearShop=null;
+      state.nearPoi=null;state.nearStore=false;
+    }
     var ib=$('interactBtn');
     if(state.started&&!state.over&&!state.interior&&!state.battle&&!state.dialogue&&!state.chestPuzzle&&!state.shop&&!state.panelOpen&&!state.micGuideOpen&&!state.vehiclePrompt&&!state.interiorPrompt&&!ensureVehicles().riding&&(state.nearVehicle||state.nearVocab||state.nearPoi||state.nearShop||state.nearStore)){
       ib.textContent=state.nearVehicle
@@ -20008,7 +20771,7 @@ function animate(){
       ib.classList.remove('hidden');
     }else ib.classList.add('hidden');
     updateListenBar();
-    if(state.started&&moving&&!state.interior)markExploration();
+    if(state.started&&moving&&!state.interior&&!state.portalWorld)markExploration();
     landmarkTimer+=dt;
     if(landmarkTimer>0.6){landmarkTimer=0;checkLandmarks();}
     if(state.ailment&&elapsed>=state.ailment.until){
@@ -20028,7 +20791,7 @@ function animate(){
       checkChain();
       if(state.started){var cm2=$('chainMini');
         if(cm2){var ct2=chainStatusText();cm2.textContent=ct2;cm2.style.display=ct2?'':'none';}}
-      if(state.started&&!state.interior&&!state.panelOpen&&!state.battle&&!state.dialogue&&!state.shop&&!state.chestPuzzle)
+      if(state.started&&!state.interior&&!state.portalWorld&&!state.panelOpen&&!state.battle&&!state.dialogue&&!state.shop&&!state.chestPuzzle)
         checkListeningCommand(false);
       updateListenBar();
     }
@@ -20154,7 +20917,7 @@ if(/[?&]ylqtest=1(?:&|$)/.test(location.search)){
     getHolidaySession:function(){return holidaySession;},
     dailyGoalPct:dailyGoalPct,openDialogue:openDialogue,openBattle:openBattle,pickDailyTopic:pickDailyTopic,classifyWeather:classifyWeather,composeTopicWithWeather:composeTopicWithWeather,getTodayTopic:function(){return TODAY_TOPIC;},TOPIC_PACK:TOPIC_PACK,bondLevel:bondLevel,applyBondDifficulty:applyBondDifficulty,weakestSentence:weakestSentence,npcMemoryNote:npcMemoryNote,awardBond:awardBond,bondRecord:bondRecord,
     openShop:openShop,closeShop:closeShop,speakShopGreet:speakShopGreet,openInteriorPrompt:openInteriorPrompt,closeInteriorPrompt:closeInteriorPrompt,submitEnterCommand:submitEnterCommand,enterInterior:enterInterior,exitInterior:exitInterior,submitExitCommand:submitExitCommand,interiorTemplateFor:interiorTemplateFor,interiorHelpHtml:interiorHelpHtml,shibuShop:shibuShop,getInteriorGroup:function(){return interiorGroup;},ensureVehicles:ensureVehicles,vehicleUnlocked:vehicleUnlocked,vehicleSpeedMult:vehicleSpeedMult,vehicleCommandFor:vehicleCommandFor,vehicleStopCommand:vehicleStopCommand,vehicleHelpHtml:vehicleHelpHtml,openVehiclePrompt:openVehiclePrompt,submitVehicleCommand:submitVehicleCommand,submitStopCommand:submitStopCommand,stopRiding:stopRiding,summonVehicle:summonVehicle,buyVehicle:buyVehicle,getVehicleList:function(){return vehicleList;},VEHICLE_DEFS:VEHICLE_DEFS,
-    getShopList:function(){return shopList;},bossPhaseForHp:bossPhaseForHp,bossPhaseMode:bossPhaseMode,bossMaybePhaseTransition:bossMaybePhaseTransition,bossDropReward:bossDropReward,bossRewardOnCooldown:bossRewardOnCooldown,bossRecord:bossRecord,startAutoNav:startAutoNav,stopAutoNav:stopAutoNav,updateAutoNav:updateAutoNav,planAutoPath:planAutoPath,nearestRoadPoint:nearestRoadPoint,getAutoNavState:function(){return {autoNav:state.autoNav,path:state.autoPath,idx:state.autoPathIdx,target:state.autoTarget,stuckRecoveries:state.autoStuckRecoveries||0};},setPlayerPos:function(x,z){player.pos.set(x,0,z);},getPlayerPos:function(){return {x:player.pos.x,z:player.pos.z};},
+    getShopList:function(){return shopList;},enterPortalWorld:enterPortalWorld,exitPortalWorld:exitPortalWorld,PORTAL_WORLDS:PORTAL_WORLDS,getPortalProgress:loadPortalProgress,getShamanWorld:function(){return shamanWorld;},convertPortalNpc:convertPortalNpc,castPortalMiracle:castPortalMiracle,updatePortals:updatePortals,bossPhaseForHp:bossPhaseForHp,bossPhaseMode:bossPhaseMode,bossMaybePhaseTransition:bossMaybePhaseTransition,bossDropReward:bossDropReward,bossRewardOnCooldown:bossRewardOnCooldown,bossRecord:bossRecord,startAutoNav:startAutoNav,stopAutoNav:stopAutoNav,updateAutoNav:updateAutoNav,planAutoPath:planAutoPath,nearestRoadPoint:nearestRoadPoint,getAutoNavState:function(){return {autoNav:state.autoNav,path:state.autoPath,idx:state.autoPathIdx,target:state.autoTarget,stuckRecoveries:state.autoStuckRecoveries||0};},setPlayerPos:function(x,z){player.pos.set(x,0,z);},getPlayerPos:function(){return {x:player.pos.x,z:player.pos.z};},
     buyOrEquipOutfit:buyOrEquipOutfit,OUTFIT_CATS:OUTFIT_CATS,
     OUTFIT_SETS:OUTFIT_SETS,equippedSetTitle:equippedSetTitle,
     outfitSummaryText:outfitSummaryText,drawShareCard:drawShareCard,
