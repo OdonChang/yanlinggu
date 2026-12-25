@@ -159,6 +159,8 @@
   .hudBtn:active{background:rgba(242,201,92,.3)}
   #questMini{font-size:11px;color:#9fd8c9;margin-top:5px;line-height:1.4}
   #chainMini{font-size:11.5px;font-weight:700;color:#ffd97a;margin-top:5px;line-height:1.35;max-width:300px}
+  #portalGuide{font-size:12.5px;font-weight:800;color:#e6d9ff;margin-top:5px;line-height:1.35;max-width:300px;text-shadow:0 1px 3px rgba(58,38,110,.9)}
+  #portalGuide.small{font-size:11px;font-weight:700;color:#c9b8f2}
   #dailyBar{position:relative;height:14px;border-radius:999px;background:rgba(255,255,255,.10);
     margin-top:4px;overflow:hidden;max-width:300px}
   #dailyFill{position:absolute;left:0;top:0;bottom:0;width:0%;
@@ -548,6 +550,7 @@
     <button id="hudToggle" aria-label="展開任務與選單" aria-expanded="false">☰</button>
   </div>
   <div id="chainMini"></div>
+  <div id="portalGuide"></div>
   <div id="dailyBar"><i id="dailyFill"></i><span id="dailyText">今日目標 0%</span></div>
   <div id="hudMore" class="hidden">
     <h1 id="hudTitle">言靈谷・松竹路街區</h1>
@@ -6525,6 +6528,7 @@ function updateHUD(){
     (newDone>=DAILY_NEW_TARGET?'・自主修行':'')+'・連續 '+state.streak+' 天';
   var cm=$('chainMini');
   if(cm){var ct=state.started?chainStatusText():'';cm.textContent=ct;cm.style.display=ct?'':'none';}
+  if(typeof updatePortalGuide==='function')updatePortalGuide();
   var df=$('dailyFill'),dt2=$('dailyText');
   if(df)df.style.width=pct+'%';
   if(dt2)dt2.textContent='今日目標 '+pct+'%・新咒語 '+Math.min(newDone,DAILY_NEW_TARGET)+'/'+DAILY_NEW_TARGET+
@@ -6611,6 +6615,17 @@ function drawMinimap(){
     mm.fillStyle='#ffe9b8';mm.font='bold 9px sans-serif';mm.textAlign='center';
     mm.fillText('蒔',C,C+12*scale+3.2);
   }
+  /* portal worlds: purple pulsing marker */
+  if(typeof PORTAL_WORLDS!=='undefined')PORTAL_WORLDS.forEach(function(def){
+    if(def.district&&def.district!==state.districtId)return;
+    var x=C+def.pos.x*scale,y=C+def.pos.z*scale;
+    mm.strokeStyle='rgba(183,140,255,.95)';mm.lineWidth=2.4;
+    mm.beginPath();mm.arc(x,y,9+Math.sin(elapsed*4)*2,0,7);mm.stroke();
+    mm.fillStyle='#7a4fd8';mm.beginPath();mm.arc(x,y,7,0,7);mm.fill();
+    mm.strokeStyle='#e6d9ff';mm.lineWidth=1.6;mm.stroke();
+    mm.font='10px sans-serif';mm.textAlign='center';
+    mm.fillText('🌀',x,y+3.5);
+  });
   /* monsters */
   monsters.forEach(function(m){
     if(!m.alive)return;
@@ -19938,7 +19953,7 @@ function resolveCameraPos(target,desired){
 var PORTAL_WORLDS=[
   {id:'shaman',name:'薩滿異世界',icon:'🌀',role:'言靈薩滿',
    district:'songzhu',            /* 蒔補門市所在的起始街區 */
-   pos:{x:17,z:16},               /* 蒔補店前廣場東側，出生點看得到 */
+   pos:{x:2,z:27},                /* 蒔補店門口前方開闊廣場正中央（店 z≈3-12、出生 (6,10) 南側），玩家往店走必經、必看見 */
    origin:{x:3200,z:3200},        /* 異世界場景的遠座標（避開街區與店內 2400） */
    build:buildShamanWorld}
   /* 未來新門範例（先註解，實作時取消並寫 build 函式）：
@@ -19951,13 +19966,13 @@ var portalProgress=null,portalBtnAction=null,portalNearNpc=null,portalTransition
 var PORTAL_SAVE_KEY='ylq_portal_shaman_v1';
 function loadPortalProgress(){
   if(portalProgress)return portalProgress;
-  var d={converted:[],mana:0,power:0,completed:false,rewarded:false};
+  var d={converted:[],mana:0,power:0,completed:false,rewarded:false,entered:false};
   try{
     var raw=localStorage.getItem(PORTAL_SAVE_KEY);
     if(raw){var p=JSON.parse(raw);
       if(p&&Array.isArray(p.converted))d.converted=p.converted;
       d.mana=p.mana|0;d.power=p.power|0;
-      d.completed=!!p.completed;d.rewarded=!!p.rewarded;}
+      d.completed=!!p.completed;d.rewarded=!!p.rewarded;d.entered=!!p.entered||d.converted.length>0;}
   }catch(e){}
   portalProgress=d;return d;
 }
@@ -19982,43 +19997,89 @@ function resetPortals(){
   var p=$('portalPanel');if(p)p.classList.add('hidden');
   document.body.classList.remove('portalWorld');
 }
-function makePortalMesh(labelText){
+function makePortalMesh(labelText,scale){
+  var s=scale||1;
   var g=new THREE.Group();
-  var ring=new THREE.Mesh(new THREE.TorusGeometry(5,0.45,12,44),
-    new THREE.MeshBasicMaterial({color:0xb78cff}));
-  ring.position.y=5.6;g.add(ring);
-  var ring2=new THREE.Mesh(new THREE.TorusGeometry(4.15,0.2,10,40),
-    new THREE.MeshBasicMaterial({color:0x7ee0c3,transparent:true,opacity:0.85}));
-  ring2.position.y=5.6;g.add(ring2);
-  var disc=new THREE.Mesh(new THREE.CircleGeometry(4.55,40),
+  /* 直衝天際光柱：遠遠就看得到（現實世界門的主要路標） */
+  var beam=new THREE.Mesh(new THREE.CylinderGeometry(2.4*s,3.8*s,72,24,1,true),
+    new THREE.MeshBasicMaterial({color:0x9a6fe8,transparent:true,opacity:0.26,
+      side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
+  beam.position.y=36;g.add(beam);
+  var beamCore=new THREE.Mesh(new THREE.CylinderGeometry(1.15*s,1.9*s,72,18,1,true),
+    new THREE.MeshBasicMaterial({color:0xd9c6ff,transparent:true,opacity:0.34,
+      side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
+  beamCore.position.y=36;g.add(beamCore);
+  /* 上升粒子 */
+  var pCount=110,pPos=new Float32Array(pCount*3);
+  for(var pi=0;pi<pCount;pi++){
+    var pa=Math.random()*Math.PI*2,pr=(1.5+Math.random()*3.6)*s;
+    pPos[pi*3]=Math.cos(pa)*pr;
+    pPos[pi*3+1]=Math.random()*58;
+    pPos[pi*3+2]=Math.sin(pa)*pr;
+  }
+  var pGeo=new THREE.BufferGeometry();
+  pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));
+  var motes=new THREE.Points(pGeo,new THREE.PointsMaterial({color:0xcdb4ff,
+    size:1.15*s,transparent:true,opacity:0.95,depthWrite:false,
+    blending:THREE.AdditiveBlending,fog:false}));
+  g.add(motes);
+  var cy=5.6*s;
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(5*s,0.5*s,12,48),
+    new THREE.MeshBasicMaterial({color:0xb78cff,fog:false}));
+  ring.position.y=cy;g.add(ring);
+  var ring2=new THREE.Mesh(new THREE.TorusGeometry(4.15*s,0.22*s,10,44),
+    new THREE.MeshBasicMaterial({color:0x7ee0c3,transparent:true,opacity:0.9,fog:false}));
+  ring2.position.y=cy;g.add(ring2);
+  var disc=new THREE.Mesh(new THREE.CircleGeometry(4.55*s,44),
     new THREE.MeshBasicMaterial({color:0x6a4fd8,transparent:true,opacity:0.42,
-      side:THREE.DoubleSide,depthWrite:false}));
-  disc.position.y=5.6;g.add(disc);
-  var ground=new THREE.Mesh(new THREE.TorusGeometry(5.6,0.32,10,44),
-    new THREE.MeshBasicMaterial({color:0xb78cff,transparent:true,opacity:0.8}));
+      side:THREE.DoubleSide,depthWrite:false,fog:false}));
+  disc.position.y=cy;g.add(disc);
+  var ground=new THREE.Mesh(new THREE.TorusGeometry(5.8*s,0.36*s,10,48),
+    new THREE.MeshBasicMaterial({color:0xb78cff,transparent:true,opacity:0.85,fog:false}));
   ground.rotation.x=Math.PI/2;ground.position.y=0.35;g.add(ground);
   var orbs=[];
-  for(var i=0;i<10;i++){
-    var orb=new THREE.Mesh(new THREE.SphereGeometry(0.34,10,8),
-      new THREE.MeshBasicMaterial({color:i%2?0x7ee0c3:0xffd97a}));
+  for(var i=0;i<12;i++){
+    var orb=new THREE.Mesh(new THREE.SphereGeometry(0.36*s,10,8),
+      new THREE.MeshBasicMaterial({color:i%2?0x7ee0c3:0xffd97a,fog:false}));
     g.add(orb);orbs.push(orb);
   }
-  var light=new THREE.PointLight(0x9a7fe0,60,60,1.6);
-  light.position.y=6;g.add(light);
-  var label=textSprite(labelText,{height:3.6,fontSize:44,color:'#f3eaff',
-    bg:'rgba(58,38,110,.88)',border:'#b78cff'});
-  label.position.y=13.2;g.add(label);
+  var light=new THREE.PointLight(0x9a7fe0,60*s,70*s,1.6);
+  light.position.y=cy;g.add(light);
+  var label=textSprite(labelText,{height:4.6*s,fontSize:52,color:'#f3eaff',
+    bg:'rgba(58,38,110,.92)',border:'#b78cff'});
+  label.position.y=cy+7.6*s;g.add(label);
   portalAnims.push({ring:ring,ring2:ring2,disc:disc,orbs:orbs,label:label,
-    baseY:13.2,phase:Math.random()*6.28});
+    beam:beam,beamCore:beamCore,motes:motes,cy:cy,orbit:5.7*s,
+    baseY:cy+7.6*s,phase:Math.random()*6.28});
   return g;
+}
+function updatePortalGuide(){
+  var el=$('portalGuide');if(!el)return;
+  var def=null;
+  if(typeof PORTAL_WORLDS!=='undefined')PORTAL_WORLDS.forEach(function(d){
+    if(!d.district||d.district===state.districtId)def=d;});
+  if(!state.started||!def||state.portalWorld||state.interior){
+    el.style.display='none';return;}
+  var prog=loadPortalProgress();
+  var d=Math.hypot(player.pos.x-def.pos.x,player.pos.z-def.pos.z);
+  var arrow=(typeof dirArrow==='function')?dirArrow(def.pos.x,def.pos.z):'';
+  if(!prog.entered){
+    el.className='';
+    el.textContent='🌀 新！'+def.name+'傳送門 '+arrow+' 約 '+
+      Math.max(1,Math.round(d))+' 公尺（蒔補店前廣場・紫色光柱）';
+  }else{
+    el.className='small';
+    el.textContent='🌀 傳送門 '+arrow+' 約 '+Math.max(1,Math.round(d))+' 公尺';
+  }
+  el.style.display='';
 }
 function buildPortals(){
   PORTAL_WORLDS.forEach(function(def){
     if(def.district&&def.district!==state.districtId)return;
     if(portalGroups[def.id]&&portalGroups[def.id].parent)return;
-    var g=makePortalMesh(def.icon+' '+def.name);
+    var g=makePortalMesh(def.icon+' '+def.name,2.2);  /* 現實世界門放大 2.2 倍：環半徑 11 */
     g.position.set(def.pos.x,0,def.pos.z);
-    g.rotation.y=-0.5;               /* 微微朝向出生點與廣場 */
+    g.rotation.y=0;                  /* 環面朝南（出生點/廣場玩家來向），正面迎人 */
     scene.add(g);
     portalGroups[def.id]=g;
   });
@@ -20186,7 +20247,7 @@ function buildShamanWorld(def){
     transparent:true,opacity:0.9}));
   g.add(stars);
   /* 返回傳送門 */
-  var ret=makePortalMesh('🌀 返回現實世界');
+  var ret=makePortalMesh('🌀 返回現實世界',1.35);
   ret.position.set(0,0,50);ret.rotation.y=Math.PI;g.add(ret);
   /* 沉默 NPC：頭上灰霧與問號；皈依後換愛心並跟隨 */
   var npcs=SHAMAN_NPCS.map(function(nd,ni){
@@ -20294,6 +20355,7 @@ function enterPortalWorld(def){
     }
     scene.background=new THREE.Color(0x191430);
     state.portalWorld={def:def,saved:saved};
+    prog.entered=true;savePortalProgress();updatePortalGuide();
     player.pos.set(def.origin.x,0,def.origin.z+38);
     player.angle=Math.PI;player.speed=0;
     state.yaw=0;state.pitch=0.38;state.cameraDist=36;
@@ -20471,10 +20533,24 @@ function updatePortals(dt){
     a.disc.material.opacity=0.36+Math.sin(elapsed*2.6+a.phase)*0.13;
     a.label.position.y=a.baseY+Math.sin(elapsed*1.8+a.phase)*0.55;
     a.orbs.forEach(function(orb,i){
-      var ang=elapsed*1.7+a.phase+i/10*Math.PI*2;
-      orb.position.set(Math.cos(ang)*5.6,5.6+Math.sin(ang)*5.6,
-        Math.sin(elapsed*2.3+i)*0.7);
+      var ang=elapsed*1.7+a.phase+i/a.orbs.length*Math.PI*2;
+      orb.position.set(Math.cos(ang)*a.orbit,a.cy+Math.sin(ang)*a.orbit,
+        Math.sin(elapsed*2.3+i)*0.9);
     });
+    if(a.beam){
+      a.beam.material.opacity=0.22+Math.sin(elapsed*2.2+a.phase)*0.07;
+      a.beamCore.material.opacity=0.30+Math.sin(elapsed*3.1+a.phase)*0.09;
+      a.beam.rotation.y+=dt*0.35;a.beamCore.rotation.y-=dt*0.5;
+    }
+    if(a.motes){
+      var arr=a.motes.geometry.attributes.position.array;
+      for(var mi=1;mi<arr.length;mi+=3){
+        arr[mi]+=dt*(7+(mi%5)*1.6);
+        if(arr[mi]>60)arr[mi]=0.5;
+      }
+      a.motes.geometry.attributes.position.needsUpdate=true;
+      a.motes.rotation.y+=dt*0.22;
+    }
   });
   var btn=$('portalBtn');
   if(state.portalWorld&&shamanWorld){
@@ -20568,7 +20644,7 @@ function updatePortals(dt){
   PORTAL_WORLDS.forEach(function(def){
     if(!portalGroups[def.id])return;
     var d=Math.hypot(player.pos.x-def.pos.x,player.pos.z-def.pos.z);
-    if(d<14)found=def;
+    if(d<19)found=def;  /* 門放大後觸發半徑同步加大 */
   });
   if(found){
     state.nearPortal=found;
@@ -20791,6 +20867,7 @@ function animate(){
       checkChain();
       if(state.started){var cm2=$('chainMini');
         if(cm2){var ct2=chainStatusText();cm2.textContent=ct2;cm2.style.display=ct2?'':'none';}}
+      if(typeof updatePortalGuide==='function')updatePortalGuide();
       if(state.started&&!state.interior&&!state.portalWorld&&!state.panelOpen&&!state.battle&&!state.dialogue&&!state.shop&&!state.chestPuzzle)
         checkListeningCommand(false);
       updateListenBar();
