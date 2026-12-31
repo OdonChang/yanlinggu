@@ -281,7 +281,7 @@ function update(dt){
   const sprint = keys.ShiftLeft||keys.ShiftRight||btnDash;
   // 輸入轉世界方向（以相機朝向為基準）
   const fwd=new THREE.Vector3(Math.sin(camYaw),0,Math.cos(camYaw));
-  const right=new THREE.Vector3(fwd.z,0,-fwd.x);
+  const right=new THREE.Vector3(-fwd.z,0,fwd.x);
   const wish=new THREE.Vector3().addScaledVector(fwd,-iv.y).addScaledVector(right,iv.x);
 
   if(P.alive){
